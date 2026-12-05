@@ -1,0 +1,797 @@
+[
+  {
+    "title": "The frame of reference",
+    "short": "Frame of reference",
+    "pages": [
+      3
+    ],
+    "group": "FOUNDATIONS",
+    "formula": "G(x) = i x",
+    "source": "1. Complex plane frame of reference: G(1) = ix.",
+    "desc": "Begin with a square grid. Multiplication by i rotates every point through a quarter turn.",
+    "params": [
+      {
+        "key": "theta",
+        "label": "Rotation θ",
+        "value": 1.5707963267948966,
+        "min": 0,
+        "max": 6.283185307179586,
+        "step": 0.01
+      }
+    ],
+    "kind": "rotate"
+  },
+  {
+    "title": "Resolve the two unit directions",
+    "short": "Sine & cosine units",
+    "pages": [
+      3
+    ],
+    "group": "FOUNDATIONS",
+    "formula": "S(θ) = cos θ + i sin θ; C(θ) = sin θ + i cos θ",
+    "source": "2. Si = 1 = cos(0) + i sin(0); Ci = i = i cos(0) + sin(0).",
+    "desc": "Follow the real and imaginary basis directions as their sine and cosine components change.",
+    "params": [
+      {
+        "key": "theta",
+        "label": "Angle θ",
+        "value": 0,
+        "min": -6.283185307179586,
+        "max": 6.283185307179586,
+        "step": 0.01
+      }
+    ],
+    "kind": "basis",
+    "note": "The grid uses the real-linear extension w = u S(θ) + v C(θ). This is an explicit interpretation of the two basis vectors."
+  },
+  {
+    "title": "Counter-rotating axes",
+    "short": "Axis rotation",
+    "pages": [
+      4,
+      5
+    ],
+    "group": "FOUNDATIONS",
+    "formula": "w = u(cos θ + i sin θ) + v(sin θ + i cos θ)",
+    "source": "3. Ci and Si move in opposite directions; they coincide at θ = π/4 and 5π/4.",
+    "desc": "Two directions rotate toward each other. At equal directions the entire grid collapses onto a line.",
+    "params": [
+      {
+        "key": "theta",
+        "label": "Angle θ",
+        "value": 0,
+        "min": -6.283185307179586,
+        "max": 6.283185307179586,
+        "step": 0.01
+      }
+    ],
+    "kind": "basis"
+  },
+  {
+    "title": "A one-radian rotation",
+    "short": "The base eᶦ",
+    "pages": [
+      6
+    ],
+    "group": "THE EXPONENTIAL BASE",
+    "formula": "w = eⁱᶿ x = (cos θ + i sin θ)x",
+    "source": "4. e^i = 0.5403023058681 + 0.8414709848079i; a full cycle is 2π radians.",
+    "desc": "Explore the rotation associated with e raised to an imaginary exponent.",
+    "params": [
+      {
+        "key": "theta",
+        "label": "Angle θ",
+        "value": 1,
+        "min": 0,
+        "max": 6.283185307179586,
+        "step": 0.01
+      }
+    ],
+    "kind": "rotate",
+    "note": "The map multiplies the input by e^(iθ). The initial angle is one radian."
+  },
+  {
+    "title": "From an imaginary angle to scaling",
+    "short": "An imaginary angle",
+    "pages": [
+      7
+    ],
+    "group": "THE EXPONENTIAL BASE",
+    "formula": "w = eⁱ⁽⁻ⁱᵗ⁾ x = eᵗ x",
+    "source": "5. e = cos(−i) + i sin(−i).",
+    "desc": "An imaginary angle produces real dilation. Increase t to expand the grid by eᵗ.",
+    "params": [
+      {
+        "key": "t",
+        "label": "Imaginary angle magnitude t",
+        "value": 1,
+        "min": -1,
+        "max": 2,
+        "step": 0.01
+      }
+    ],
+    "kind": "scale",
+    "note": "Euler’s formula extends to complex arguments. The displayed grid dilation illustrates multiplication by that scalar."
+  },
+  {
+    "title": "Scale the frame by e",
+    "short": "A frame in base e",
+    "pages": [
+      8,
+      9
+    ],
+    "group": "THE EXPONENTIAL BASE",
+    "formula": "G(x) = a i x; a = e",
+    "source": "6. The continuation on PDF page 9 states G(1) = e · ix.",
+    "desc": "Enlarge the frame of reference while preserving its perpendicular coordinate directions.",
+    "params": [
+      {
+        "key": "a",
+        "label": "Frame scale a",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 4,
+        "step": 0.01
+      }
+    ],
+    "kind": "scaledRotate",
+    "note": "The printed page 8 includes i = e^(πi), which conflicts with standard complex arithmetic: e^(πi) = −1. The animation uses only the explicit scaled-frame map on page 9."
+  },
+  {
+    "title": "The imaginary power map",
+    "short": "Imaginary powers",
+    "pages": [
+      10,
+      11,
+      12
+    ],
+    "group": "POWER MAPS",
+    "formula": "w = Aⁱˣ = exp(i x Log A)",
+    "source": "7. Power function = A^(i*x). Figures compare A = 2, e, π and powers of i.",
+    "desc": "A rectangular input grid becomes concentric circles and radial lines under the exponential map.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base magnitude |A|",
+        "value": 2,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "arg",
+        "label": "Base argument φ",
+        "value": 0,
+        "min": -3.141592653589793,
+        "max": 3.141592653589793,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      }
+    ],
+    "kind": "power",
+    "note": "The base is A = |A| exp(iφ), using the selected logarithm Log A = ln|A| + iφ. Set |A| = 1 and φ = π/2 for base i. For positive A and real u, |A^(iu)| = 1, rather than A."
+  },
+  {
+    "title": "Cancel a power with its reciprocal",
+    "short": "Reciprocal cancellation",
+    "pages": [
+      13
+    ],
+    "group": "POWER MAPS",
+    "formula": "w = x · Aⁱˣ · A⁻ⁱˣ = x",
+    "source": "8. The paper prints x · A^(ix) · 1/A^(ix) = i · x, with A = 2.",
+    "desc": "Apply an imaginary power and its reciprocal. At full cancellation the input grid returns.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "r",
+        "label": "Reciprocal strength r",
+        "value": 1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    ],
+    "kind": "reciprocal",
+    "note": "Under standard complex arithmetic, the product equals x, not ix. The animation evaluates x · exp((1−r)i x ln A), making the cancellation explicit."
+  },
+  {
+    "title": "Translate the power map",
+    "short": "Translation by B",
+    "pages": [
+      13
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + Aⁱˣ",
+    "source": "9. B + A^(ix); A and B are real numbers.",
+    "desc": "Move the exponential image along the real axis by changing B.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Shift by one",
+    "short": "The shift B = 1",
+    "pages": [
+      14
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + eⁱˣ; B = 1",
+    "source": "10. B + A^(ix); A = e, B = 1.",
+    "desc": "The origin of the circular family moves from zero to one on the real axis.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 1,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Half-scale the translated image",
+    "short": "Half-scale the image",
+    "pages": [
+      14
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = c(B + Aⁱˣ); c = ½, A = e, B = 1",
+    "source": "11. ½(B + A^(ix)); A = e, B = 1.",
+    "desc": "Scale both the translation and exponential image by the same factor.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 1,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      },
+      {
+        "key": "c",
+        "label": "Output scale c",
+        "value": 0.5,
+        "min": 0.1,
+        "max": 2,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Change the base to e/2",
+    "short": "Base e/2",
+    "pages": [
+      15
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + Aⁱˣ; A = e/2, B = ½",
+    "source": "12. B + A^(ix); A = e/2, B = ½.",
+    "desc": "Changing the exponential base changes angular speed and radial growth together.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 1.3591409142295225,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Halve the imaginary exponent",
+    "short": "Half the exponent",
+    "pages": [
+      15
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + Aⁱᵏˣ; A = e/2, B = ½, k = ½",
+    "source": "13. B + A^(ix/2); A = e/2, B = ½.",
+    "desc": "Reduce the imaginary exponent scale to open out the circular and radial families.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 1.3591409142295225,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 0.5,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "A negative real exponent offset",
+    "short": "Exponent offset −10",
+    "pages": [
+      16
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + A⁽ⁱᵏˣ⁺ʰ⁾; h = −10",
+    "source": "14. B + A^(ix−10); A = e/2, B = ½.",
+    "desc": "Move the real exponent downward. The exponential image contracts toward its translated center.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 1.3591409142295225,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": -10,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "A positive real exponent offset",
+    "short": "Exponent offset +10",
+    "pages": [
+      16
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + A⁽ⁱᵏˣ⁺ʰ⁾; h = 10",
+    "source": "15. B + A^(ix+10); A = e/2, B = ½.",
+    "desc": "Reverse the real exponent shift and watch the circular family expand.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 1.3591409142295225,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 10,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Replace the base with π/2",
+    "short": "Base π/2",
+    "pages": [
+      17
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + A⁽ⁱᵏˣ⁺ʰ⁾; A = π/2, B = ½, h = 10",
+    "source": "16. B + A^(ix+10); A = π/2, B = ½.",
+    "desc": "Compare the expansion and angular spacing for a base of π/2.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 1.5707963267948966,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 10,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "A half-real exponent",
+    "short": "The half-real exponent",
+    "pages": [
+      17
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + e⁽ⁱᵏˣ⁺ʰ⁾; B = ½, k = ½, h = ½",
+    "source": "17. B + A^(ix/2 + ½); A = e, B = ½.",
+    "desc": "Combine a half-strength imaginary exponent with a real exponent of one half.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0.5,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 0.5,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0.5,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Remove the real translation",
+    "short": "Translation B = 0",
+    "pages": [
+      18
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + e⁽ⁱᵏˣ⁺ʰ⁾; B = 0, k = ½, h = ½",
+    "source": "18. B + A^(ix/2 + ½); A = e, B = 0.",
+    "desc": "Return the center of the exponential family to the origin.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": 0,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 0.5,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0.5,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power"
+  },
+  {
+    "title": "Translate through the origin",
+    "short": "Translation B = −1",
+    "pages": [
+      18,
+      19
+    ],
+    "group": "SHIFTS & RESCALING",
+    "formula": "w = B + e⁽ⁱᵏˣ⁺ʰ⁾; B = −1, k = ½, h = ½",
+    "source": "19. B + A^(ix/2 + ½); A = e, B = −1.",
+    "desc": "Shift the circular family to the negative side of the real axis.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Base A",
+        "value": 2.718281828459045,
+        "min": 0.2,
+        "max": 5,
+        "step": 0.01
+      },
+      {
+        "key": "B",
+        "label": "Real shift B",
+        "value": -1,
+        "min": -3,
+        "max": 3,
+        "step": 0.01
+      },
+      {
+        "key": "k",
+        "label": "Imaginary scale k",
+        "value": 0.5,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      },
+      {
+        "key": "h",
+        "label": "Real exponent h",
+        "value": 0.5,
+        "min": -10,
+        "max": 10,
+        "step": 0.01
+      }
+    ],
+    "kind": "power",
+    "note": "The approximation on the following manuscript page is retained in the source image; it is not used as a mapping rule."
+  },
+  {
+    "title": "A family of straight directions",
+    "short": "Linear scaling",
+    "pages": [
+      20
+    ],
+    "group": "TOWARD FOLDING",
+    "formula": "w = e A x",
+    "source": "20. Y = e · x · A, with A a real value; A = ±1/e gives ±x.",
+    "desc": "Explore linear scaling. Negative values reverse the direction; zero collapses the grid.",
+    "params": [
+      {
+        "key": "A",
+        "label": "Real coefficient A",
+        "value": 0.36787944117144233,
+        "min": -2,
+        "max": 2,
+        "step": 0.01
+      }
+    ],
+    "kind": "linear",
+    "note": "The animation uses the real coefficient A specified in the text. Real multiplication scales or reverses directions; continuous rotation needs a complex coefficient."
+  },
+  {
+    "title": "The zero-fold starting state",
+    "short": "The zero-fold state",
+    "pages": [
+      21
+    ],
+    "group": "TOWARD FOLDING",
+    "formula": "w = e x + exp(i x S); S = 0",
+    "source": "21. i · e · x + 1 = e · x + e^(i · x · 0).",
+    "desc": "Start with a linear term and a constant exponential contribution. This is the S = 0 state for the next step.",
+    "params": [
+      {
+        "key": "S",
+        "label": "Folding parameter S",
+        "value": 0,
+        "min": 0,
+        "max": 1,
+        "step": 0.01
+      }
+    ],
+    "kind": "fold",
+    "note": "The printed left and right sides are unequal in standard arithmetic. This animation uses the right-hand expression, which becomes e x + 1 at S = 0."
+  },
+  {
+    "title": "Introduce the first deformation",
+    "short": "Begin folding: S = 0.1",
+    "pages": [
+      21
+    ],
+    "group": "TOWARD FOLDING",
+    "formula": "w = e x + exp(i x S); S = 0.1",
+    "source": "22. e · x + e^(i · x · S); S = 0.1. The text describes increased folding as S grows.",
+    "desc": "Increase S to introduce the exponential deformation into the linear frame.",
+    "params": [
+      {
+        "key": "S",
+        "label": "Folding parameter S",
+        "value": 0.1,
+        "min": 0,
+        "max": 2,
+        "step": 0.01
+      }
+    ],
+    "kind": "fold",
+    "note": "This is the formula of step 22. Later numbered steps use a different expression and are outside the requested 1–22 sequence."
+  }
+]
