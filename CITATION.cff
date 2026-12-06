@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this work when using its research, figures, constructions, or results. See LICENSE for attribution requirements and software terms."
+type: software
+title: "Unfolding and torus geometry"
+authors:
+  - family-names: "Soltan"
+    given-names: "Shaimaa Said"
+repository-code: "https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+url: "https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+date-released: "2026-12-06"
+license:
+  - CC-BY-4.0
+  - MIT
+abstract: "Research notes, GeoGebra constructions, visualizations, videos, and reproduction scripts for complex-plane unfolding, periodic-radius exact returns, and an explicit two-angle torus construction."

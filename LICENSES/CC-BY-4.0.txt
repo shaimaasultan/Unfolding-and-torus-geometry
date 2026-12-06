@@ -1,0 +1,22 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Shaimaa Said Soltan
+
+The research content identified in the repository LICENSE is licensed under the
+Creative Commons Attribution 4.0 International License.
+
+To view the license and its binding legal terms, visit:
+https://creativecommons.org/licenses/by/4.0/legalcode.en
+
+Human-readable summary: https://creativecommons.org/licenses/by/4.0/
+
+You may share and adapt the licensed material, including commercially, provided
+you give appropriate credit, link the license, and indicate changes. Retain
+supplied attribution, copyright, license and disclaimer notices. Do not imply
+author endorsement or impose additional restrictions prohibited by the license.
+This notice summarizes the license; the canonical legal terms govern.
+
+Suggested attribution:
+Shaimaa Said Soltan, Unfolding and torus geometry (2026),
+https://github.com/shaimaasultan/Unfolding-and-torus-geometry,
+CC BY 4.0. Indicate your changes, if any.

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "C.1",
+    "title": "Initial frame with amplitude exp(e)",
+    "source_filename": "codex-clipboard-10718a0e-8d33-4669-a803-e42c31df8e4e.png",
+    "preserved_file": "assets/session-screenshots/01-initial-e-to-e-frame.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "The original marked nodes are shown at S = 0 with the amplitude exp(e). The aligned positions provide the initial frame against which later phase cycles were compared. See Sections 1 and 9."
+  },
+  {
+    "id": "C.2",
+    "title": "Detail of the logarithmic-phase formula",
+    "source_filename": "codex-clipboard-55973c22-d4e0-4cee-8dc9-7f4802adffa9.png",
+    "preserved_file": "assets/session-screenshots/02-logarithmic-formula-detail.png",
+    "width": 316,
+    "height": 80,
+    "caption": "This compact formula image introduced the logarithmic phase. The saved GeoGebra file resolved its typographical ambiguity: the intended phase factor uses the product S ln(S)/pi, rather than the power S raised to ln(S)/pi. See Section 8 and Appendix B."
+  },
+  {
+    "id": "C.3",
+    "title": "Near the zero-phase reference",
+    "source_filename": "codex-clipboard-01c03094-3a15-4a54-abe8-58f31162c7f1.png",
+    "preserved_file": "assets/session-screenshots/03-near-zero-phase-alignment.png",
+    "width": 1541,
+    "height": 966,
+    "caption": "At S = 3/pi, approximately 0.95493, the marked nodes appear nearly aligned. Their nonzero imaginary parts distinguish this view from the exact zero-phase state at S = 1. See Section 9."
+  },
+  {
+    "id": "C.4",
+    "title": "Initial points shifted below the real-axis frame",
+    "source_filename": "codex-clipboard-6a138515-028a-4af9-a375-25a3b8a84163.png",
+    "preserved_file": "assets/session-screenshots/04-initial-shifted-frame-points.png",
+    "width": 1535,
+    "height": 966,
+    "caption": "The added Z1-Z6 points illustrate vertical offsets -ie, -2ie and -3ie on the initial frame, at columns 9 and 10. They establish the chosen initial intersections before the later folding rule is specified. See Sections 7, 10 and 16."
+  },
+  {
+    "id": "C.5",
+    "title": "Intermediate rotating-offset construction",
+    "source_filename": "codex-clipboard-275f5a7e-34e7-44d7-b455-f3bcf374ead6.png",
+    "preserved_file": "assets/session-screenshots/05-trial-rotating-offsets.png",
+    "width": 1250,
+    "height": 921,
+    "caption": "At S = 1.1, added exponential offsets rotate the selected points. This is an intermediate construction from the discussion. Its separately rotated offsets must be distinguished from substituting the full complex preimage into the grid map. See Sections 10 and 16."
+  },
+  {
+    "id": "C.6",
+    "title": "The intended moving intersection",
+    "source_filename": "codex-clipboard-823316a4-eca7-4852-a0f5-9aae6856b2ac.png",
+    "preserved_file": "assets/session-screenshots/06-intended-intersection-red-arrow.png",
+    "width": 1550,
+    "height": 974,
+    "caption": "At S = 0.1, the red arrow identifies the intended grid intersection. The displayed trial Z1 is elsewhere because its attenuation exponent contains an extra i. The corrected earlier-sign value is approximately 45.637505413 - 10.983740660i. See Section 16."
+  },
+  {
+    "id": "C.7",
+    "title": "Target intersection and trial point distinguished",
+    "source_filename": "codex-clipboard-84c332df-49a9-414e-8157-b5312874b46c.png",
+    "preserved_file": "assets/session-screenshots/07-target-and-trial-annotations.png",
+    "width": 1550,
+    "height": 974,
+    "caption": "The additional yellow arrow marks the displayed trial Z1; the red arrow marks the intended intersection. Both annotations are preserved as supplied. This screenshot records the correction being requested, rather than the final corrected point. See Sections 10 and 16."
+  },
+  {
+    "id": "C.8",
+    "title": "Off-axis points during frame folding",
+    "source_filename": "codex-clipboard-36f07eb6-7ffa-4689-8ca7-b1ea532783d9.png",
+    "preserved_file": "assets/session-screenshots/08-off-axis-points-during-folding.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "The snapshot at S approximately 0.41831 includes several added off-axis points near the transformed column. Points with the same preimage column A share centered angular phase while their centres and radii depend on B. See Sections 10-12."
+  },
+  {
+    "id": "C.9",
+    "title": "Wider view of the larger Z2 motion",
+    "source_filename": "codex-clipboard-4e895331-2faa-40c3-9aa7-ec56f0e0bfe8.png",
+    "preserved_file": "assets/session-screenshots/09-wide-view-larger-z2-cycle.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "At S approximately 4.101855427, the wider coordinate range reveals Z2 at approximately -68.886969117 + 115.135641373i. This is the earlier growing-radius model: the angular cycle repeats while the radius changes. See Sections 11-12; the revised exact-return model begins in Section 13."
+  },
+  {
+    "id": "C.10",
+    "title": "Shared column phase at several height scales",
+    "source_filename": "codex-clipboard-a8b2d756-42b5-4438-af9f-454ca541815e.png",
+    "preserved_file": "assets/session-screenshots/10-multiple-height-scales.png",
+    "width": 1534,
+    "height": 966,
+    "caption": "At S = (pi + 6)/pi, approximately 2.90986, the expanded view displays Z1-Z5 across very different scales. The formula separates the fixed frame shifts, the B-dependent radii, and the common column phase. See Section 11 for the decomposition and Section 12 for row alignment."
+  }
+]

@@ -60,6 +60,8 @@ ax2.set_aspect('equal');ax2.set_xlim(-46,46);ax2.set_ylim(-20,20);ax2.set_xlabel
 fig.tight_layout();save(fig,'central-sections.png')
 
 for name,file in [('TNR','times.ttf'),('TNRB','timesbd.ttf'),('TNRI','timesi.ttf')]:pdfmetrics.registerFont(TTFont(name,'C:/Windows/Fonts/'+file))
+pdfmetrics.registerFont(TTFont('MathSymbols','C:/Windows/Fonts/seguisym.ttf'))
+pdfmetrics.registerFontFamily('MathSymbols',normal='MathSymbols',bold='MathSymbols',italic='MathSymbols',boldItalic='MathSymbols')
 styles={
  'title':ParagraphStyle('title',fontName='TNRB',fontSize=22,leading=26,spaceAfter=10),
  'subtitle':ParagraphStyle('subtitle',fontName='TNRI',fontSize=11,leading=15,spaceAfter=14,textColor=HexColor('#444444')),
@@ -71,20 +73,24 @@ styles={
  'cell':ParagraphStyle('cell',fontName='TNR',fontSize=10.5,leading=13),
 }
 story=[]
-def p(t,style='body'):story.append(Paragraph(t,styles[style]))
+def supported_symbols(text):
+    for symbol in ('∈','⊆'):
+        text=text.replace(symbol,'<font name="MathSymbols">'+symbol+'</font>')
+    return text
+def p(t,style='body'):story.append(Paragraph(supported_symbols(t),styles[style]))
 def h(t):p(t,'h')
 def eq(t):p(t,'eq')
 def fig(name,width,caption):
     path=TMP/name;w0,h0=ImageReader(str(path)).getSize();story.append(Image(str(path),width=width,height=width*h0/w0));p(caption,'caption')
 def table(rows,widths):
-    t=Table([[Paragraph(str(c),styles['cell']) for c in row] for row in rows],colWidths=widths,hAlign='LEFT')
+    t=Table([[Paragraph(supported_symbols(str(c)),styles['cell']) for c in row] for row in rows],colWidths=widths,hAlign='LEFT')
     t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#eeeeee')),('GRID',(0,0),(-1,-1),.4,HexColor('#cccccc')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]));story.append(t);story.append(Spacer(1,8))
 
 p('Unfolding and torus geometry','title')
-p('A mathematical companion to the folding construction on pages 22-33','subtitle')
+p('Moving circles, complex frames, phase synchronization, and exact returns','subtitle')
 p('<b>Author:</b> Shaimaa Said Soltan','small')
 p('<b>AI assistance:</b> OpenAI ChatGPT (Codex), for mathematical exposition, calculations, figures, and document preparation.','small')
-p('<b>Main finding.</b> The real-input transformation in the manuscript can be written as a circular motion with a translating center. Its phase-relaxed envelope agrees exactly with the side projection of a suitably chosen ring torus. This projection relationship explains the visual resemblance without identifying the planar curve itself with a torus surface.')
+p('<b>Scope.</b> Sections 1-6 derive the original moving-circle construction and its torus projection. Sections 7-17 formalize the later complex-frame, logarithmic-phase, and exact-return models. Distinct formulas and their synchronization conditions are stated separately; an explicit torus lift is provided for the revised closed curves.')
 h('1. The map as a moving circle')
 p('The expression used for the second animation is read from the manuscript as [1]')
 eq('w(x, S) = -ex + exp[-(ixS - e)] = -ex + e<super>e</super> exp(-iSx).')
@@ -158,11 +164,28 @@ p('The restriction to real x is essential. If x = a + ib is complex, then |exp(e
 h('References and provenance')
 p('[1] Shaimaa Said Soltan, <i>Unfolding Technique for a Manifold in complex plane</i>, supplied manuscript, PDF pages 22-33. ','small')
 p('[2] Peter Perry, <i>Math 213 - Parametrized Surfaces</i>, University of Kentucky, November 8, 2023, PDF pages 12-14, “Parametrizing the Torus”. <link href="https://www.ms.uky.edu/~perry/213-f23-perry/Lecture-33-Parametrized-Surfaces.pdf" color="#245e84">University of Kentucky lecture PDF</link>.','small')
-p('The envelope equality and translation-per-turn identity are derived in this note. Figures 1-3 use the stated equations. The scope is geometric; other manuscript conclusions are not assessed.','small')
+p('The envelope equality and translation-per-turn identity are derived above. Figures 1-3 use the stated equations. The expanded formal development follows; the original manuscripts are compared in Appendix A, with notation and derivation issues recorded in Appendix B.','small')
+
+from formal_unfolding_extension import append_formal_sections
+append_formal_sections(story=story, p=p, h=h, eq=eq, fig=fig, table=table, tmp=TMP, root=ROOT)
 
 def footer(c,doc):
     c.setFont('TNR',9);c.setFillColor(HexColor('#555555'))
     c.drawString(54,31,'Unfolding and torus geometry');c.drawRightString(558,31,str(doc.page))
-doc=SimpleDocTemplate(str(DEST),pagesize=(612,792),rightMargin=54,leftMargin=54,topMargin=42,bottomMargin=48,title='Unfolding and Torus Geometry',author='Shaimaa Said Soltan',subject='Moving-circle map, torus projection, central sections and closure conditions')
+doc=SimpleDocTemplate(str(DEST),pagesize=(612,792),rightMargin=54,leftMargin=54,topMargin=42,bottomMargin=48,title='Unfolding and Torus Geometry',author='Shaimaa Said Soltan',subject='Complex frames, logarithmic wrapping, phase synchronization, exact returns, and torus geometry')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
+from screenshot_appendix import append_screenshot_appendix
+append_screenshot_appendix(DEST,ROOT)
+import fitz,re
+with fitz.open(DEST) as finished:
+    outline=[]
+    for i,page in enumerate(finished):
+        for line in page.get_text().splitlines():
+            title=line.strip()
+            if re.match(r'^(?:[1-9]|1[0-7])\.\s',title) or title.startswith(('Appendix A.','Appendix B.','Appendix C.','Sources, files, and verification record')):
+                outline.append([1,title,i+1])
+            elif re.match(r'^C\.\d+\.\s',title):
+                outline.append([2,title,i+1])
+    finished.set_toc(outline)
+    finished.saveIncr()
 print(DEST)

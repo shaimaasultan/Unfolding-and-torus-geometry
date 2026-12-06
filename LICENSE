@@ -1,0 +1,28 @@
+Copyright (c) 2026 Shaimaa Said Soltan
+
+This repository uses separate licenses for research content and software.
+
+RESEARCH CONTENT: CC BY 4.0
+The author-created papers, mathematical exposition, figures, videos, screenshot
+annotations, and GeoGebra constructions are licensed under the Creative Commons
+Attribution 4.0 International License, except third-party material noted below.
+You must provide appropriate credit, link the license, and indicate changes.
+License notice and canonical legal terms: LICENSES/CC-BY-4.0.txt.
+
+SOFTWARE: MIT
+The Python and JavaScript source files in unfolding/scripts/ and the HTML, CSS,
+and JavaScript implementation in unfolding/html/ are licensed under the MIT
+License in LICENSES/MIT.txt. Preserve its copyright and permission notice.
+Research content embedded in the site remains CC BY 4.0.
+
+CITATION
+See CITATION.cff and the citation section in README.md for the author's requested
+research citation. MIT does not impose an additional scholarly-citation condition.
+
+THIRD-PARTY MATERIAL
+GeoGebra software and interface artwork, Windows fonts, browser/application
+interface elements in screenshots, and cited third-party works retain their
+respective rights and licenses. Screenshots are included as research records;
+no license to those underlying products or trademarks is granted here.
+Dependencies are not relicensed by this repository. Mathematical facts and ideas
+are not made exclusive by these copyright licenses.

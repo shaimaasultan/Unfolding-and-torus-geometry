@@ -6,17 +6,45 @@ This project explores a complex-plane transformation as circular motion with a t
 
 ## Start here
 
-- [Read the illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the author and AI assistance credit.
+- [Read the expanded 29-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the formal development, Section 17 torus, manuscript change map, notation audit, and ten author screenshots in Appendix C.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the complete video with paper pages](unfolding/videos/unfolding-complete-with-paper-pages.mp4).
 
 GitHub may offer a download instead of an inline preview for larger video files. All videos are silent MP4 files at 24 frames per second.
 
+## Exact returns and the Section 17 torus
+
+The expanded note retains the original real-input projection argument and adds the complex frame of reference, logarithmic wrapping, synchronization conditions, and the revised periodic-radius model:
+
+```text
+h(S) = S ln(S) / pi, S > 0
+Z*_(A,B)(S) = e(A + iB) + exp(pi + B sin(A h(S))) exp(-i A h(S))
+```
+
+For fixed real A, all B share exact returns when `A delta-h = 2 pi k`; A = 0 is stationary. The earlier exponential-radius model shares angular motion but generally changes radius. Arbitrary real columns do not have one common nonzero phase period for the entire continuous grid. The revised model and its torus lift are explicit additional constructions.
+
+Section 17 uses two independent angles:
+
+```text
+rho(u) = exp(pi + B sin(u))
+T(u,v) = ((R_M + rho(u) cos(u)) cos(v),
+          (R_M + rho(u) cos(u)) sin(v), rho(u) sin(u))
+R_M > exp(pi + abs(B))
+```
+
+- [Exact-return GeoGebra simulation](unfolding/geogebra/geogebra_exact_return_B_positive.ggb): A = 9, B slider, visible h and q definitions, return jump k, and distance from the starting point.
+- [Section 17 native GeoGebra 3D torus](unfolding/geogebra/geogebra_section17_torus_3D.ggb): independent u0/v0 controls, meridian and parallel, moving point driven by S, and exact-return jump. B = 0 gives the standard circular tube; nonzero B deforms the meridian.
+- [GeoGebra file guide and development history](unfolding/geogebra/README.md).
+- [Part Three chapter list](unfolding/videos/part-3-chapters.txt).
+
+![Exact returns and torus preview](unfolding/assets/part-3-exact-return-torus-preview.jpg)
+
 ## Videos
 
 | Video | Content | Duration | Resolution |
 | --- | --- | --- | --- |
+| [Part 3: exact returns and torus](unfolding/videos/unfolding-part-3-exact-returns-and-torus.mp4) | Original spiral versus revised closed cycle, nonlinear S phase, torus revolution, two angular directions, and the moving point returning. | 2:31 | 1280 × 720 |
 | [Part 1](unfolding/videos/unfolding-transformations-01-22.mp4) | Animated transformations 1-22, with formulas, changing parameters, and manuscript references. | 3:03 | 1280 × 720 |
 | [Part 2 with paper pages](unfolding/videos/unfolding-part-2-with-paper-pages-22-33.mp4) | Folding from pages 22-33, the donut interpretation and cutaway, followed by readable full pages and enlarged details. The paper appendix starts at 2:26. | 5:41 | 1920 × 1080 |
 | [Complete video with paper pages](unfolding/videos/unfolding-complete-with-paper-pages.mp4) | Both animated parts and the paper appendix. The appendix starts at 5:29. | 8:44 | 1920 × 1080 |
@@ -51,17 +79,21 @@ The PDF derives this projection relationship and distinguishes a projected envel
 
 ## Folder organization
 
-The repository root contains this README and a single project folder:
+The repository root contains the README, citation metadata, license notices, and the project folder:
 
 ```text
 README.md
+CITATION.cff
+LICENSE
+LICENSES/
 unfolding/
   pdf/                  Illustrated companion note
   papers/               Source manuscript for the project
+  geogebra/             Exact-return, torus, and historical constructions
   html/                 Buildless interactive site and manuscript images
   videos/               Current MP4 exports
     earlier-edits/      Previous exports without the paper appendix
-  assets/               Reference image, previews, and transformation data
+  assets/               Reference image, previews, data, and session-screenshots/
   scripts/              PDF and video generation scripts and map checks
   requirements.txt      Python rendering dependencies
   .gitignore            Excludes generated caches and temporary renders
@@ -80,7 +112,11 @@ python -m pip install -r unfolding/requirements.txt
 node unfolding/scripts/export_steps.cjs
 node unfolding/scripts/check_maps.cjs
 python unfolding/scripts/render_part2.py --check
+python unfolding/scripts/verify_unfolding_models.py
 python unfolding/scripts/create_torus_note.py
+python unfolding/scripts/create_exact_return_geogebra.py
+python unfolding/scripts/create_section17_torus_geogebra.py
+python unfolding/scripts/render_part3.py --check
 ```
 
 To rebuild the videos, run the following in order. Rendering can take several minutes and replaces the corresponding generated files:
@@ -89,9 +125,35 @@ To rebuild the videos, run the following in order. Rendering can take several mi
 python unfolding/scripts/render_video.py
 python unfolding/scripts/render_part2.py
 python unfolding/scripts/append_paper_pages.py
+python unfolding/scripts/render_part3.py
 ```
 
 The scripts use paths relative to their project folder. Intermediate images and encoder files are generated under `unfolding/tmp/`, which is excluded from Git. FFmpeg is supplied by the `imageio-ffmpeg` dependency.
+
+The PDF builder uses the ten preserved files in `unfolding/assets/session-screenshots/`; no clipboard or user-specific temporary files are needed. The GeoGebra generators use `geogebra-export_pi_ln_S3.ggb` in `unfolding/geogebra/` as their native-file template. Run `render_part3.py --preview` to generate chapter previews without encoding the full video.
+
+## License and citation
+
+**Author and copyright holder: Shaimaa Said Soltan.**
+
+Research documents, figures, videos, and GeoGebra constructions are **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**: reuse requires appropriate credit, a license link, and an indication of changes. Source scripts and site code use **[MIT](LICENSES/MIT.txt)**: retain the copyright and permission notice. See [LICENSE](LICENSE) for exact scope and third-party exceptions. GeoGebra itself and interface artwork are not relicensed.
+
+Please cite the research as:
+
+> Soltan, Shaimaa Said. (2026). *Unfolding and torus geometry*. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry
+
+For a particular result or figure, also identify the PDF section/page and the commit used. [CITATION.cff](CITATION.cff) enables GitHub's “Cite this repository” feature. The licenses do not impose exclusive rights on mathematical facts or ideas.
+
+```bibtex
+@misc{soltan2026unfolding,
+  author = {Soltan, Shaimaa Said},
+  title = {Unfolding and torus geometry},
+  year = {2026},
+  howpublished = {GitHub repository},
+  url = {https://github.com/shaimaasultan/Unfolding-and-torus-geometry},
+  note = {Research content: CC BY 4.0; software: MIT}
+}
+```
 
 ## Credits and reference
 

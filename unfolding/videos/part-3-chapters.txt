@@ -1,0 +1,12 @@
+00:00  Exact returns and a torus
+00:06  A revolution can change the radius
+00:18  Make the radius repeat with the angle
+00:34  The slider S is not the rotation angle
+00:46  One column, shared angular motion
+00:58  Choose a closed meridian
+01:10  Add the second independent angle
+01:28  Two angular directions on the torus
+01:44  Change B: circle to deformed meridian
+01:56  A closed path driven by h(S)
+02:14  Reveal the meridian sections
+02:24  What has been established
