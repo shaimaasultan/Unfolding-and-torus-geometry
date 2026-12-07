@@ -235,6 +235,9 @@ def append_formal_sections(*, story, p, h, eq, fig, table, tmp, root):
     fig('formal-torus-lift.png', 480, 'Figure 8. A dimensionless illustration of (17.1): r₀ = 1, B = 0.55, R_M = 2.6. The figure rescales the same construction for readability. An independent revolution angle creates the surface; it is not inferred from the original grid silhouette.')
     p('This is an explicit optional lift of the revised periodic-radius cycle. It does not identify the earlier unbounded complex-frame image with a torus, nor imply that its full continuous grid returns. The author\'s visual description “hodge donut shape” is retained as a description; no identification with a particular Hodge-theoretic object is established by these calculations. The capsule projection result of Sections 2-3 concerns the standard circular-tube model and must not automatically be transferred to every deformed meridian.')
 
+    from winding_return_extension import append_winding_sections
+    append_winding_sections(story=story,p=p,h=h,eq=eq,table=table)
+
     from time_torus_extension import append_time_sections
     append_time_sections(story=story, p=p, h=h, eq=eq, fig=fig, table=table, tmp=tmp)
 

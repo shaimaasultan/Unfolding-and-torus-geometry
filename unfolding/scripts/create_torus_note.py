@@ -184,7 +184,7 @@ with fitz.open(DEST) as finished:
             title=line.strip()
             if re.match(r'^(?:[1-9]|1[0-9]|2[01])\.\s+[A-Za-z]',title) or title.startswith(('Appendix A.','Appendix B.','Appendix C.','Sources, files, and verification record')):
                 outline.append([1,title,i+1])
-            elif re.match(r'^(?:C\.\d+\.|(?:1[89]|2[01])\.\d+\.)\s',title) or title.startswith(('Worked case: fixed A', 'W and sphere coordinates:', 'Geometric interpretation: shape,')):
+            elif re.match(r'^(?:C\.\d+\.|(?:1[789]|2[01])\.\d+\.)\s',title) or title.startswith(('Worked case: fixed A', 'W and sphere coordinates:', 'Geometric interpretation: shape,')):
                 outline.append([2,title,i+1])
     finished.set_toc(outline)
     finished.saveIncr()

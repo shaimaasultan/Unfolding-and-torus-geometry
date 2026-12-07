@@ -1,0 +1,31 @@
+{
+  "checks": 191,
+  "max_real_part_residual": 2.5781038137662193e-08,
+  "cases": [
+    {
+      "x": 0.5,
+      "arcs": 3,
+      "nodes": 752
+    },
+    {
+      "x": 1,
+      "arcs": 3,
+      "nodes": 752
+    },
+    {
+      "x": -1,
+      "arcs": 3,
+      "nodes": 750
+    },
+    {
+      "x": 0,
+      "arcs": 3,
+      "nodes": 762
+    },
+    {
+      "x": 5,
+      "arcs": 3,
+      "nodes": 718
+    }
+  ]
+}

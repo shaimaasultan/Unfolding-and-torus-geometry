@@ -60,6 +60,21 @@ SCREENSHOTS = [
     ('5e9f0440-7251-4232-bb9e-a307686e128d', 'first-zero-near-height',
      'Earlier near match to the first zero height',
      'At a = 0.34 and b = 0.39, the screenshot shows Y approximately 20.43131397 + 14.13339580 i. Its imaginary part is near the first zeta-zero height, but its real part is not 0.5. The independent x_c = 0.5 slider does not set Re Y. Sections 21.8-21.10 distinguish this observation from the later fitted full preimage and explain its torus angles. See Figure 19.'),
+    ('f13cd913-41fd-4397-a28c-8c710a783705', 'winding-A5',
+     'A = 5: five meridian turns per revolution',
+     'Normal circular-torus mode with A = 5, B approximately pi and S = 9. The meridian phase q = A h makes five turns per revolution angle h advancing by 2pi. The endpoint is near the orange start; the exact common integer-A return is S approximately 8.988796730153. See Figure 8a and Sections 17.1-17.2.'),
+    ('84413658-8568-4e72-b379-7d34f85dee29', 'winding-A4',
+     'A = 4: four meridian turns per revolution',
+     'At A = 4, the half-meridian step in h is pi/4 and the full-meridian step is pi/2. Full torus return also requires the revolution angle to return. Normal circular-torus mode, B approximately pi, S = 9. See Sections 17.1-17.2.'),
+    ('f0e8a30b-76c1-4561-a097-77e8306c9643', 'winding-A3',
+     'A = 3: three meridian turns per revolution',
+     'At A = 3, the half-meridian step in h is pi/3 and the full-meridian step is 2pi/3. During h advancing by 2pi, three meridian turns and one revolution close together. The displayed S = 9 is slightly beyond the exact return. See Sections 17.1-17.2.'),
+    ('2f08ae18-4ea2-441c-a621-321f8d2fca5a', 'winding-A2',
+     'A = 2: two meridian turns per revolution',
+     'At A = 2, the half-meridian step in h is pi/2 and the full-meridian step is pi. A full meridian turn alone does not return the lifted point to the orange torus start; the revolution angle must also close. Normal mode, S = 9. See Sections 17.1-17.2.'),
+    ('7d692037-5df4-4a46-86d7-e98fd3b6152d', 'winding-A1',
+     'A = 1: one meridian turn per revolution',
+     'At A = 1, meridian and revolution angles advance at equal rates. Both return at h = 2pi, corresponding to S approximately 8.988796730153 from S = 1. The displayed S = 9 gives a near return. B approximately pi; normal circular-torus mode. See Sections 17.1-17.2.'),
 ]
 
 
