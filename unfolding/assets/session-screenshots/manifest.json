@@ -88,5 +88,59 @@
     "width": 1534,
     "height": 966,
     "caption": "At S = (pi + 6)/pi, approximately 2.90986, the expanded view displays Z1-Z5 across very different scales. The formula separates the fixed frame shifts, the B-dependent radii, and the common column phase. See Section 11 for the decomposition and Section 12 for row alignment."
+  },
+  {
+    "id": "C.11",
+    "title": "Earlier near-sphere view at omega = 0.5",
+    "source_filename": "codex-clipboard-9f934c53-140b-4343-962a-ce262b8b3d56.png",
+    "preserved_file": "assets/session-screenshots/11-earlier-near-sphere-half-omega.png",
+    "width": 1535,
+    "height": 966,
+    "caption": "With drive = 1 and t_c = 6.4, omega = 0.5 gives active m approximately 0.99914739 and eta approximately 0.00021320. The manual m_0 and eta_0 sliders are inactive. This is near the sphere endpoint, not an intrinsic threshold at omega = 1/2. See Section 20.3."
+  },
+  {
+    "id": "C.12",
+    "title": "Inner-branch sequence: omega = 0.7",
+    "source_filename": "codex-clipboard-a43f2f69-fa7c-468d-9b0e-b6865045b747.png",
+    "preserved_file": "assets/session-screenshots/12-near-sphere-sequence-omega-07.png",
+    "width": 1540,
+    "height": 966,
+    "caption": "The author-supplied sequence begins with drive = 1, t_c = 6.4 and omega = 0.7. Active m is approximately 0.61515147 and eta approximately 0.10784204. The computed meridian comparison uses the saved geometry defaults; the screenshot does not expose all geometry controls. See Sections 20.3-20.5."
+  },
+  {
+    "id": "C.13",
+    "title": "Inner-branch sequence: omega = 0.6",
+    "source_filename": "codex-clipboard-33868b45-d2fb-4c2f-9155-a7bb1a34eaf0.png",
+    "preserved_file": "assets/session-screenshots/13-near-sphere-sequence-omega-06.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "At the same clock value, omega = 0.6 gives active m approximately 0.88293362 and eta approximately 0.03017726. In the saved-default meridian calculation this is already past axis contact; the exact contact panel in Figure 16 uses a separately calculated omega. See Sections 20.3-20.5."
+  },
+  {
+    "id": "C.14",
+    "title": "Inner-branch sequence: omega = 0.5",
+    "source_filename": "codex-clipboard-fa3494a4-14af-4d17-b69a-89800dc93917.png",
+    "preserved_file": "assets/session-screenshots/14-near-sphere-sequence-omega-05.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "The final supplied view approaches the sphere branch: m is approximately 0.99914739 and eta approximately 0.00021320. At fixed t_c = 6.4, the exact first sphere value is omega = pi/6.4, approximately 0.4908738521. The schematic ) ( to )( to () describes the section appearance, not a regular topology change. See Sections 20.3-20.5."
+  },
+  {
+    "id": "C.15",
+    "title": "Green contour and its apparent projected loop",
+    "source_filename": "codex-clipboard-dc5cb71b-039f-4417-ade7-42a4cb1047a1.png",
+    "preserved_file": "assets/session-screenshots/15-green-contour-projected-loop.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "The author-supplied view shows the green/teal branch of Re wp prime = 1/2 through the six fitted markers, with the other two lifts also visible. Different portions overlap in the viewing projection; the apparent small loop does not establish a finite spatial self-intersection. The gray pole is a separate limiting point. See Figure 18 and Sections 21.5-21.6."
+  },
+  {
+    "id": "C.16",
+    "title": "Earlier near match to the first zero height",
+    "source_filename": "codex-clipboard-5e9f0440-7251-4232-bb9e-a307686e128d.png",
+    "preserved_file": "assets/session-screenshots/16-first-zero-near-height.png",
+    "width": 1543,
+    "height": 966,
+    "caption": "At a = 0.34 and b = 0.39, the screenshot shows Y approximately 20.43131397 + 14.13339580 i. Its imaginary part is near the first zeta-zero height, but its real part is not 0.5. The independent x_c = 0.5 slider does not set Re Y. Sections 21.8-21.10 distinguish this observation from the later fitted full preimage and explain its torus angles. See Figure 19."
   }
 ]

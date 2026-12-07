@@ -74,7 +74,7 @@ styles={
 }
 story=[]
 def supported_symbols(text):
-    for symbol in ('∈','⊆'):
+    for symbol in ('∈','⊆','ℓ','℘','∪','↦','⊗'):
         text=text.replace(symbol,'<font name="MathSymbols">'+symbol+'</font>')
     return text
 def p(t,style='body'):story.append(Paragraph(supported_symbols(t),styles[style]))
@@ -87,10 +87,10 @@ def table(rows,widths):
     t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#eeeeee')),('GRID',(0,0),(-1,-1),.4,HexColor('#cccccc')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]));story.append(t);story.append(Spacer(1,8))
 
 p('Unfolding and torus geometry','title')
-p('Moving circles, complex frames, phase synchronization, and exact returns','subtitle')
+p('Complex frames, exact returns, evolving torus time slices, and sphere mappings','subtitle')
 p('<b>Author:</b> Shaimaa Said Soltan','small')
 p('<b>AI assistance:</b> OpenAI ChatGPT (Codex), for mathematical exposition, calculations, figures, and document preparation.','small')
-p('<b>Scope.</b> Sections 1-6 derive the original moving-circle construction and its torus projection. Sections 7-17 formalize the later complex-frame, logarithmic-phase, and exact-return models. Distinct formulas and their synchronization conditions are stated separately; an explicit torus lift is provided for the revised closed curves.')
+p('<b>Scope.</b> Sections 1-6 derive the original moving-circle construction and its torus projection. Sections 7-17 formalize the later complex-frame, logarithmic-phase, and exact-return models. Section 18 introduces evolving torus slices, metric choices, and sphere mappings. Section 19 proposes a classical closed-string embedding and distinguishes its geometry from the dynamics still to be established.')
 h('1. The map as a moving circle')
 p('The expression used for the second animation is read from the manuscript as [1]')
 eq('w(x, S) = -ex + exp[-(ixS - e)] = -ex + e<super>e</super> exp(-iSx).')
@@ -182,9 +182,9 @@ with fitz.open(DEST) as finished:
     for i,page in enumerate(finished):
         for line in page.get_text().splitlines():
             title=line.strip()
-            if re.match(r'^(?:[1-9]|1[0-7])\.\s',title) or title.startswith(('Appendix A.','Appendix B.','Appendix C.','Sources, files, and verification record')):
+            if re.match(r'^(?:[1-9]|1[0-9]|2[01])\.\s+[A-Za-z]',title) or title.startswith(('Appendix A.','Appendix B.','Appendix C.','Sources, files, and verification record')):
                 outline.append([1,title,i+1])
-            elif re.match(r'^C\.\d+\.\s',title):
+            elif re.match(r'^(?:C\.\d+\.|(?:1[89]|2[01])\.\d+\.)\s',title) or title.startswith(('Worked case: fixed A', 'W and sphere coordinates:', 'Geometric interpretation: shape,')):
                 outline.append([2,title,i+1])
     finished.set_toc(outline)
     finished.saveIncr()

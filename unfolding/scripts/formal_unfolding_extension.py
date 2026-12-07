@@ -105,7 +105,7 @@ def append_formal_sections(*, story, p, h, eq, fig, table, tmp, root):
     page('7. Definitions, terminology, and model versions')
     p('This extension formalizes the author\'s subsequent GeoGebra constructions. The terms <i>frame of reference</i>, <i>folding</i>, <i>unfolding</i>, <i>dimensionality parameter</i>, and <i>synchronization</i> are retained, with their mathematical meanings specified below. Statements are proved for the displayed maps, rather than inferred from a silhouette.')
     eq('w = A + iB, &nbsp; A, B ∈ ℝ; &nbsp; c<sub>A,B</sub> = ew; &nbsp; r<sub>0</sub> = e<super>π</super>. &nbsp; (7.1)')
-    p('The frame coordinates A and B label the preimage of a point; they are kept fixed while S changes. A vertical frame line means fixed A and varying B in this parameter plane. Its transformed image need not remain a straight vertical line. Initially the reference frame is shifted by r<sub>0</sub>, so the physical starting position is ew + r<sub>0</sub>. All angles are in radians. Unless explicitly extended, S &gt; 0.')
+    p('The frame coordinates A and B label the preimage of a point; they are kept fixed while S changes, except in the explicit moving-label extension of Section 18. A vertical frame line means fixed A and varying B in this parameter plane. Its transformed image need not remain a straight vertical line. Initially the reference frame is shifted by r<sub>0</sub>, so the physical starting position is ew + r<sub>0</sub>. All angles are in radians. Unless explicitly extended, S &gt; 0.')
     table([
         ['Symbol / term', 'Definition used in this extension'],
         ['S', 'Positive folding or dimensionality parameter; a scalar model parameter, not a proved change in topological dimension.'],
@@ -235,6 +235,18 @@ def append_formal_sections(*, story, p, h, eq, fig, table, tmp, root):
     fig('formal-torus-lift.png', 480, 'Figure 8. A dimensionless illustration of (17.1): r₀ = 1, B = 0.55, R_M = 2.6. The figure rescales the same construction for readability. An independent revolution angle creates the surface; it is not inferred from the original grid silhouette.')
     p('This is an explicit optional lift of the revised periodic-radius cycle. It does not identify the earlier unbounded complex-frame image with a torus, nor imply that its full continuous grid returns. The author\'s visual description “hodge donut shape” is retained as a description; no identification with a particular Hodge-theoretic object is established by these calculations. The capsule projection result of Sections 2-3 concerns the standard circular-tube model and must not automatically be transferred to every deformed meridian.')
 
+    from time_torus_extension import append_time_sections
+    append_time_sections(story=story, p=p, h=h, eq=eq, fig=fig, table=table, tmp=tmp)
+
+    from string_model_extension import append_string_sections
+    append_string_sections(story=story, p=p, h=h, eq=eq, fig=fig, table=table, tmp=tmp)
+
+    from unified_geometry_extension import append_unified_sections
+    append_unified_sections(story=story, p=p, h=h, eq=eq, fig=fig, table=table, tmp=tmp)
+
+    from hodge_elliptic_extension import append_hodge_sections
+    append_hodge_sections(story=story,p=p,h=h,eq=eq,table=table)
+
     page('Appendix A. Page-referenced manuscript change map')
     p('N denotes <i>Unfolding Technique for Manifold in complex plane .pdf</i> (33 PDF pages; embedded date February 4, 2023). O denotes <i>Complex plane manifold and unfolding to Euclidian plane_Complete.pdf</i> (90 PDF pages; embedded date November 16, 2022). Page positions include the cover. The following are definite content differences; the mathematical issues are separated in Appendix B.')
     table([
@@ -272,4 +284,6 @@ def append_formal_sections(*, story, p, h, eq, fig, table, tmp, root):
     ], [230, 274])
     p('The scripts create_torus_note.py and formal_unfolding_extension.py generate this PDF and its figures. verify_unfolding_models.py verifies the sign conventions, explicit grid substitutions, branch wrapping away from cuts, harmonic reindexing, spiral turn factor, periodic-radius returns, counterexamples to a universal continuous-grid return, and the torus regularity condition. Numerical checks support the exposition; they do not replace the proofs.')
     p('The return simulation was checked in GeoGebra with B=1, at an intermediate value S=1.5, and at the first two exact-return controls. Computed S values are floating-point approximations to (15.1). No theorem of full continuous-plane recurrence is asserted. The author\'s frame interpretation, the exact algebraic consequences, and the explicit later model changes are distinguished throughout.')
-    p('<b>Author:</b> Shaimaa Said Soltan. <b>AI assistance:</b> OpenAI ChatGPT (Codex), for derivations, numerical checks, figures, and document preparation. Expanded December 5, 2026. The original five-page PDF is retained separately in the repository history before the formal extension.','small')
+    p('Section 18 and its figures are generated by time_torus_extension.py. verify_time_torus.py checks time derivatives, spatial metric coefficients, the induced metric and its Lorentzian condition, radius bounds, moving-parameter endpoint returns, and stereographic identities. These are numerical consistency checks alongside the displayed derivations.','small')
+    p('Section 19: string_model_extension.py; verify_string_model.py checks loop closure, the pullback metric, its determinant, and tangential relabelling. It does not test action stationarity or quantum consistency.','small')
+    p('<b>Author:</b> Shaimaa Said Soltan. <b>AI assistance:</b> OpenAI ChatGPT (Codex), for calculations, exposition, figures, and document preparation. Updated December 7, 2026. Research: CC BY 4.0; software: MIT, as specified in the repository.','small')

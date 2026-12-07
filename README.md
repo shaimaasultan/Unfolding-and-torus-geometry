@@ -6,7 +6,7 @@ This project explores a complex-plane transformation as circular motion with a t
 
 ## Start here
 
-- [Read the expanded 29-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the formal development, Section 17 torus, manuscript change map, notation audit, and ten author screenshots in Appendix C.
+- [Read the expanded 77-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the formal development, Section 17 torus, Section 18 time extension, manuscript change map, notation audit, and sixteen author screenshots in Appendix C.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the complete video with paper pages](unfolding/videos/unfolding-complete-with-paper-pages.mp4).
@@ -39,6 +39,20 @@ R_M > exp(pi + abs(B))
 - [Part Three chapter list](unfolding/videos/part-3-chapters.txt).
 
 ![Exact returns and torus preview](unfolding/assets/part-3-exact-return-torus-preview.jpg)
+
+## Time as stacked torus surfaces
+
+Section 18 (PDF pages 17-29) adds a time-indexed torus family, eight cases for fixed or varying A, B, and R, and three geometric figures. It distinguishes A(t)'s effect on the tracked trajectory from B(t)'s deformation of the tube, and gives fixed, independent, and coupled choices for R(t). It derives the prescribed stack metric and the metric inherited from the evolving embedding separately, with their speed/signature conditions. Return conditions, a constructed endpoint return, and stereographic/branched mappings to the Riemann sphere are included with their limits. The construction is a 2+1-dimensional mathematical model; no physical field equations or identification of a torus with a sphere are asserted.
+
+## Proposed classical string extension
+
+Section 19 (PDF pages 30-38) introduces closed loops with integer winding numbers, derives their induced worldsheet metric and timelike condition, and states the Nambu-Goto action as the dynamical next step. It distinguishes the spatial torus background from a toroidal string worldsheet and geometric morphs from physical string processes. Subsections 19.3-19.4 also follow a parallel circle through time, deriving its ambient-induced worldsheet metric, timelike condition, and circular-string action. Subsection 19.5 proposes the coupling T_s=T_0(1-m), explains constant versus time-dependent tension, and distinguishes the m=1 endpoint from a complete tensionless-string formulation. Subsections 19.6-19.8 add alternative tension laws, derive the free circular-loop equation, and compare positive-floor and periodic tension against a constant control. The numerical examples contract to a specified stopping radius; they do not establish recurrence or synchronization. Sample data are in `unfolding/data/`. The construction is a candidate classical embedding; quantum consistency and the torus-constrained dynamics remain unestablished.
+
+## Unified torus, sphere and cone geometry
+
+Section 21 (PDF pages 48-58) derives the elliptic curve from the regular torus metric and its two periods, constructs lattice-wrapping divisors on E squared, and gives the non-CM spanning proof plus the CM graph extension. These illustrate known Hodge results, with cited assumptions and sources. Subsections 21.5-21.7 add the fitted zero contour and its projected-loop explanation (Figure 18 and Appendix C.15). Subsections 21.8-21.10 distinguish the earlier near-height screenshot from the fitted full first-zero preimage, record the precision limits, and derive its conformal and geometric torus angles (Figure 19 and Appendix C.16).
+
+Section 20 (PDF pages 39-47) combines the two morph families with deformation progress m and blend eta. It gives exact torus/sphere/cone endpoints, a prescribed time cycle, and the ambient-induced metric with local regularity and Lorentzian-signature conditions. Subsections 20.3-20.5 document the near-sphere screenshot sequence, the exact driven-control relation m=(1-2eta)^2, quantitative coordinate closeness, and the inner-branch separation/contact/flip at the saved geometry defaults. Subsections 20.6-20.7 give explicit meridian and parallel formulas, their dependence on m and eta, and illustrated torus/sphere/cone cases (Figure 17). Subsection 20.8 explains the reverse sphere-to-torus deformation and the distinction between endpoint states and regular topology change. Four added screenshots are preserved in Appendix C. The construction describes 2+1-dimensional geometric histories and does not establish a general physical spacetime or regular topology change. Open [the unified GeoGebra file](unfolding/geogebra/geogebra_torus_sphere_cone_time_3D.ggb) and its [equations/control guide](unfolding/geogebra/geogebra_torus_sphere_cone_time_README.txt).
 
 ## Videos
 
@@ -113,6 +127,9 @@ node unfolding/scripts/export_steps.cjs
 node unfolding/scripts/check_maps.cjs
 python unfolding/scripts/render_part2.py --check
 python unfolding/scripts/verify_unfolding_models.py
+python unfolding/scripts/verify_time_torus.py
+python unfolding/scripts/verify_string_model.py
+python unfolding/scripts/compare_tension_dynamics.py
 python unfolding/scripts/create_torus_note.py
 python unfolding/scripts/create_exact_return_geogebra.py
 python unfolding/scripts/create_section17_torus_geogebra.py
@@ -130,7 +147,7 @@ python unfolding/scripts/render_part3.py
 
 The scripts use paths relative to their project folder. Intermediate images and encoder files are generated under `unfolding/tmp/`, which is excluded from Git. FFmpeg is supplied by the `imageio-ffmpeg` dependency.
 
-The PDF builder uses the ten preserved files in `unfolding/assets/session-screenshots/`; no clipboard or user-specific temporary files are needed. The GeoGebra generators use `geogebra-export_pi_ln_S3.ggb` in `unfolding/geogebra/` as their native-file template. Run `render_part3.py --preview` to generate chapter previews without encoding the full video.
+The PDF builder uses the sixteen preserved files in `unfolding/assets/session-screenshots/`; no clipboard or user-specific temporary files are needed. The GeoGebra generators use `geogebra-export_pi_ln_S3.ggb` in `unfolding/geogebra/` as their native-file template. Run `render_part3.py --preview` to generate chapter previews without encoding the full video.
 
 ## License and citation
 

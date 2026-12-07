@@ -1,0 +1,24 @@
+{
+  "assumptions": "Free flat-space circle at fixed height; initial radius=1 and radial velocity=0. Integration stops at radius=0.02; no continuation through collapse.",
+  "laws": {
+    "constant": {
+      "stop_time": 1.5507949932211298,
+      "radius": 0.019999999999999747,
+      "velocity": -0.9997999799977735,
+      "tension": 1.0
+    },
+    "positive_floor": {
+      "stop_time": 1.435221489376151,
+      "radius": 0.01999999999999999,
+      "velocity": -0.9999617708072243,
+      "tension": 0.25025029527883885
+    },
+    "periodic": {
+      "stop_time": 1.6054314009348087,
+      "radius": 0.019999999999999962,
+      "velocity": -0.9999154197363345,
+      "tension": 0.9659846045359681
+    }
+  },
+  "checks": 2010
+}
