@@ -6,6 +6,8 @@ This project explores a complex-plane transformation as circular motion with a t
 
 ## Start here
 
+- [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
+
 - [Read the expanded 85-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the formal development, Section 17 torus, Section 18 time extension, manuscript change map, notation audit, and twenty-one author screenshots in Appendix C.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
