@@ -6,8 +6,8 @@
     "ai_assistance": "Anthropic Claude",
     "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
   },
-  "passed": 8,
-  "total": 8,
+  "passed": 9,
+  "total": 9,
   "checks": [
     {
       "name": "BR1 frozen layer: the waves follow the Bessel laws",
@@ -40,6 +40,11 @@
       "info": "fit residuals B 3.5e-06, A9 2.8e-07; the ratio pi lambda / H shrinks 63-fold over T = 100..10^4"
     },
     {
+      "name": "BR9 lambda is a Pythagorean sum: B^2 + (d WA)^2 + (A d WA Im tau)^2, no cross term",
+      "passed": true,
+      "info": "prefactor 32.08; worst deviation 6.6e-04 (5 cases x 2 times); cross term 9.2e-15"
+    },
+    {
       "name": "BR7 second order holds for small waves, not for the default slider sizes",
       "passed": true,
       "info": "difference: small waves 3.6e-03, default sliders 0.90"
@@ -64,6 +69,11 @@
         "lambda_fit_residual": 2.8121228227948485e-07,
         "lambda_T14_coef": 1.3265898943675827
       }
+    },
+    "lambda_pythagorean": {
+      "prefactor": 32.078485102121014,
+      "worst_rel_deviation": 0.0006635658943106026,
+      "cross_term_rel": 9.200421800121266e-15
     },
     "author_defaults": {
       "W_B0": 0.175285,

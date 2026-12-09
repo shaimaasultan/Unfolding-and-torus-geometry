@@ -1415,7 +1415,7 @@ The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) 
 | *A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v* |
 
 
-### 13.19 Back-reaction: the waves push the layers (8/8 checks)
+### 13.19 Back-reaction: the waves push the layers (9/9 checks)
 
 *By Shaimaa Said Soltan. Script: `scripts/gowdy_layer_backreaction.py`. Figure: `figures/BR1_layer_backreaction.png`. Data: `data/layer_backreaction_checks.json`.*
 
@@ -1448,6 +1448,20 @@ Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the l
   * In the self-consistent run, Im τ halves (0.494 → 0.240) and Re τ moves to 0.087, towards the cusp 1/9 = 0.111, by t_c = 4π.
   * The push reaches 10% of Im τ already at t_c = 0.58. So at these sizes the frozen-layer picture of §13.15–13.16 does not hold, and second order alone is not enough (BR7: the strict and self-consistent runs differ by 90%).
   * For the frozen-layer laws to stay within 10% over t_c = 0…4π, the sliders need **B ≲ 0.087 and WA ≲ 0.024**. For small waves the strict and self-consistent runs agree to 0.4%.
+
+**λ is a Pythagorean sum of the waves** (the author's suggestion λ ~ A² + B², BR9). Each wave adds 4c·K²·W₀²·(T^{1/4} − 1) to λ. In the author's slider terms:
+
+  **λ(T) ≈ 32.1 · (T^{1/4} − 1) / Im τ · [ B² + (d·WA)² + (A·d·WA·Im τ)² ]**
+
+* This matches the back-reaction run to 7·10⁻⁴: B alone, A = 9 alone, both together, 5/5 and −3/2, at t_c = 4π and at T = 1000.
+* There is no cross term: with B and the A wave together, λ is exactly the sum of each alone (to 10⁻¹⁴). The waves add like perpendicular sides.
+* **The three legs:**
+  * **B**, the tube wave;
+  * **d·WA**, the A wave's variation around the tube;
+  * **A·d·WA·Im τ** (= p·WA·Im τ), its variation around the hole.
+* **The author's form.** When the parallel leg dominates the meridian one, as for A = 9, this is √λ ∝ √(A′² + B²) with A′ = A·d·WA·Im τ. A on its own is a slope; it needs the wave's size d·WA and the layer shape Im τ attached.
+* **What separates dA from λ.** d is a whole-number label of the wave (the lobes around the tube) and enters only as a weight in the legs. λ is a running total of the wave energy, hence the factor (T^{1/4} − 1).
+* **The prefactor.** 32.1 = 8 · 0.3187² · 4π² comes from the slider conversion and the convention c = 2. Only the bracket is physical.
 
 **The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iπλ(T)} ψ(waves; T).
 * In area time the true Hamiltonian is π λ′, so **the phase is πλ**: the Hamiltonian-constraint function itself. λ is summed around the whole stack circle, πλ = ½∮λ dθ, so θ is integrated out: the phase depends on time only, not on a place.

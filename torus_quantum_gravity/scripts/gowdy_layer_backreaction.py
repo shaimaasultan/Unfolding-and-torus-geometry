@@ -43,6 +43,9 @@ W^3; it is shown separately ("self-consistent" run) to mark where second order h
        H(T) = T ln T / pi grows faster, so the phase is e^{i pi lambda}, not e^{i H}
   BR7  the self-consistent run agrees with strict second order for small waves (|dtau| << Y) and departs from it
        for the author's slider values, which gives the size limit of the frozen-layer picture
+  BR9  lambda is a Pythagorean sum of the waves (the author's suggestion lambda ~ A^2 + B^2): with the sliders,
+         lambda(T) ~ 32.1 (T^{1/4} - 1) / Im tau * [ B^2 + (d WA)^2 + (A d WA Im tau)^2 ],
+       with no cross term between the waves
   BR8  the author's default sliders (B = 0.55, A = 9, WA = 0.15, k = 0): the push on the layer over t_c = 0..4 pi
 
 Run:  python scripts/gowdy_layer_backreaction.py   (writes figures/BR1_layer_backreaction.png,
@@ -237,6 +240,28 @@ def main():
           "fit residuals " + ", ".join(f"{k} {v[2]:.1e}" for k, v in fits.items())
           + f"; the ratio pi lambda / H shrinks {(q[0]/Hl[0])/(q[-1]/Hl[-1]):.0f}-fold over T = 100..10^4")
     RESULTS["late_time_fits"] = {k: {"dtau_fit_residual": v[0], "dtau_T14_coef": v[1], "lambda_fit_residual": v[2], "lambda_T14_coef": v[3]} for k, v in fits.items()}
+
+    # BR9: lambda is a Pythagorean sum of the waves (the author's suggestion lambda ~ A^2 + B^2)
+    #   lambda(T) ~ 4c (T^{1/4} - 1) sum K^2 W0^2
+    #            = 4c kappa^2 4 pi^2 (T^{1/4} - 1) / Y * [B^2 + (d WA)^2 + (A d WA Y)^2]
+    pref = 4 * C * KAPPA ** 2 * 4 * math.pi ** 2
+    def lam_formula(B, WA, p, d, T):
+        return pref * (T ** 0.25 - 1) / Y_DEFAULT * (B ** 2 + (d * WA) ** 2 + ((p / d) * d * WA * Y_DEFAULT) ** 2)
+    def lam_run(B, WA, p, d, T):
+        ws = ([Wave(0, 1, KAPPA * B, tau_user)] if B else []) + ([Wave(p, d, KAPPA * WA, tau_user)] if WA else [])
+        _, z = second_order(tau_user, ws, T, T_eval=np.array([1.0, T]))
+        return z[4, -1]
+    cases = [(0.55, 0, 0, 1), (0, 0.15, 9, 1), (0.55, 0.15, 9, 1), (0.3, 0.1, 5, 5), (0.2, 0.1, -3, 2)]
+    worst = 0.0
+    for (B, WA, p, d) in cases:
+        for T in (T1, 1e3):
+            worst = max(worst, abs(lam_run(B, WA, p, d, T) / lam_formula(B, WA, p, d, T) - 1))
+    l_b = lam_run(0.55, 0, 0, 1, T1); l_a = lam_run(0, 0.15, 9, 1, T1); l_ab = lam_run(0.55, 0.15, 9, 1, T1)
+    add = abs(l_ab - l_b - l_a) / l_ab
+    check("BR9 lambda is a Pythagorean sum: B^2 + (d WA)^2 + (A d WA Im tau)^2, no cross term",
+          worst < 2e-3 and add < 1e-10, f"prefactor {pref:.2f}; worst deviation {worst:.1e} (5 cases x 2 times); "
+          f"cross term {add:.1e}")
+    RESULTS["lambda_pythagorean"] = {"prefactor": pref, "worst_rel_deviation": worst, "cross_term_rel": add}
 
     # BR8 (and BR7): the author's default sliders
     WB0, WA0 = KAPPA * 0.55, KAPPA * 0.15
