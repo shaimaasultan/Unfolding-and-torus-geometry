@@ -6,28 +6,38 @@
   "ai_assistance": "Anthropic Claude",
   "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
  },
- "passed": 4,
- "total": 4,
+ "passed": 6,
+ "total": 6,
  "checks": [
   {
-   "name": "BL1 B(T) = cJ J0(4K T^(1/4)) + cY Y0(4K T^(1/4)) solves B'' + B'/T + K^2 T^(-3/2) B = 0 with B(1) = 0.55, B'(1) = 0, for your four slider shapes (Im tau 0.35-1.32): largest difference from a direct numerical solution 1.2e-12",
+   "name": "BL1 B(T) = cJ J0(4K T^(1/4)) + cY Y0(4K T^(1/4)) solves B'' + B'/T + K^2 T^(-3/2) B = 0 with B(1) = 0.55, B'(1) = 0, K = 2 pi/sqrt(Im tau), for your four slider shapes (Im tau 0.35-1.32): largest difference from a direct numerical solution 1.8e-12",
    "pass": true,
-   "info": "1.239730540447681e-12"
+   "info": "1.820210648872944e-12"
   },
   {
-   "name": "BL2 the closed-form Bessel functions written into your GeoGebra file are accurate to 1.8e-06 for x >= 8 (your shapes give x = 4K >= 14.8)",
+   "name": "BL2 the closed-form Bessel functions written into your GeoGebra file are accurate to 1.8e-06 for x >= 8 (your shapes give x = 4K >= 21.8)",
    "pass": true,
    "info": "1.8018650561335559e-06"
   },
   {
-   "name": "BL3 your GeoGebra file, with gravityB ticked, reproduces the law: B at t_c = 0, 1, 2, 4, 8, 12 is 0.5500, -0.4971, 0.3577, -0.3428, 0.3951, -0.3956, matching the direct solution to 5e-08",
+   "name": "BL3 your GeoGebra file, with gravityB ticked, reproduces the law: B at t_c = 0, 1, 2, 4, 8, 12 is 0.5500, 0.4492, 0.1411, 0.1873, 0.2102, 0.2982, matching the direct solution to 3e-09",
    "pass": true,
-   "info": "5.294384930465412e-08"
+   "info": "3.3211733641014263e-09"
   },
   {
-   "name": "BL4 the tilt oscillates and slowly dies away: the envelope falls like T^-0.121 (expected T^(-1/8) = T^-0.125) as the universe grows",
+   "name": "BL4 the tilt oscillates and slowly dies away: the envelope falls like T^-0.124 (expected T^(-1/8) = T^-0.125) as the universe grows",
    "pass": true,
-   "info": "-0.12098101649680763"
+   "info": "-0.12413855154276329"
+  },
+  {
+   "name": "AL1 your A = p/d picks the wave sin(d u - p v), crests along your path u = A v. On your torus (layer of area 1 in its own flat coordinates) its wave number is K_A^2 = 4 pi^2 (d^2/Im tau + p^2 Im tau) (direct vs formula 2e-16 for six waves); B is A = 0 (d = 1, p = 0): K_B = 2 pi/sqrt(Im tau) = 8.9437",
+   "pass": true,
+   "info": "1.823378028809321e-16"
+  },
+  {
+   "name": "AL2 your GeoGebra file (gravityB ticked) reproduces the A law: A = 9 (K_A = 40.721) to 2e-09 at t_c = 0, 1, 2, 4, 8, 12, and A = 1/2 (K_A = 18.424) to 4e-10 at t_c = 3. Shorter waves oscillate faster, with the same slow T^(-1/8) decay",
+   "pass": true,
+   "info": "(np.float64(2.0052296142991644e-09), np.float64(4.050029200897143e-10))"
   }
  ],
  "results": {
@@ -39,13 +49,27 @@
    "tall (slider)": 1.3246
   },
   "geogebra_values": {
-   "0": 0.5500000002853588,
-   "1": -0.49714086343143576,
-   "2": 0.3577350854652767,
-   "4": -0.3428274702194234,
-   "8": 0.3950661636725852,
-   "12": -0.39560099107271995
+   "0": 0.5500000000041346,
+   "1": 0.4491979280526357,
+   "2": 0.14114614198355585,
+   "4": 0.18729912552436212,
+   "8": 0.21021758250106073,
+   "12": 0.29819913436612444
   },
-  "envelope_slope": -0.12098101649680763
+  "geogebra_A9": {
+   "0": 0.15000000000000013,
+   "1": 0.11353109264114598,
+   "2": 0.04551629088664813,
+   "4": 0.06632812406368783,
+   "8": 0.11280605397833725,
+   "12": -0.034107103364047674
+  },
+  "geogebra_A_half": {
+   "3": 0.07877366262642808
+  },
+  "envelope_slope": -0.12413855154276329,
+  "K_B": 8.94371581923619,
+  "K_A9": 40.7211685315304,
+  "K_A_half": 18.42401833296936
  }
 }

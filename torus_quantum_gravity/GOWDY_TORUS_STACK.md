@@ -1221,11 +1221,13 @@ Built in [scripts/gowdy_waves_glues.py](scripts/gowdy_waves_glues.py): 12/12 che
 
 ### 13.15 The gravity time law for your B (worked case: fixed A, time-dependent B(t))
 
-Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py): 4/4 checks. Output: [data/B_time_law_checks.json](data/B_time_law_checks.json) and [figures/BL1_B_time_law.png](figures/BL1_B_time_law.png).
+Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py): 4/4 checks for B (BL1–BL4); the same script also checks the A law of §13.16. Output: [data/B_time_law_checks.json](data/B_time_law_checks.json) and [figures/BL1_B_time_law.png](figures/BL1_B_time_law.png).
 
 In your worked case, B(t) is chosen by hand: u_A = A·H(t), v = H(t), ρ = e^{π + B(t) sin u}, R = e^π(e^{|B|} + g). In gravity B is not free. It is the size of the up–down (1, 0) wave along the torus (§13.14), and in the frozen-layer model that wave obeys
 
-B'' + B'/T + K² T^{−3/2} B = 0,  with K = 2π √Im τ and the clock T = S = 1 + t_c.
+B'' + B'/T + K² T^{−3/2} B = 0,  with K = 2π / √Im τ and the clock T = S = 1 + t_c.
+
+> **Correction (2026-12-09).** The first version used K = 2π √Im τ. That swapped the meridian and parallel directions: Im τ is the meridian length over the parallel length, and the B wave runs along the meridian. The law's form is unchanged, but the oscillation is faster (K = 8.94 rather than 4.41 at your default shape). The values below are the corrected ones, and the GeoGebra file is corrected too.
 
 Its solution is
 
@@ -1234,9 +1236,9 @@ B(T) = c_J J₀(4K T^{1/4}) + c_Y Y₀(4K T^{1/4}),
 which starts from your slider value at T = 1 with zero speed.
 
 * **BL1.** The Bessel solution matches a direct numerical solution to 10⁻¹², for your four slider shapes (Im τ from 0.35 to 1.32).
-* **BL2.** The closed-form Bessel functions written into your GeoGebra file are accurate to 2·10⁻⁶ (for x ≥ 8; your shapes give x ≥ 14.8).
-* **BL3.** **Your GeoGebra file follows the law.** With `gravityB` ticked, B at t_c = 0, 1, 2, 4, 8, 12 is 0.550, −0.497, 0.358, −0.343, 0.395, −0.396, matching the direct solution to 5·10⁻⁸.
-* **BL4.** The tube's tilt **oscillates and slowly dies away**; its envelope falls like T^{−0.121}, against the expected T^{−1/8}.
+* **BL2.** The closed-form Bessel functions written into your GeoGebra file are accurate to 2·10⁻⁶ (for x ≥ 8; your shapes give x ≥ 21.8).
+* **BL3.** **Your GeoGebra file follows the law.** With `gravityB` ticked, B at t_c = 0, 1, 2, 4, 8, 12 is 0.550, 0.449, 0.141, 0.187, 0.210, 0.298, matching the direct solution to 3·10⁻⁹.
+* **BL4.** The tube's tilt **oscillates and slowly dies away**; its envelope falls like T^{−0.124}, against the expected T^{−1/8}.
 
 **In the GeoGebra file** ([geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb](geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb); backup: `…_before_Blaw.ggb`):
 * **New objects:**
@@ -1255,6 +1257,36 @@ which starts from your slider value at T = 1 with zero speed.
 * **The B slider** is the starting value.
 * **K uses your starting shape** (the frozen-layer approximation), so there is no circular dependency.
 * **On opening**, a small startup script recomputes the construction once, so the integral readouts are defined.
+
+### 13.16 The gravity time law for your A: the wave your path picks
+
+Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py), checks AL1 and AL2 (6/6 in total with §13.15).
+
+**What your A is in gravity.** In your worked case A is the slope of the tracked path, u_A = A·H, v = H. In gravity a rational A = p/d picks **one wave along the torus**: the ripple sin(d·u − p·v). Its crests run exactly along your closed path u = A·v.
+* Its size W obeys the same law as B, with its own wave number:
+
+  K_A² = 4π² (d²/Im τ + p²·Im τ),  W(T) = c_J J₀(4K_A T^{1/4}) + c_Y Y₀(4K_A T^{1/4}).
+
+* **AL1.** This wave number matches a direct calculation on your torus to 2·10⁻¹⁶, for six waves.
+* **Your B is the case A = 0** (d = 1, p = 0), where K_B = 2π/√Im τ.
+* **Your A itself does not change in time.** A is a label: in the uniform stack the evolution keeps each wave separate. Only the wave's size W moves. Crossing a glue would reshuffle (p, d), but that isn't drawn in the GeoGebra file.
+* **Shorter waves oscillate faster** (larger |p| or d means larger K_A) and die away in the same slow way, like T^{−1/8}.
+
+**In the GeoGebra file:**
+* **New objects:**
+  * the slider `dA` (the denominator d, 1–6);
+  * `pA = round(A·dA)`;
+  * the text `Afrac` ("A = p/d");
+  * `KA`;
+  * the slider `WA` (starting size of the wave, default 0.15);
+  * `cJA`, `cYA`, `WAt` (the law) and `Wg` (the size your surface uses);
+  * the graph `WLaw`;
+  * the note `ALawNote`, with your name and the licence.
+* **The ripple:** your tube now carries it, r₀·e^{B sin u + W sin(d u − p v)}. It appears on the surface, both meridians, the parallel and the point P, including the (1 − m) factor of your cone transition.
+* **One switch:** the same `gravityB` checkbox switches on both laws.
+* **AL2.** GeoGebra reproduces the law for A = 9 (K_A = 40.72) to 2·10⁻⁹, and for A = 1/2 (K_A = 18.42) to 4·10⁻¹⁰.
+* **To switch the ripple off**, set WA = 0.
+* **Backup:** the previous file is kept as `…_before_Alaw.ggb`.
 
 ## References
 
