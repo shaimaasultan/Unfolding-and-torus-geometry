@@ -1,0 +1,154 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 15,
+  "total": 15,
+  "checks": [
+    {
+      "name": "Q1 to quadratic order the layer-shape kinetic term is 4 |w_t|^2: the action becomes 4 t (|w_t|^2 - |w_theta|^2), a free complex field",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q2 the conserved charge J = A + B + C has no linear part about the hexagonal torus, and its quadratic part is (constant) x t Im(conj(w) w_t): J is the U(1) charge of the free field",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q3 chi = sqrt(t) w turns each mode equation w'' + w'/t + k^2 w = 0 into the oscillator chi'' + (k^2 + 1/(4 t^2)) chi = 0 (time-dependent frequency, no friction)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q4 the glue w(theta + 2 pi) = e^{-2 pi i/3} w allows exactly k in Z - 1/3: |k| = 1/3, 2/3, 4/3, 5/3, ... each once, and NO zero mode (no k = 0)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q5 the evolution is symplectic for every mode: det M = 1 and |alpha|^2 - |beta|^2 = 1",
+      "value": "2.078337502098293e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "Q6 the Bessel-function evolution matches direct numerical integration of the mode equation",
+      "value": "4.005684672847565e-12",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "Q7 NAIVE variables (w, p = t w_t): |beta_k| does not decay, it tends to (sqrt(t1/t0) - sqrt(t0/t1))/2 = 1.423 for t0 = 1, t1 = 10, so sum |beta_k|^2 diverges: NOT unitary (as Corichi-Cortez-Quevedo found for T^3)",
+      "value": "0.0004344027168894371",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "Q8 RESCALED field chi = sqrt(t) w: k^2 |beta_k| stays bounded (same envelope for 30 < k < 300 and k > 1000), i.e. |beta_k| ~ k^-2",
+      "value": "1.5700950421804194e-05",
+      "target": "0",
+      "tol": 0.05,
+      "pass": true
+    },
+    {
+      "name": "Q9 ...so sum_k |beta_k|^2 is finite (Shale-Stinespring): quantum evolution of the hexagonal sector is UNITARY in one fixed Fock space (sum = 0.0937, tail beyond |k| = 3000 < 1e-12)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q10 vacuum persistence |<0|U|0>|^2 = prod_k (1+|beta_k|^2)^-1 (two real oscillators per k, each (1+|beta|^2)^-1/2) is 0.9550 > 0 for chi; for the naive field it is 0.0e+00 -> 0 as more modes are added (the in and out vacua are orthogonal)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q11 unitarity holds for every pair of times tested (t0, t1) = (0.1, 12), (0.5, 3), (2, 40): k^2 |beta_k| stays bounded",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q12 the same field choice gives a unitary evolution in all three sectors: T^3 (reproducing Corichi-Cortez-Mena Marugan), swap and hexagonal; only the mode set changes",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q13 zero total momentum (the gluing constraint) forces the charge N_A - N_B to be a multiple of 3: every physical state found with up to 4 quanta has charge in {-3, 0, 3}",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q14 the simplest charged physical state is a TRIPLET of quanta, e.g. k = -1/3, -1/3, +2/3 (total momentum 0, charge 3)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Q15 the evolution creates quanta only in pairs (A_k, B_k): momentum k - k = 0 and charge +1 - 1 = 0, so the vacuum stays inside the physical states and J is conserved quantum mechanically",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "J_quadratic_coefficient": "4*sqrt(3)",
+    "hexagonal_wave_numbers": [
+      "1/3",
+      "2/3",
+      "4/3",
+      "5/3",
+      "7/3",
+      "8/3",
+      "10/3",
+      "11/3"
+    ],
+    "naive_beta_limit": [
+      1.423025096119868,
+      1.4230249470757708
+    ],
+    "chi_k2_beta_envelope": {
+      "30<k<300": 0.06312403155491683,
+      "k>1000": 0.0631250226622067
+    },
+    "chi_sum_beta2": 0.09368760492799774,
+    "chi_sum_beta2_tail_bound": 1.9677560871666709e-13,
+    "vacuum_persistence_chi": 0.9549837737928617,
+    "vacuum_persistence_naive": 0.0,
+    "chi_k2_beta_other_times_max": 6.250117631139688,
+    "sector_sum_beta2": {
+      "T3 (identity)": 0.0039668887364366036,
+      "swap (order 2)": 0.03015652417953792,
+      "hexagonal (order 3)": 0.09368760492799774
+    },
+    "physical_charges_up_to_4_quanta": [
+      -3,
+      0,
+      3
+    ]
+  }
+}

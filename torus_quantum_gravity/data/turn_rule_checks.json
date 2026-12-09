@@ -1,0 +1,184 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 21,
+  "total": 21,
+  "table": [
+    {
+      "S": "0",
+      "turn_deg": "0",
+      "glue_matrix": "[1, 0, 0, 1]",
+      "disc_multiplier": "(1+0j)",
+      "wave_numbers": "Z",
+      "quantised_in": "3-torus, sec. 7.1-7.2"
+    },
+    {
+      "S": "4/3",
+      "turn_deg": "60",
+      "glue_matrix": "[0, -1, 1, 1]",
+      "disc_multiplier": "(-0.5-0.8660254037844386j)",
+      "wave_numbers": "Z - 1/3",
+      "quantised_in": "hexagonal, sec. 10.4 (+)"
+    },
+    {
+      "S": "2",
+      "turn_deg": "90",
+      "glue_matrix": "[0, -1, 1, 0]",
+      "disc_multiplier": "(-1+3.009265538105056e-36j)",
+      "wave_numbers": "Z + 1/2",
+      "quantised_in": "quarter turn, sec. 8.1"
+    },
+    {
+      "S": "8/3",
+      "turn_deg": "120",
+      "glue_matrix": "[-1, -1, 1, 0]",
+      "disc_multiplier": "(-0.5+0.8660254037844386j)",
+      "wave_numbers": "Z + 1/3",
+      "quantised_in": "same tau-glue as (ST)^-1: sec. 10.4 (-)"
+    },
+    {
+      "S": "4",
+      "turn_deg": "180",
+      "glue_matrix": "[-1, 0, 0, -1]",
+      "disc_multiplier": "(1+0j)",
+      "wave_numbers": "Z",
+      "quantised_in": "acts trivially on tau: same as S = 0"
+    },
+    {
+      "ratio_form_closing_values": [
+        {
+          "S_ratio_form": "3*pi/2",
+          "turn_deg": 60,
+          "equivalent_S_turn_rule": "4/3"
+        },
+        {
+          "S_ratio_form": "pi",
+          "turn_deg": 90,
+          "equivalent_S_turn_rule": "2"
+        },
+        {
+          "S_ratio_form": "3*pi/4",
+          "turn_deg": 120,
+          "equivalent_S_turn_rule": "8/3"
+        },
+        {
+          "S_ratio_form": "pi/2",
+          "turn_deg": 180,
+          "equivalent_S_turn_rule": "4"
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "T S = 0: the 0-degree glue [1, 0, 0, 1] turns the layer shape by e^{-i pi S/2} = 1, the inverse square of the author's turn (1/sqrt2 + i/sqrt2)^S; waves at k in Z",
+      "detail": "disc multiplier 1.000000+0.000000j",
+      "pass": true
+    },
+    {
+      "name": "T S = 4/3: the 60-degree glue [0, -1, 1, 1] turns the layer shape by e^{-i pi S/2} = -1/2 - sqrt(3)*I/2, the inverse square of the author's turn (1/sqrt2 + i/sqrt2)^S; waves at k in Z - 1/3",
+      "detail": "disc multiplier -0.500000-0.866025j",
+      "pass": true
+    },
+    {
+      "name": "T S = 2: the 90-degree glue [0, -1, 1, 0] turns the layer shape by e^{-i pi S/2} = -1, the inverse square of the author's turn (1/sqrt2 + i/sqrt2)^S; waves at k in Z + 1/2",
+      "detail": "disc multiplier -1.000000+0.000000j",
+      "pass": true
+    },
+    {
+      "name": "T S = 8/3: the 120-degree glue [-1, -1, 1, 0] turns the layer shape by e^{-i pi S/2} = -1/2 + sqrt(3)*I/2, the inverse square of the author's turn (1/sqrt2 + i/sqrt2)^S; waves at k in Z + 1/3",
+      "detail": "disc multiplier -0.500000+0.866025j",
+      "pass": true
+    },
+    {
+      "name": "T S = 4: the 180-degree glue [-1, 0, 0, -1] turns the layer shape by e^{-i pi S/2} = 1, the inverse square of the author's turn (1/sqrt2 + i/sqrt2)^S; waves at k in Z",
+      "detail": "disc multiplier 1.000000+0.000000j",
+      "pass": true
+    },
+    {
+      "name": "C S = 1: a 45.00-degree turn has trace 2 cos(pi S/4) = 1.41421, not an integer, so it maps no lattice to itself: no torus universe closes (crystallographic restriction)",
+      "detail": "trace 1.41421",
+      "pass": true
+    },
+    {
+      "name": "C S = 1/2: a 22.50-degree turn has trace 2 cos(pi S/4) = 1.84776, not an integer, so it maps no lattice to itself: no torus universe closes (crystallographic restriction)",
+      "detail": "trace 1.84776",
+      "pass": true
+    },
+    {
+      "name": "C S = 5/3: a 75.00-degree turn has trace 2 cos(pi S/4) = 0.517638, not an integer, so it maps no lattice to itself: no torus universe closes (crystallographic restriction)",
+      "detail": "trace 0.517638",
+      "pass": true
+    },
+    {
+      "name": "E (ST)^2 acts on tau exactly as (ST)^-1, so the 120-degree stack and the mirror 60-degree stack have the same layer-shape quantum theory",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "name": "F (ST)^3 = -I acts trivially on tau, so the 180-degree stack and the 3-torus have the same layer-shape quantum theory (they differ only in how the torus directions are oriented)",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "name": "G a size factor e^{-S/pi} = 0.65415 at S = 4/3 makes the glue a spiral: the shape-space metric is not preserved (ratio 0.36317236 at a sample point), so only the normalised turn |lambda| = 1 can glue",
+      "detail": "ratio 0.36317236",
+      "pass": true
+    },
+    {
+      "name": "G a size factor (1+i)^S modulus 2^{S/2} = 1.5874 at S = 4/3 makes the glue a spiral: the shape-space metric is not preserved (ratio 4.2182266 at a sample point), so only the normalised turn |lambda| = 1 can glue",
+      "detail": "ratio 4.2182266",
+      "pass": true
+    },
+    {
+      "name": "G a size factor full W(S) = (1+i)^S/e^{S/pi} = 1.0384 at S = 4/3 makes the glue a spiral: the shape-space metric is not preserved (ratio 1.1039589 at a sample point), so only the normalised turn |lambda| = 1 can glue",
+      "detail": "ratio 1.1039589",
+      "pass": true
+    },
+    {
+      "name": "R1 the author's ratio form ((1+i)^(pi/S))/((1-i)^(pi/S)): (1+i)/(1-i) = i, so it equals i^(pi/S) = e^{i pi^2/(2S)}, a pure turn of 90*pi/S degrees with modulus exactly 1 for every S: the sqrt2 growth of (1+i)^S cancels between top and bottom",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "name": "R2 ratio form at S = 3*pi/2: modulus 1, turn 60 degrees, identical to the normalised turn (1/sqrt2 + i/sqrt2)^S' with S' = 2 pi/S = 4/3: a closing stack",
+      "detail": "0.500000+0.866025j",
+      "pass": true
+    },
+    {
+      "name": "R2 ratio form at S = pi: modulus 1, turn 90 degrees, identical to the normalised turn (1/sqrt2 + i/sqrt2)^S' with S' = 2 pi/S = 2: a closing stack",
+      "detail": "0.000000+1.000000j",
+      "pass": true
+    },
+    {
+      "name": "R2 ratio form at S = 3*pi/4: modulus 1, turn 120 degrees, identical to the normalised turn (1/sqrt2 + i/sqrt2)^S' with S' = 2 pi/S = 8/3: a closing stack",
+      "detail": "-0.500000+0.866025j",
+      "pass": true
+    },
+    {
+      "name": "R2 ratio form at S = pi/2: modulus 1, turn 180 degrees, identical to the normalised turn (1/sqrt2 + i/sqrt2)^S' with S' = 2 pi/S = 4: a closing stack",
+      "detail": "-1.000000+0.000000j",
+      "pass": true
+    },
+    {
+      "name": "R3 ratio form at S = 4/3: turn 212.058 degrees, trace -1.6950 not an integer: no torus universe closes",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "name": "R3 ratio form at S = 2: turn 141.372 degrees, trace -1.5624 not an integer: no torus universe closes",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "name": "R3 ratio form at S = 4: turn 70.686 degrees, trace 0.6615 not an integer: no torus universe closes",
+      "detail": "",
+      "pass": true
+    }
+  ]
+}

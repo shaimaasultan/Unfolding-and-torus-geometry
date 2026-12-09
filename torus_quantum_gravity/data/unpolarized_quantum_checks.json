@@ -1,0 +1,107 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 11,
+  "total": 11,
+  "checks": [
+    {
+      "name": "U1 on any polarized background P (P_tt + P_t/t = P_thth), the Q equation of Einstein's equations is exactly chi_tt - chi_thth + V chi = 0 for chi = sqrt(t) e^P Q, with V = 1/(4t^2) + P_theta^2 - P_t^2: the background waves act on the second polarisation as a moving potential",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U2 the Q-part of the action, (t/2) e^{2P}(Q_t^2 - Q_theta^2), contains P to all orders: keeping it exactly keeps the full P-Q-Q interaction (the leading nonlinearity of unpolarized gravity)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U3 the background P = 0.25 ln t + 0.6 J0(t) cos(theta) + 0.35 J0(2t) cos(2 theta + 0.9) solves the polarized Einstein equation (Kasner part plus two gravitational waves)",
+      "value": "2.4350682006346602e-06",
+      "target": "0",
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "U4 the mode-mixing evolution is symplectic: alpha alpha^dag - beta beta^dag = 1 and alpha beta^T = beta alpha^T (97 coupled oscillators, t = 1 -> 10)",
+      "value": "3.4503409795938467e-08",
+      "target": "0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "U5 the background waves really mix the modes: off-diagonal |alpha_nm| (scattering n -> m) reaches 0.364, and beta couples n to -n +- k (pairs carrying the background's momentum k)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U6 the oscillators' Hilbert-Schmidt norm ||beta||_F^2 converges as more modes are kept (N = 12, 24, 48: 0.018644, 0.018646, 0.018646; changes 1.7e-06 then 2.1e-07)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U7 the pair-creation rows fall like n^-2 (fit slope -2.18 for 3 <= n <= 24), the same rate as on a homogeneous background: the background waves do not spoil the fall-off",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U8 so sum_nm |beta_nm|^2 = 0.0186 over the oscillators (plus a finite zero-mode block, 15.76, set by the arbitrary zero-mode frequency) is finite: the unpolarized evolution at first nonlinear order is UNITARY in one fixed Fock space (Shale-Stinespring)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U9 the same for t = 0.3 -> 6 (closer to the big bang, where the background waves are strongest): row slope -1.83",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U10 the quantised field's classical evolution agrees with the full nonlinear Einstein equations (small Q on the wavy background, t = 1 -> 10) to relative 3.3e-09",
+      "value": "3.2521897208976793e-09",
+      "target": "0",
+      "tol": 0.001,
+      "pass": true
+    },
+    {
+      "name": "U11 the next order: Q pushes back on P only at order Q^2 (doubling Q multiplies the change in P by 4.00, i.e. 4): the backreaction is the second-order effect left open here",
+      "value": "4.000098218858682",
+      "target": "4",
+      "tol": 0.05,
+      "pass": true
+    }
+  ],
+  "results": {
+    "max_offdiag_alpha": 0.36424818189409397,
+    "HS_norm2_oscillators_by_N": {
+      "12": 0.018643893857207848,
+      "24": 0.018645582912931804,
+      "48": 0.01864579154381948
+    },
+    "zero_mode_block_beta2": 15.757370445982543,
+    "row_norm_slope": -2.184923352998309,
+    "row_norm_slope_t03_6": -1.834473159911506,
+    "linear_vs_nonlinear_rel": 3.2521897208976793e-09,
+    "backreaction": {
+      "dP_eps1e-4": 3.5606222414941158e-09,
+      "dP_eps2e-4": 1.424283868622922e-08,
+      "ratio": 4.000098218858682
+    }
+  }
+}

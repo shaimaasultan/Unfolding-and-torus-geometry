@@ -1,0 +1,149 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 9,
+  "total": 9,
+  "checks": [
+    {
+      "name": "B1 the source of the P equation, e^{2P}(Q_t^2 - Q_theta^2), is (1/t)[(chi_t - g chi)^2 - (chi_theta - P_theta chi)^2] with g = P_t + 1/(2t)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B2 adiabatic estimate: <chi^2> ~ ln N / 2pi and <chi_t^2 - chi_theta^2> ~ V ln N / 2pi, so the only divergence of <S> is C ln N with C = (P_t + 1/(2t)) / (2 pi t^2), local in the background",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B3 for a Hadamard state (vacuum of the full instantaneous operator -d^2 + V at t = 1) the regularised source grows like C ln N with exactly the predicted local coefficient C = (P_t + 1/(2t))/(2 pi t^2): at every time (including t - 1 = pi, 2 pi) the mismatch shrinks by a factor 0.36-0.48 when N doubles, the 1/N approach to C (worst 19.7% -> 8.3%; a three-point extrapolation leaves 5.6%)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B4 after subtracting C ln(N/mu) the source is cut-off independent: the change from N = 24 to 48 drops from 1.26e-02 (raw) to 6.00e-04 (renormalised)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B5 the divergence does not depend on which Hadamard state: squeezing the five lowest modes changes the source by up to 2.56e-01, but that difference changes by only 2.9e-14 from N = 24 to 48 (the raw source by 1.3e-02), so ONE state-independent local counterterm renormalises them all",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B6 for a non-Hadamard state the pointwise source is NOT renormalised by the local counterterm: the naive vacuum omega_n = n (which ignores the potential at t = 1) carries an extra divergence on the light cone of the initial surface, which refocuses around the circle at t - 1 = pi, 2 pi; there the mismatch is 6x and 16x C and does not shrink with N. (This extra piece is a total time derivative, box(<chi^2>/2t), so it can still integrate to a finite delta P, see the 90-degree script, check G14; Hadamard states avoid it altogether)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B7 the one-loop correction delta P (from t = 1, in units hbar = 1) is finite and cut-off independent: max |delta P| = 0.344, changing by 0.8% from N = 16 to N = 32 modes",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B8 delta P is smooth in the stack direction: its Fourier coefficients at t = 10 fall by more than 100x from the leading one to wave number 8",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B9 the renormalisation scale mu enters only through the local counterterm: changing mu by a factor e shifts delta P by 0.184, the response to the source C alone (the usual one-loop scheme freedom, to be fixed by one measurement)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "log_coeff_hadamard": {
+      "t": [
+        2.5707963267948966,
+        4.141592653589793,
+        5.71238898038469,
+        7.283185307179586,
+        8.853981633974483
+      ],
+      "err_12_24": [
+        0.0953791612299514,
+        0.0975131793891401,
+        0.14622151664002972,
+        0.19721385282738632,
+        0.19471464587342535
+      ],
+      "err_24_48": [
+        0.045321391519148914,
+        0.03788249643294586,
+        0.06526603832048439,
+        0.07085618214973505,
+        0.08272551853804205
+      ],
+      "err_extrapolated": [
+        0.0047363781916535605,
+        0.02174818652324839,
+        0.015689439999060934,
+        0.05599726638530286,
+        0.029263608797341256
+      ]
+    },
+    "renormalised_change_24_48": 0.0006003898798019533,
+    "raw_change_24_48": 0.012647644565572047,
+    "state_difference": {
+      "size": 0.25623714407546677,
+      "change_24_48": 2.933764342571976e-14
+    },
+    "log_coeff_fixed_vacuum": {
+      "err_12_24": [
+        0.10203725000834087,
+        6.0501815348543495,
+        0.17065401161626953,
+        16.205991104776324,
+        0.3402628780944287
+      ],
+      "err_24_48": [
+        0.04702108214849752,
+        6.019485031641555,
+        0.08300118889891646,
+        16.090755910626353,
+        0.1656233767501766
+      ]
+    },
+    "deltaP_max": 0.3437583010969525,
+    "deltaP_cutoff_rel_change_16_32": 0.008493795230251051,
+    "deltaP_t10_spectrum": [
+      0.33292632066803735,
+      0.005949265495942563,
+      0.0022411476314925095,
+      0.0005526157550977678,
+      1.6782578147170657e-05,
+      1.6482636392514857e-05,
+      6.004790603059626e-06,
+      3.1386357203444094e-06,
+      4.395346585527158e-07,
+      1.0151144621105835e-07,
+      9.335109214928013e-09,
+      6.402040030081133e-10
+    ],
+    "deltaP_mu_shift_per_efold": 0.18379729538896333,
+    "classical_wave_amplitude": 0.5187895858850259,
+    "physical_scale_note": "delta P is computed with hbar = 1 in the action (1/2) int t(...); restoring units multiplies it by hbar G divided by the coordinate area of the torus factor, tiny for any macroscopic universe"
+  }
+}

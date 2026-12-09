@@ -1,0 +1,176 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "Z1 the t-theta Einstein equation is the first constraint used for a (sympy)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z2 torus area R = sin t sin theta solves R_tt = R_thth (the S^3 Gowdy area function: zero at the big bang t = 0, the big crunch t = pi, and on both axis circles)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z3 background P0 = ln tan(theta/2) + Q_1(cos t) cos theta solves the wave equation exactly",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z4 standing waves P_l(cos t) P_l(cos theta), l = 1..5, solve it (time and stack profile are the same Legendre polynomial)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z5 on the light cones theta = t and theta = pi - t the constraints require (P_t -+ P_theta)^2 = 4/sin^2 t; the background satisfies this exactly, for Q_1 coefficient B = 1 and B = -3 only",
+      "value": "4.986667441378923e-38",
+      "target": "0",
+      "tol": 1e-30,
+      "pass": true
+    },
+    {
+      "name": "Z6 the waves P_l(cos t) P_l(cos theta) leave both cone conditions exactly intact (any amplitudes)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z7 the other Legendre solution Q_l(cos t) P_l(cos theta) (l = 3) violates the cone condition and makes the conformal factor blow up on the light cone (a_theta ~ 1/(theta - t)): not smooth",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z8 S^3 = two solid tori glued by the author's swap: P(pi - theta) = -P(theta), i.e. tau(pi - theta) = -1/tau(theta), and the middle layer is the square (Clifford) torus tau = i at every time",
+      "value": "2.465190328815662e-32",
+      "target": "0",
+      "tol": 1e-30,
+      "pass": true
+    },
+    {
+      "name": "Z9 (odd waves) the two constraint equations are integrable: a exists",
+      "value": "1.08345114951448340149517095138e-29",
+      "target": "0",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "Z10 (odd waves) all 10 Ricci components vanish (vacuum Einstein), incl. next to a light cone",
+      "value": "9.74354644550812e-26",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "Z11 (odd waves) no conical singularity on either axis circle at any time (e^{2a} matches the collapsing circle's length)",
+      "value": "8.059337287546444e-25",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "Z12 (odd waves) the axis-to-axis constant Delta = ln(L_delta/2pi) is conserved in time (Delta = -0.0000: 0, swap-symmetric)",
+      "value": "1.974830509381443e-35",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Z9 (with an even wave) the two constraint equations are integrable: a exists",
+      "value": "2.26797510251040894055871962519e-30",
+      "target": "0",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "Z10 (with an even wave) all 10 Ricci components vanish (vacuum Einstein), incl. next to a light cone",
+      "value": "9.348504625696068e-26",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "Z11 (with an even wave) no conical singularity on either axis circle at any time (e^{2a} matches the collapsing circle's length)",
+      "value": "6.150129715235696e-25",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "Z12 (with an even wave) the axis-to-axis constant Delta = ln(L_delta/2pi) is conserved in time (Delta = 0.6000: even waves rescale the second circle)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Z13 stereographic projection of the Clifford torus with Im tau = tan(alpha) is exactly the author's torus with R/r = sqrt(1 + 1/Im tau^2), R^2 - r^2 = 1: the author's torus family IS the nested-tori picture of S^3",
+      "value": "3.019806626980426e-14",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Z14 rescaled field xi = sqrt(sin t) p obeys xi'' + ((l + 1/2)^2 + V(t)) xi = 0 with V independent of l (V = 1/(4 sin^2 t))",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "Z15 Bogoliubov |alpha|^2 - |beta|^2 = 1 for every mode",
+      "value": "1.809696836829744e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "Z16 l^2 |beta_l| stays bounded (envelope for l = 80..160 no larger than for l = 20..80; fitted slope -1.97 with oscillation), so sum |beta|^2 converges: unitary quantum evolution of the nested-tori waves (agrees with Barbero G., Gomez Vergel, Villasenor 2008)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "Q3_wave_a_theta_near_cone": [
+      1050.0269609778386,
+      105000.02701354945
+    ],
+    "axis_mismatch_Delta (odd waves)": [
+      -1.709168786095606e-35,
+      2.6566172328583698e-36,
+      -3.667542374565537e-36
+    ],
+    "axis_mismatch_Delta (with an even wave)": [
+      0.6,
+      0.6,
+      0.6
+    ],
+    "xi_potential": "1/(4*sin(t)**2)",
+    "beta_slope": -1.9678472764640924,
+    "sum_beta2": 0.0007688077304727001,
+    "l2_beta_envelope_20_80_vs_80_160": [
+      0.2543546926189936,
+      0.2567240656200202
+    ]
+  }
+}

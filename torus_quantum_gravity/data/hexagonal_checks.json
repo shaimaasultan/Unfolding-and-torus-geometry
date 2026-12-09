@@ -1,0 +1,187 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "H1 with the growth removed, the author's factor (1+i)^S / sqrt(2)^S = e^{i pi S/4} has size exactly 1 (a 1:1 turn)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H2 a 1:1 turn of a whole torus leaves its shape alone: tau = (w tau)/(w 1), so the turn by itself makes no wave",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H3 the turns that glue a torus onto itself have order 1, 2, 3, 4 or 6 only (crystallographic rule): a 45 degree step (order 8) tears the torus",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H4 quarter turn S times shift T gives S T = [[0,-1],[1,1]], with (S T)^3 = -1 and (S T)^6 = 1: tau comes back after 3 turns of the stack (6 pi)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H5 the only layer left unchanged by the glue is the hexagonal torus tau = e^{2 pi i/3}",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "H6 the coordinate change dsigma = dsigma' - ddelta', ddelta = dsigma' carries the layer with tau to the layer with -1/(tau+1): the next layer IS this one, turned and shifted",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H7 the glue is an isometry of the tau plane, so Einstein's equations are unchanged by it",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H8 on the hexagonal torus the glue is a pure 60 degree turn z -> e^{i pi/3} z, i.e. the author's 1:1 factor e^{i pi S/4} at S = 4/3",
+      "value": "2.220446049250313e-16",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "H9 small waves about the hexagonal torus are third-integer Bessel waves J0(t/3) e^{-i theta/3}: they solve the stack wave equation and turn by 120 degrees after one turn of the stack",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H10 spectral convergence on the tripled circle: M = 768 and M = 1536 agree for t in [0.1, 12]",
+      "value": "1.2987400044295327e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H11 the glue tau(theta + 2 pi) = -1/(tau(theta) + 1) holds at every layer and time",
+      "value": "4.841443970433791e-10",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "H12 the uniform hexagonal stack (every layer tau = e^{2 pi i/3}, Kasner (2/3, 2/3, -1/3)) is an exact solution",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "H13 small waves on the hexagonal stack follow the exact third-integer Bessel waves J0(t/3) e^{-i theta/3} + 0.6 i J0(2t/3) e^{2 i theta/3} (relative error ~ eps^2, eps = 1e-3)",
+      "value": "8.755082496496877e-07",
+      "target": "0",
+      "tol": 1e-05,
+      "pass": true
+    },
+    {
+      "name": "H14 gluing constraint K = 0 for all t (lambda is periodic around the stack)",
+      "value": "4.6743171097813526e-11",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "H15 the rotation charge about the hexagonal torus, J = A + B + C (d tau = tau^2 + tau + 1), is conserved",
+      "value": "3.391598113466898e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H16 ...while A, B and C separately are NOT conserved: the glue keeps only the turn about the hexagonal torus (drift > 0.05 each)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H17 lambda is single-valued around a closed (t, theta) loop (the metric is smooth)",
+      "value": "-9.214851104388799e-14",
+      "target": "0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "H18 uniform hexagonal stack: across the glue Y_top = (rho+1)^3 Y_bottom = -Y_bottom, so the colours swap I <-> III and II <-> IV",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H19 the hexagonal torus (Re tau = -1/2) is colour-balanced: 1/4 of each colour",
+      "value": "5.625000000000768e-05",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "H20 wavy stack: Y_top = (tau+1)^3 Y_bottom, a colour-wheel turn by 3 arg(tau + 1)",
+      "value": "2.953109050126833e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    }
+  ],
+  "results": {
+    "finite_orders_SL2Z": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "spectral_M768_vs_M1536": 1.2987400044295327e-10,
+    "glue_error": 4.841443970433791e-10,
+    "small_wave_relative_error": 8.755082496496877e-07,
+    "charge_drifts": {
+      "A": 4.75030860360603,
+      "B": 9.374778832758487,
+      "C": 10.852860974135549
+    },
+    "J": 2.1346342651875685,
+    "tau_range": {
+      "ReTau": [
+        -1.6197514731112417,
+        1.4616549167597332
+      ],
+      "ImTau": [
+        0.17095054868811643,
+        2.3927285401235374
+      ]
+    },
+    "hexagonal_fractions": [
+      0.25005625,
+      0.2500125,
+      0.2499875,
+      0.24994375
+    ]
+  }
+}

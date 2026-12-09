@@ -1,0 +1,155 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). Torus quantum gravity: extending Unfolding and torus geometry to 2+1 gravity. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 18,
+  "total": 18,
+  "checks": [
+    {
+      "name": "G1 all Ricci components vanish when P obeys the wave equation and lambda its two constraint equations (vacuum Einstein equations)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G2 R_ss/g_ss - R_dd/g_dd is proportional to the wave operator (the wave equation is necessary, not just sufficient)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G3 homogeneous stack P = -1 ln t is an exact vacuum solution (Kasner)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G3 homogeneous stack P = 1/3 ln t is an exact vacuum solution (Kasner)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G4 Kasner exponents of the homogeneous stack satisfy sum p = 1",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G5 Kasner exponents satisfy sum p^2 = 1",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G6a beta = -1 gives Kasner exponents (sigma, delta, theta) = (0, 1, 0)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G6b beta = -1 stack is flat (full Riemann tensor = 0) with Im tau = e^{-P} = t: exactly the 2+1 torus universe of the main report, stacked",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G7 Bessel standing waves J0(nt)cos(n theta + phi) solve the stack wave equation",
+      "value": "7.623248921007075e-09",
+      "target": "0",
+      "tol": 1e-05,
+      "pass": true
+    },
+    {
+      "name": "G8 gluing constraint: integral of lambda_theta over the stack = 0, so top glues to bottom",
+      "value": "1.249000902703301e-16",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "G9 the two lambda equations are compatible (mixed partials agree)",
+      "value": "1.1862039128729407e-09",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "G10 lambda_t >= 0: gravitational-wave energy density is non-negative",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G11 wave amplitude decays like t^-1/2 as the universe expands (J0 envelope at t~40)",
+      "value": "0.07420067045269259",
+      "target": "0.0756939756606048",
+      "tol": 0.003,
+      "pass": true
+    },
+    {
+      "name": "G12 dictionary: author's torus with R/r0 = sqrt(1+e^{2P}) has Im tau = e^{-P}",
+      "value": "0.6907343306373547",
+      "target": "0.6907343306373547",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "G13 Bogoliubov normalization |alpha|^2 - |beta|^2 = 1 for every mode",
+      "value": "1.1368683772161603e-13",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "G14 evolution is symplectic (det = 1, constant Wronskian)",
+      "value": "1.1390888232654106e-13",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "G15 particle-creation coefficients fall like |beta_n| ~ n^-2",
+      "value": "-1.999794596246116",
+      "target": "-2.0",
+      "tol": 0.1,
+      "pass": true
+    },
+    {
+      "name": "G16 sum |beta_n|^2 converges (tail beyond n=200 is negligible): dynamics is unitary on one Fock space",
+      "value": "7.124820184311704e-08",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    }
+  ],
+  "results": {
+    "modes": [
+      [
+        1,
+        0.6,
+        0.0
+      ],
+      [
+        2,
+        0.35,
+        0.9
+      ]
+    ],
+    "sum_beta_sq_t1_to_t10": 0.0019834443479927848,
+    "beta_slope": -1.999794596246116
+  }
+}

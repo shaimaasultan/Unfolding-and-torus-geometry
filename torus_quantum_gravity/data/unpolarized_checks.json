@@ -1,0 +1,170 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 18,
+  "total": 18,
+  "checks": [
+    {
+      "name": "U1 all 10 Ricci components vanish when (P, Q) obey the coupled wave equations and lambda its two constraint equations (vacuum Einstein, both polarizations)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U2 the two lambda equations are compatible (lambda_t,th = lambda_th,t) exactly on solutions",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U3 each layer is the flat torus t e^P |dsigma + tau ddelta|^2 with tau = Q + i e^{-P}",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U4 spectral convergence: N = 256 and N = 512 agree for all t in [0.1, 12]",
+      "value": "1.7766429993848476e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "U5 with Q = 0 the evolution reproduces the exact Bessel stack P = sum a_n J0(nt) cos(n theta)",
+      "value": "4.678681886360891e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "U6 Q = 0 stays 0 (the polarized stack is a consistent truncation)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-14,
+      "pass": true
+    },
+    {
+      "name": "U7 gluing constraint: theta-momentum K = (1/2) oint lambda_theta = 0 for all t",
+      "value": "7.36668139565996e-12",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "U8 conserved hyperbolic-plane charge A (shift of Re tau): drift over t in [0.1, 12]",
+      "value": "3.443793861190869e-12",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "U9 conserved hyperbolic-plane charge B (rescaling of tau): drift over t in [0.1, 12]",
+      "value": "3.719624608322647e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "U10 conserved hyperbolic-plane charge C (inversion of tau): drift over t in [0.1, 12]",
+      "value": "1.5418777365994174e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "U11 lambda is single-valued: closing the loop (t: 1 -> 12) x (theta: 0 -> pi) gives zero",
+      "value": "-8.129052986305396e-12",
+      "target": "0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "U12 colour fractions depend on the lattice, not the basis: tau -> tau + 1 leaves them unchanged",
+      "value": "0.00014374999999999805",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "U13 mirror layer tau -> -conj(tau) (Q -> -Q) exchanges I <-> II and III <-> IV",
+      "value": "0.0",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "U14 Re tau = 1/2 (the other mirror-symmetric lattice) is balanced again: 1/4 each",
+      "value": "5.625000000000768e-05",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "U15 the unpolarized stack has unequal colours: max |area(I) - area(II)| over layers and times > 0.02",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "U16 ...while I = III and II = IV on every layer (wp' is odd)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 0.003,
+      "pass": true
+    },
+    {
+      "name": "U17 imbalance vanishes for every Im tau exactly when Re tau = 0 or 1/2 (mod 1): it is a pure twist (second-polarization) effect",
+      "value": "0.0027500000000000024",
+      "target": "0",
+      "tol": 0.003,
+      "pass": true
+    },
+    {
+      "name": "U18 interpolated fraction table agrees with direct wp' colouring on sample layers",
+      "value": "0.00438056453650576",
+      "target": "0",
+      "tol": 0.006,
+      "pass": true
+    }
+  ],
+  "results": {
+    "spectral_N256_vs_N512": 1.7766429993848476e-10,
+    "charges_at_t0": {
+      "K": -1.307950686753237e-16,
+      "A": 0.02981376180836269,
+      "B": 1.0073583330035927,
+      "C": 0.7113149497538763
+    },
+    "tau_range": {
+      "ReTau": [
+        -0.7586220420845876,
+        1.5473380076618681
+      ],
+      "ImTau": [
+        0.15400085365217017,
+        2.043938361400777
+      ]
+    },
+    "max_imbalance_I_minus_II": 0.13456259864910822,
+    "imbalance_vs_ReTau_at_ImTau_1": {
+      "-0.500": -0.0003999999999999837,
+      "-0.375": -0.09160000000000001,
+      "-0.250": -0.10519999999999999,
+      "-0.125": -0.08295,
+      "+0.000": 0.0,
+      "+0.125": 0.08295,
+      "+0.250": 0.10519999999999999,
+      "+0.375": 0.09160000000000001,
+      "+0.500": 0.0003999999999999837
+    }
+  }
+}

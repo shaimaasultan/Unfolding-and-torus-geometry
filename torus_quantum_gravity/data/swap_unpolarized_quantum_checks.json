@@ -1,0 +1,183 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 16,
+  "total": 16,
+  "checks": [
+    {
+      "name": "G1 across the 90-degree glue tau -> -1/tau, chi_hat = e^P Q flips sign EXACTLY (all orders): the quantum second polarisation is a Mobius field with half-integer modes and no zero mode",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G2 and p~ = P - (1/2) ln(1 + e^{2P} Q^2) flips sign exactly: P itself does not (P -> -P + ln(1 + e^{2P}Q^2)), so the backreaction must be solved for p~, with P = p~ + <chi^2>/(2t) + O(Q^4)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G3 the second-order equation for p~ is box p~ = F with F = (P_t/t^2) chi^2 - (2/t) P_t chi chi_t + (2/t) P_theta chi chi_theta: every term is (antiperiodic P) x (periodic chi chi), so F flips sign across the glue as an operator identity, and its divergence ln N P_t/(2 pi t^2) does too: the one-loop counterterm is compatible with the quarter turn",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G4 the background P = 0.6 J0(t/2) cos(theta/2) + 0.35 J0(3t/2) cos(3 theta/2 + 0.9) solves the polarized Einstein equation and flips sign across the glue (no Kasner part is allowed, W5)",
+      "value": "9.14373463536955e-06",
+      "target": "0",
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "G5 the mode-mixing evolution is symplectic (96 half-integer oscillators, t = 1 -> 10)",
+      "value": "3.8856036055356924e-08",
+      "target": "0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "G6 the half-integer background waves scatter quanta k -> k +- 1/2 +- ... (off-diagonal |alpha| up to 0.038): pairs carry the background's half-integer momentum",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G7 sum |beta|^2 converges as modes are added (N = 12, 24, 48: 0.064684, 0.064686, 0.064686) - with no zero-mode block at all, since the quarter turn removes the zero mode",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G8 the pair-creation rows fall like k^-2 (slope -2.04): sum |beta|^2 = 0.0647 is finite, so the 90-degree unpolarized evolution at first nonlinear order is UNITARY in one fixed Fock space",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G9 full nonlinear Einstein evolution (Q of size 0.3, t = 1 -> 10) keeps tau(theta + 2 pi) = -1/tau(theta), chi_hat and p~ antiperiodic to 3.0e-13: the variables used for quantisation respect the quarter turn exactly",
+      "value": "2.9573338202859236e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "G10 the quantised field's classical evolution agrees with full nonlinear gravity on the 90-degree stack (Q of size 1e-5) to relative 2.3e-11",
+      "value": "2.2581635062563565e-11",
+      "target": "0",
+      "tol": 0.001,
+      "pass": true
+    },
+    {
+      "name": "G11 for the Hadamard state the divergences are exactly the predicted local logs: <chi^2> ~ ln N/(2 pi) (to 0.0% at N = 24 -> 48) and <F> ~ ln N P_t/(2 pi t^2) (worst 0.17% at N = 24 -> 48 over t = 2.6-8.9, shrinking 4-8x per doubling of N, i.e. like 1/N^2)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G12 the renormalised source flips sign across the glue, F_ren(theta + 2 pi) = -F_ren(theta) to 3.5e-17: renormalisation respects the 90-degree gluing (the counterterm is itself a half-integer wave)",
+      "value": "3.5128150388530344e-17",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "G13 one state-independent counterterm: after subtraction the source changes 901.7x less from N = 24 to 48, and the difference between two Hadamard states is cut-off independent to 2.5e-15",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G14 even the naive (non-Hadamard) vacuum omega_k = k gives a convergent p~ source (worst 0.44%, also at the refocusing times t - 1 = pi, 2 pi): the light-cone singularity of a non-Hadamard state sits entirely in the total-derivative term box(<chi^2>/2t) of the P source (G3), which the p~ split removes from the source",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G15 the one-loop correction delta p~ is finite and cut-off independent (max 0.020, changes 0.05% from 16 to 32 modes) and automatically flips sign across the glue (it is built from half-integer modes)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G16 changing the renormalisation scale mu by e shifts delta p~ by a finite 0.021, again a half-integer wave: the scheme freedom is compatible with the quarter turn",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "max_offdiag_alpha": 0.03761933475602398,
+    "HS_norm2_by_N": {
+      "12": 0.06468394976734461,
+      "24": 0.06468584303069377,
+      "48": 0.06468607876314854
+    },
+    "row_norm_slope": -2.0447699084595143,
+    "nonlinear_glue_error": 2.9573338202859236e-13,
+    "linear_vs_nonlinear_rel": 2.2581635062563565e-11,
+    "F_log_coeff": {
+      "t": [
+        2.5707963267948966,
+        4.141592653589793,
+        5.71238898038469,
+        7.283185307179586,
+        8.853981633974483
+      ],
+      "err_12_24": [
+        0.002972711532087097,
+        0.007132750130434449,
+        0.0005669349755928666,
+        0.006796361826697116,
+        0.003222686537606278
+      ],
+      "err_24_48": [
+        0.0006626564909995791,
+        0.0017475976161028097,
+        7.3967922080102e-05,
+        0.001746700887066192,
+        0.0006870470876442867
+      ]
+    },
+    "chi2_log_coeff_rel_err_24_48": 0.00017273669892964942,
+    "Fren_antiperiodicity": 3.5128150388530344e-17,
+    "F_raw_change": 0.002553511905152737,
+    "F_ren_change": 2.8317348543041576e-06,
+    "state_diff_change": 2.4685115063149965e-15,
+    "fixed_vacuum_err": {
+      "err_12_24": [
+        0.003999012175319876,
+        0.010267187828070255,
+        0.007917663827609457,
+        0.018677071643872906,
+        0.014040169503862884
+      ],
+      "err_24_48": [
+        0.000934533294077469,
+        0.0024714891349877127,
+        0.0020034846635275127,
+        0.004360916709971574,
+        0.003312101914742866
+      ]
+    },
+    "ptilde_max": 0.01996278924859743,
+    "ptilde_cutoff_rel_change": 0.0004826796121583425,
+    "ptilde_mu_shift": 0.020764806983015166
+  }
+}
