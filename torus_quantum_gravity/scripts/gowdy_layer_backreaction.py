@@ -46,6 +46,9 @@ W^3; it is shown separately ("self-consistent" run) to mark where second order h
   BR9  lambda is a Pythagorean sum of the waves (the author's suggestion lambda ~ A^2 + B^2): with the sliders,
          lambda(T) ~ 32.1 (T^{1/4} - 1) / Im tau * [ B^2 + (d WA)^2 + (A d WA Im tau)^2 ],
        with no cross term between the waves
+  BR10 the author's c (her time coordinate ct): the geometry runs on tau = c t, which in her t means
+       K^2 -> sqrt(c) K^2 (and n^2 -> c^2 n^2 around the stack). So lambda scales as sqrt(c) (C = 32.1 sqrt(c)), the
+       waves oscillate c^{1/4} faster, and the balance angle between B and A does not change
   BR8  the author's default sliders (B = 0.55, A = 9, WA = 0.15, k = 0): the push on the layer over t_c = 0..4 pi
 
 Run:  python scripts/gowdy_layer_backreaction.py   (writes figures/BR1_layer_backreaction.png,
@@ -262,6 +265,26 @@ def main():
           worst < 2e-3 and add < 1e-10, f"prefactor {pref:.2f}; worst deviation {worst:.1e} (5 cases x 2 times); "
           f"cross term {add:.1e}")
     RESULTS["lambda_pythagorean"] = {"prefactor": pref, "worst_rel_deviation": worst, "cross_term_rel": add}
+
+    # BR10: the author's c (X = (ct, ...)): the geometry runs on tau = c t. Solve in tau from tau = c and compare at
+    # the same author's time t: lambda scales as sqrt(c) (K^2 -> sqrt(c) K^2), and the balance angle is unchanged.
+    def lam_c(cc, K2v, W0, t_end):
+        f = lambda tau, z: [z[1], -z[1] / tau - K2v * tau ** -1.5 * z[0],
+                            tau * C * (z[1] ** 2 + K2v * tau ** -1.5 * z[0] ** 2)]
+        sol = solve_ivp(f, (cc, cc * t_end), [W0, 0, 0], method="DOP853", rtol=1e-11, atol=1e-13)
+        return sol.y[2, -1]
+    KB2u = K2(tau_user, 0, 1); KA2u = K2(tau_user, 9, 1)
+    lB1 = lam_c(1, KB2u, KAPPA * 0.55, T1); lA1 = lam_c(1, KA2u, KAPPA * 0.15, T1)
+    dev_s, dev_th = 0.0, 0.0
+    th1 = math.degrees(math.atan(math.sqrt(lA1 / lB1)))
+    for cc in (0.25, 2.0, 4.0, 9.0):
+        lB = lam_c(cc, KB2u, KAPPA * 0.55, T1); lA = lam_c(cc, KA2u, KAPPA * 0.15, T1)
+        dev_s = max(dev_s, abs(lB / (math.sqrt(cc) * lB1) - 1), abs(lA / (math.sqrt(cc) * lA1) - 1))
+        dev_th = max(dev_th, abs(math.degrees(math.atan(math.sqrt(lA / lB))) - th1))
+    check("BR10 the author's c (time ct): lambda scales as sqrt(c), the balance angle does not change",
+          dev_s < 2e-3 and dev_th < 0.1,
+          f"c = 0.25..9: sqrt(c) law to {dev_s:.1e}; balance angle {th1:.1f} deg, moves by at most {dev_th:.3f} deg")
+    RESULTS["author_c"] = {"sqrt_c_deviation": dev_s, "balance_angle_deg": th1, "balance_angle_shift_deg": dev_th}
 
     # BR8 (and BR7): the author's default sliders
     WB0, WA0 = KAPPA * 0.55, KAPPA * 0.15

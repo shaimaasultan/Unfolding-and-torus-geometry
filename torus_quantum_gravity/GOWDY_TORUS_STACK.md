@@ -1416,7 +1416,7 @@ The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) 
 | *A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v* |
 
 
-### 13.19 Back-reaction: the waves push the layers (9/9 checks)
+### 13.19 Back-reaction: the waves push the layers (10/10 checks)
 
 *By Shaimaa Said Soltan. Script: `scripts/gowdy_layer_backreaction.py`. Figure: `figures/BR1_layer_backreaction.png`. Data: `data/layer_backreaction_checks.json`.*
 
@@ -1464,6 +1464,14 @@ Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the l
 * **What separates dA from λ.** d is a whole-number label of the wave (the lobes around the tube) and enters only as a weight in the legs. λ is a running total of the wave energy, hence the factor (T^{1/4} − 1).
 * **The prefactor.** 32.1 = 8 · 0.3187² · 4π² comes from the slider conversion and the convention c = 2. Only the bracket is physical.
 
+**With the author's c** (her time coordinate ct, BR10). The geometry runs on τ = c·t. Written in her t, the equations keep their form with K² → √c·K² along the layer (and n² → c²·n² around the stack). So:
+* **λ ∝ √c**, that is **C = 32.1·√c**. Checked for c = 0.25 to 9 by solving in τ, to 6·10⁻⁴.
+* The B and A time laws oscillate c^{1/4} times faster in her t: the Bessel argument is 4K·c^{1/4}·T^{1/4}.
+* **The balance angle does not change**: θ = 51.1° at her defaults, moving by less than 0.01° over c = 0.25 to 9. c scales both waves alike, so the circle B = ρ cos θ, A_eff = ρ sin θ keeps its shape; only its radius changes, ρ ∝ c^{−1/4} for a given λ.
+* c = 1, with her length unit ℓ = 1, gives back every number above.
+
+Only the √c factor comes from c; the 32.1 itself stays provisional (§13.20).
+
 **The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iπλ(T)} ψ(waves; T).
 * In area time the true Hamiltonian is π λ′, so **the phase is πλ**: the Hamiltonian-constraint function itself. λ is summed around the whole stack circle, πλ = ½∮λ dθ, so θ is integrated out: the phase depends on time only, not on a place.
 * (The earlier notation e^{iS(t)} used S for the classical action. It is not the author's clock S = 1 + t_c.)
@@ -1501,6 +1509,7 @@ Because the wave sizes now change along the stack, each wave also has one wave a
 **Results.**
 * **λ closes around the stack** (BS1). The momentum constraint integrates to zero over θ (10⁻¹⁶), so the stack glues back to itself.
 * **The balance holds** (BS4). Over the author's range t_c = 0…4π, λ is the same on every layer to within 6.6%: B-rich and A-rich layers carry the same weight.
+* **With the author's c** (§13.19, BR10): the dip moves to T = K^{4/3}/c, because the wave around the stack gains a factor c² and the wave along the layer gains √c. The balance angle is unchanged.
 * **It dips, then restores itself** (BS5).
   * Once the wave around the stack outweighs the wave along the layer (K²T^{−3/2} < 1), the balance weakens. That happens between T = K_B^{4/3} = 18.6 and K_A^{4/3} = 140, and the non-uniformity peaks at 19% near T = 120.
   * After that it **comes back** (4% at T > 2000). Late on, each wave shares its energy evenly between its motion, which sits on the cos²θ layers, and its gradient around the stack, which sits on the sin²θ layers. So the B wave alone fills both kinds of layer evenly.

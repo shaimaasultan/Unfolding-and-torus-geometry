@@ -95,10 +95,11 @@ Only special values close the universe. For every kind of glue, the gravitationa
 * |p| counts the lobes around the hole, d the lobes around the tube, and A = p/d is the slope of the crests. When p and d share a factor n, the wave is the n-th harmonic of the reduced fraction (5/5 is the 5th harmonic of 1/1). So dA chooses which harmonic of the path the torus carries.
 * 18 screenshots from GeoGebra and the HTML model are in [figures/screenshots/](figures/screenshots/).
 
-### 13. Back-reaction: the waves push the layers (§13.19, 9/9 checks)
+### 13. Back-reaction: the waves push the layers (§13.19, 10/10 checks)
 * The layer shape τ now answers back, at the consistent second order. Each wave pushes τ towards the cusp 1/A: the B wave makes Im τ grow, and a wave with A = p/d shears Re τ towards 1/A and squashes Im τ. The push obeys the glues and never switches off (the shape drifts like T^{1/4}).
 * At your default sliders the A = 9 wave halves Im τ and moves Re τ to 0.087, towards 1/9, by t_c = 4π. The frozen-layer laws hold to 10% only for B ≲ 0.087 and WA ≲ 0.024.
 * **λ is a Pythagorean sum** (your suggestion λ ~ A² + B²): λ ≈ 32.1·(T^{1/4} − 1)/Im τ · [B² + (d·WA)² + (A·d·WA·Im τ)²], to 7·10⁻⁴, with no cross term.
+* **With your c** (time ct): λ ∝ √c, so C = 32.1·√c. The waves oscillate c^{1/4} faster, and the balance angle between B and A does not change (51.1° at your defaults).
 * The phase of the universe's wave function is e^{iπλ}, where λ is the Hamiltonian-constraint function. It grows like T^{1/4}, not like your H(t) = S ln S/π. H(t) stays the angle of your tracked point.
 
 ### 14. The balanced stack (§13.20, 5/5 checks)
@@ -132,7 +133,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 | waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 superseded by §13.14) |
 | your B, shear and stretch waves | `gowdy_waves_glues.py` | 12/12 |
 | the gravity time laws for B and A | `gowdy_B_time_law.py` | 6/6 |
-| back-reaction of the layers | `gowdy_layer_backreaction.py` | 9/9 |
+| back-reaction of the layers | `gowdy_layer_backreaction.py` | 10/10 |
 | the balanced stack | `gowdy_balanced_stack.py` | 5/5 |
 | higher loops | `gowdy_higher_loops.py` | 11/11 |
 | earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |

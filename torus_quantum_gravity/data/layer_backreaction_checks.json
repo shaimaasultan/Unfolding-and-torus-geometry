@@ -6,8 +6,8 @@
     "ai_assistance": "Anthropic Claude",
     "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
   },
-  "passed": 9,
-  "total": 9,
+  "passed": 10,
+  "total": 10,
   "checks": [
     {
       "name": "BR1 frozen layer: the waves follow the Bessel laws",
@@ -45,6 +45,11 @@
       "info": "prefactor 32.08; worst deviation 6.6e-04 (5 cases x 2 times); cross term 9.2e-15"
     },
     {
+      "name": "BR10 the author's c (time ct): lambda scales as sqrt(c), the balance angle does not change",
+      "passed": true,
+      "info": "c = 0.25..9: sqrt(c) law to 6.2e-04; balance angle 51.1 deg, moves by at most 0.008 deg"
+    },
+    {
       "name": "BR7 second order holds for small waves, not for the default slider sizes",
       "passed": true,
       "info": "difference: small waves 3.6e-03, default sliders 0.90"
@@ -74,6 +79,11 @@
       "prefactor": 32.078485102121014,
       "worst_rel_deviation": 0.0006635658943106026,
       "cross_term_rel": 9.200421800121266e-15
+    },
+    "author_c": {
+      "sqrt_c_deviation": 0.0006213785709257014,
+      "balance_angle_deg": 51.145899617843675,
+      "balance_angle_shift_deg": 0.008311464505453614
     },
     "author_defaults": {
       "W_B0": 0.175285,
