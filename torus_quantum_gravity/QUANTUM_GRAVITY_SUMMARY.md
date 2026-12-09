@@ -81,6 +81,19 @@ Only special values close the universe. For every kind of glue, the gravitationa
 ### 9. The gravity time law for your B (§13.15, 4/4 checks)
 * In gravity your B(t) is not free. It follows B(T) = c_J J₀(4K T^{1/4}) + c_Y Y₀(4K T^{1/4}): the tube's tilt oscillates and slowly dies away (like T^{−1/8}).
 * **In your GeoGebra file**: tick `gravityB` and the torus follows this law as you move t_c. The B slider is the starting value.
+* (Corrected 2026-12-09: K = 2π/√Im τ.)
+
+### 10. The gravity time law for your A (§13.16, checks AL1–AL2)
+* Your A = p/d picks the wave sin(d u − p v), whose crests follow your path u = A·v. Its size follows the same Bessel law with K_A² = 4π²(d²/Im τ + p² Im τ); your B is the case A = 0.
+* **In your GeoGebra file**: the sliders `dA` and `WA` set the wave and its starting size, the ripple shows on your torus, and `gravityB` drives both laws.
+
+### 11. Interactive HTML version (§13.17)
+* [html/torus_gravity_model.html](html/torus_gravity_model.html) is a fast, self-contained browser version of your GeoGebra model, with all sliders, the gravity laws for B and A, and live readouts. It agrees with the GeoGebra file to 8–10 digits.
+* [html/torus_gravity_model_k1.html](html/torus_gravity_model_k1.html) is a copy with one more slider, k₁, so the top and bottom halves of the tube can turn by different amounts (angle v + k·u + k₁·sin u). k₁ has its own gravity law, the same as B's.
+
+### 12. What dA does, and the gallery (§13.18)
+* |p| counts the lobes around the hole, d the lobes around the tube, and A = p/d is the slope of the crests. When p and d share a factor n, the wave is the n-th harmonic of the reduced fraction (5/5 is the 5th harmonic of 1/1). So dA chooses which harmonic of the path the torus carries.
+* 18 screenshots from GeoGebra and the HTML model are in [figures/screenshots/](figures/screenshots/).
 
 ---
 
@@ -108,7 +121,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 | twisted glues | `gowdy_twisted_glues.py` | 8/8 |
 | waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 superseded by §13.14) |
 | your B, shear and stretch waves | `gowdy_waves_glues.py` | 12/12 |
-| the gravity time law for B | `gowdy_B_time_law.py` | 4/4 |
+| the gravity time laws for B and A | `gowdy_B_time_law.py` | 6/6 |
 | higher loops | `gowdy_higher_loops.py` | 11/11 |
 | earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |
 

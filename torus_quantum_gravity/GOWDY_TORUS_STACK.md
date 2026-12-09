@@ -1221,11 +1221,13 @@ Built in [scripts/gowdy_waves_glues.py](scripts/gowdy_waves_glues.py): 12/12 che
 
 ### 13.15 The gravity time law for your B (worked case: fixed A, time-dependent B(t))
 
-Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py): 4/4 checks. Output: [data/B_time_law_checks.json](data/B_time_law_checks.json) and [figures/BL1_B_time_law.png](figures/BL1_B_time_law.png).
+Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py): 4/4 checks for B (BL1–BL4); the same script also checks the A law of §13.16. Output: [data/B_time_law_checks.json](data/B_time_law_checks.json) and [figures/BL1_B_time_law.png](figures/BL1_B_time_law.png).
 
 In your worked case, B(t) is chosen by hand: u_A = A·H(t), v = H(t), ρ = e^{π + B(t) sin u}, R = e^π(e^{|B|} + g). In gravity B is not free. It is the size of the up–down (1, 0) wave along the torus (§13.14), and in the frozen-layer model that wave obeys
 
-B'' + B'/T + K² T^{−3/2} B = 0,  with K = 2π √Im τ and the clock T = S = 1 + t_c.
+B'' + B'/T + K² T^{−3/2} B = 0,  with K = 2π / √Im τ and the clock T = S = 1 + t_c.
+
+> **Correction (2026-12-09).** The first version used K = 2π √Im τ. That swapped the meridian and parallel directions: Im τ is the meridian length over the parallel length, and the B wave runs along the meridian. The law's form is unchanged, but the oscillation is faster (K = 8.94 rather than 4.41 at your default shape). The values below are the corrected ones, and the GeoGebra file is corrected too.
 
 Its solution is
 
@@ -1234,9 +1236,9 @@ B(T) = c_J J₀(4K T^{1/4}) + c_Y Y₀(4K T^{1/4}),
 which starts from your slider value at T = 1 with zero speed.
 
 * **BL1.** The Bessel solution matches a direct numerical solution to 10⁻¹², for your four slider shapes (Im τ from 0.35 to 1.32).
-* **BL2.** The closed-form Bessel functions written into your GeoGebra file are accurate to 2·10⁻⁶ (for x ≥ 8; your shapes give x ≥ 14.8).
-* **BL3.** **Your GeoGebra file follows the law.** With `gravityB` ticked, B at t_c = 0, 1, 2, 4, 8, 12 is 0.550, −0.497, 0.358, −0.343, 0.395, −0.396, matching the direct solution to 5·10⁻⁸.
-* **BL4.** The tube's tilt **oscillates and slowly dies away**; its envelope falls like T^{−0.121}, against the expected T^{−1/8}.
+* **BL2.** The closed-form Bessel functions written into your GeoGebra file are accurate to 2·10⁻⁶ (for x ≥ 8; your shapes give x ≥ 21.8).
+* **BL3.** **Your GeoGebra file follows the law.** With `gravityB` ticked, B at t_c = 0, 1, 2, 4, 8, 12 is 0.550, 0.449, 0.141, 0.187, 0.210, 0.298, matching the direct solution to 3·10⁻⁹.
+* **BL4.** The tube's tilt **oscillates and slowly dies away**; its envelope falls like T^{−0.124}, against the expected T^{−1/8}.
 
 **In the GeoGebra file** ([geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb](geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb); backup: `…_before_Blaw.ggb`):
 * **New objects:**
@@ -1255,6 +1257,162 @@ which starts from your slider value at T = 1 with zero speed.
 * **The B slider** is the starting value.
 * **K uses your starting shape** (the frozen-layer approximation), so there is no circular dependency.
 * **On opening**, a small startup script recomputes the construction once, so the integral readouts are defined.
+
+### 13.16 The gravity time law for your A: the wave your path picks
+
+Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py), checks AL1 and AL2 (6/6 in total with §13.15).
+
+**What your A is in gravity.** In your worked case A is the slope of the tracked path, u_A = A·H, v = H. In gravity a rational A = p/d picks **one wave along the torus**: the ripple sin(d·u − p·v). Its crests run exactly along your closed path u = A·v.
+* Its size W obeys the same law as B, with its own wave number:
+
+  K_A² = 4π² (d²/Im τ + p²·Im τ),  W(T) = c_J J₀(4K_A T^{1/4}) + c_Y Y₀(4K_A T^{1/4}).
+
+* **AL1.** This wave number matches a direct calculation on your torus to 2·10⁻¹⁶, for six waves.
+* **Your B is the case A = 0** (d = 1, p = 0), where K_B = 2π/√Im τ.
+* **Your A itself does not change in time.** A is a label: in the uniform stack the evolution keeps each wave separate. Only the wave's size W moves. Crossing a glue would reshuffle (p, d), but that isn't drawn in the GeoGebra file.
+* **Shorter waves oscillate faster** (larger |p| or d means larger K_A) and die away in the same slow way, like T^{−1/8}.
+
+**In the GeoGebra file:**
+* **New objects:**
+  * the slider `dA` (the denominator d, 1–6);
+  * `pA = round(A·dA)`;
+  * the text `Afrac` ("A = p/d");
+  * `KA`;
+  * the slider `WA` (starting size of the wave, default 0.15);
+  * `cJA`, `cYA`, `WAt` (the law) and `Wg` (the size your surface uses);
+  * the graph `WLaw`;
+  * the note `ALawNote`, with your name and the licence.
+* **The ripple:** your tube now carries it, r₀·e^{B sin u + W sin(d u − p v)}. It appears on the surface, both meridians, the parallel and the point P, including the (1 − m) factor of your cone transition.
+* **One switch:** the same `gravityB` checkbox switches on both laws.
+* **AL2.** GeoGebra reproduces the law for A = 9 (K_A = 40.72) to 2·10⁻⁹, and for A = 1/2 (K_A = 18.42) to 4·10⁻¹⁰.
+* **To switch the ripple off**, set WA = 0.
+* **Backup:** the previous file is kept as `…_before_Alaw.ggb`.
+
+### 13.17 Interactive HTML version of your GeoGebra model
+
+[html/torus_gravity_model.html](html/torus_gravity_model.html) is a single self-contained file: open it in any current browser, with no internet needed. It is a faster rebuild of your GeoGebra file, using the same formulas. The surface is computed on the graphics card, so dragging or animating any slider stays smooth, even at high resolution where fine ripples (large p) show properly.
+
+* **Sliders:** all of yours, with the same names, ranges and defaults: t_c, ω, drive, m₀, η₀, k, a, g, height, width, B, A, dA, WA, u₀, v₀.
+* **Animation:** play buttons that bounce between the slider ends, as GeoGebra's do, and torus / sphere / cone preset buttons.
+* **The `gravityB` switch:** the B and A time laws of §13.15–13.16.
+* **What is drawn:**
+  * the surface;
+  * the meridian, the twisted meridian (when k ≠ 0) and the parallel;
+  * the point P and its path Γ_A;
+  * the sphere and cone ends.
+* **Readouts:** Im τ, Re τ, Sstretch, K, K_A, A = p/d, B(t), W_A(t), sphere_error and cone_error, plus a live plot of B(t) and W_A(t) against t_c.
+* **Checked against your GeoGebra file:** B(t), W_A(t), Im τ and the point P agree to 8–10 digits (for example, B = 0.449198 and z(P) = −12.2573 at t_c = 1 with gravity on).
+
+**A copy with separate top and bottom twist, k₁.** [html/torus_gravity_model_k1.html](html/torus_gravity_model_k1.html) is the same page with one addition, a slider `k1`. The original file is unchanged.
+* **The formula.** The angle around the axis becomes v + k·u + k₁·sin u. The top of the tube turns by +k₁ and the bottom by −k₁, so the two halves turn against each other by 2k₁, and the surface stays smooth and closed.
+* **What it is.** It is the twist version of the author's B·sin u: B makes the top and bottom tube sizes different, and k₁ makes their turning different.
+* **Gravity.** It is a (d = 1, p = 0) shear wave, so with `gravityB` on it follows the same Bessel law as B, with the same K.
+* **Readouts.** The page shows k₁(t), the top-to-bottom turn 2k₁, and the total crest turn Δφ = π(k + 1/A) + 2k₁.
+* **Check.** With k₁ = 0 it reproduces the original page exactly.
+
+### 13.18 What dA does: harmonics of your path, and the gallery
+
+*Observations by Shaimaa Said Soltan, made with the GeoGebra file and the HTML model.*
+
+**What the two numbers count.** The A wave is sin(d·u − p·v), with p = round(A·d):
+
+* **|p|** is the number of lobes **around the hole** (along the parallel);
+* **d** is the number of lobes **around the tube** (along the meridian);
+* **A = p/d** is the **slope** of the crests, which follow the author's path u = A·v.
+
+**Harmonics.** When p and d share a factor n, the wave is the **n-th harmonic** of the reduced fraction p/n over d/n. It has the same crest slope and the same path, with n times as many crests. For example, 5/5 = sin(5(u − v)) is the 5th harmonic of 1/1. So **dA chooses which harmonic of the path the torus carries, and the shape seen around the hole shows p**.
+
+**Example: A = 5/5 and A = 5/1.** Both have five lobes around the hole, but they are different waves (Im τ = 0.48129, B = 1):
+
+| | A = 5/1 | A = 5/5 |
+|---|---|---|
+| wave | sin(u − 5v) | sin(5(u − v)) |
+| lobes around the tube | 1 | 5 |
+| crests | steep spirals | diagonal, slope 1 |
+| gravity wave number K_A | ≈ 23.6 | 50.26 |
+
+The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) dies away differently.
+
+**Top and bottom halves turn differently.** Going from the top of the tube (u = π/2) to the bottom (u = 3π/2), a crest turns by **Δφ = π(k + 1/A)**. Here k is the steady shear (Re τ) and 1/A is the travelling shear wave. The k₁ page adds a further 2k₁ (§13.17).
+
+**A = 0 is a check.** p = 0 gives rings sin(d·u) around the tube that do not turn. At d = 1 the A wave *is* the B wave, and the readout shows K_A = K = 8.888.
+
+**Gallery.** The screenshots are cropped to the model and carry the author's credit.
+
+#### GeoGebra file
+| ![The torus coloured by the four quadrants of the complex Y plane (the A, B ↔ X, Y mapping)](figures/screenshots/S01_geogebra_complex_Y_quadrants.jpg) |
+|:--:|
+| *The torus coloured by the four quadrants of the complex Y plane (the A, B ↔ X, Y mapping)* |
+
+| ![drive = 1: the torus opening towards the cone (m = 0.69, η = 0.92)](figures/screenshots/S02_geogebra_drive_torus_to_cone.jpg) |
+|:--:|
+| *drive = 1: the torus opening towards the cone (m = 0.69, η = 0.92)* |
+
+| ![drive = 1: near the cone end (m = 0.98, η = 0.99)](figures/screenshots/S03_geogebra_drive_cone_end.jpg) |
+|:--:|
+| *drive = 1: near the cone end (m = 0.98, η = 0.99)* |
+
+| ![The torus with B = 0.55 and the A = 9 wave](figures/screenshots/S04_geogebra_torus_B_and_A.jpg) |
+|:--:|
+| *The torus with B = 0.55 and the A = 9 wave* |
+
+| ![m₀ = η₀ = 0.02](figures/screenshots/S05_geogebra_m0_eta0_0.02.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.02* |
+
+| ![m₀ = η₀ = 0.03](figures/screenshots/S06_geogebra_m0_eta0_0.03.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.03* |
+
+| ![m₀ = η₀ = 0.04](figures/screenshots/S07_geogebra_m0_eta0_0.04.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.04* |
+
+| ![m₀ = η₀ = 0.08: the A wave ripples become visible](figures/screenshots/S08_geogebra_m0_eta0_0.08_ripples.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.08: the A wave ripples become visible* |
+
+| ![m₀ = η₀ = 0.26: a high-p ripple shows as teeth on the parallel (the mesh is too coarse for it)](figures/screenshots/S09_geogebra_m0_eta0_0.26_fine_ripple.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.26: a high-p ripple shows as teeth on the parallel (the mesh is too coarse for it)* |
+
+| ![m₀ = η₀ = 0.28](figures/screenshots/S10_geogebra_m0_eta0_0.28.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.28* |
+
+| ![m₀ = 0.48, η₀ = 0.07, ω = 0.55](figures/screenshots/S11_geogebra_m0_0.48.jpg) |
+|:--:|
+| *m₀ = 0.48, η₀ = 0.07, ω = 0.55* |
+
+#### HTML model ([html/torus_gravity_model.html](html/torus_gravity_model.html)), gravity on
+| ![A = 0, d = 1: the A wave is the B wave (K_A = K = 8.888)](figures/screenshots/S12_html_A0_d1_same_as_B.jpg) |
+|:--:|
+| *A = 0, d = 1: the A wave is the B wave (K_A = K = 8.888)* |
+
+| ![A = 0, d = 2: rings sin(2u) around the tube, no turning](figures/screenshots/S13_html_A0_d2_rings.jpg) |
+|:--:|
+| *A = 0, d = 2: rings sin(2u) around the tube, no turning* |
+
+| ![A = 0, d = 5: five rings around the tube](figures/screenshots/S14_html_A0_d5_rings.jpg) |
+|:--:|
+| *A = 0, d = 5: five rings around the tube* |
+
+| ![A = 0, d = 6: six rings](figures/screenshots/S15_html_A0_d6_rings.jpg) |
+|:--:|
+| *A = 0, d = 6: six rings* |
+
+| ![A = −8/2 with k = 0.2: the top and bottom halves of the tube are turned against each other](figures/screenshots/S16_html_A-4_d2_top_bottom_turn.jpg) |
+|:--:|
+| *A = −8/2 with k = 0.2: the top and bottom halves of the tube are turned against each other* |
+
+| ![A = −3/2: three lobes around the hole (|p| = 3), two around the tube](figures/screenshots/S17_html_A-3over2_three_lobes.jpg) |
+|:--:|
+| *A = −3/2: three lobes around the hole (|p| = 3), two around the tube* |
+
+| ![A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v](figures/screenshots/S18_html_A5over5_five_lobes.jpg) |
+|:--:|
+| *A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v* |
+
 
 ## References
 
