@@ -736,6 +736,7 @@ python scripts/gowdy_waves_glues.py
 python scripts/gowdy_B_time_law.py
 python scripts/gowdy_layer_backreaction.py
 python scripts/gowdy_balanced_stack.py
+python scripts/gowdy_area_clock.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --nil 1 --tau0 0.4935   # also --nil 2/3 --tau0 0.4935, --nil 1 --tau0 1.3246 / 0.3474
 ```
 
@@ -1470,7 +1471,7 @@ Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the l
 * **The balance angle does not change**: θ = 51.1° at her defaults, moving by less than 0.01° over c = 0.25 to 9. c scales both waves alike, so the circle B = ρ cos θ, A_eff = ρ sin θ keeps its shape; only its radius changes, ρ ∝ c^{−1/4} for a given λ.
 * c = 1, with her length unit ℓ = 1, gives back every number above.
 
-Only the √c factor comes from c; the 32.1 itself stays provisional (§13.20).
+Only the √c factor comes from c. The 32.1 itself is corrected in §13.21 to C′ = 27.3 at t_c = 4π, tending to 25.7 late.
 
 **The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iπλ(T)} ψ(waves; T).
 * In area time the true Hamiltonian is π λ′, so **the phase is πλ**: the Hamiltonian-constraint function itself. λ is summed around the whole stack circle, πλ = ½∮λ dθ, so θ is integrated out: the phase depends on time only, not on a place.
@@ -1480,7 +1481,7 @@ Only the √c factor comes from c; the 32.1 itself stays provisional (§13.20).
 * H(t) keeps its own meaning: it is the angle of the tracked point P, which runs around the torus along u = A·v.
 
 **Still open.**
-* The layer-gradient energy also bends the area clock (found in §13.20). Until that is included, the prefactor 32.1 and the size of πλ are provisional; the Pythagorean form and the push on τ are not affected.
+* *Resolved in §13.21:* the layer-gradient energy also bends the area clock. The corrected λ is this λ minus r/T, so the prefactor 32.1 becomes C′ = 27.3 at t_c = 4π, tending to 25.7 late. The Pythagorean form and the push on τ are unchanged.
 * λ is not fed back into the waves.
 * The run is not fully nonlinear.
 * The layer is still classical: quantising it is the Hamiltonian-constraint step.
@@ -1519,9 +1520,47 @@ Because the wave sizes now change along the stack, each wave also has one wave a
   * This gap is a missing piece of physics, not a numerical error. The waves' energy along the layers also bends **the layer area itself**, so the area is no longer exactly the clock T (□R ≠ 0).
   * In a uniform stack (§13.19) this could not be seen, because λ_θ = 0 there. The balanced stack makes it measurable.
 
-**Consequence for §13.19.** The λ of §13.19 counts the layer-gradient energy in λ. Part of it belongs to the area clock instead. So the **prefactor** of the λ formula (32.1), and the overall size of the phase πλ, are provisional until the area-clock back-reaction is included. The Pythagorean form is unaffected, because each piece separately is a sum over waves with no cross term. The push on the layer shape τ (BR3–BR5) is unaffected too.
+**Consequence for §13.19.** The λ of §13.19 counts the layer-gradient energy in λ. Part of it belongs to the area clock instead. So the **prefactor** of the λ formula (32.1), and the overall size of the phase πλ, needed the area-clock back-reaction. *Resolved in §13.21:* the gap closes to 10⁻¹³, and the prefactor becomes 27.3 at t_c = 4π, tending to 25.7. The Pythagorean form is unaffected, because each piece separately is a sum over waves with no cross term. The push on the layer shape τ (BR3–BR5) is unaffected too.
 
 **Next step.** Back-reaction on the area clock: solve for R = T + δR, with □δR sourced by the layer-gradient energy. Then both λ equations should agree, and that agreement is the check. This is the classical half of the Hamiltonian-constraint problem (§13.19).
+
+### 13.21 The area clock: the waves bend the layer area (step 1 of H = 0, 8/8 checks)
+
+*By Shaimaa Said Soltan. Script: `scripts/gowdy_area_clock.py`. Figure: `figures/AC1_area_clock.png`. Data: `data/area_clock_checks.json`.*
+
+![The area runs ahead of the clock, the corrected λ, and the closed gap](figures/AC1_area_clock.png)
+
+This is step 1 of the plan for solving the Hamiltonian constraint H = 0: close the classical gap found in §13.20.
+
+**What changed.** The layer area R is no longer forced to equal the clock T. Write R = T + r, in the metric e^{2a}(−dT² + dθ²) + R·h with a = −¼ ln T + λ/4. The 4D Einstein equations R₊₊ = R₋₋ = 0 at second order then give
+
+  ∂_±λ = 2Tc⟨(∂_±P)²⟩ + 4∂_±²r − ∂_±r/T + r/(2T²).
+
+* This is derived and **verified symbolically** (AC1, sympy, exact).
+* A constant rescaling of the area changes nothing, as it must (AC2).
+
+The two λ equations (time and momentum) fit together **only if** the area obeys
+
+  **r_TT − r_θθ = ½ c K² T^{−1/2} ⟨P²⟩**,
+
+that is, the waves' energy along the layers bends the area. The area starts equal to the clock (r = r_T = 0 at T = 1).
+
+**Results.**
+* **The gap closes** (AC3). On the author's balanced stack, the two λ equations now agree to 10⁻¹³. Without the area equation, the 5.9% gap of §13.20 comes back (AC4).
+* **The corrected λ** (AC5). For a uniform stack, λ = λ(§13.19) − r/T exactly. So §13.19 overcounted λ by the area's lead r/T.
+* **Still Pythagorean** (AC6). The corrected λ has the same time function for all five test cases (to 3·10⁻⁴) and no cross term. The author's balance B = ρ cos θ, A_eff = ρ sin θ is unchanged.
+* **The corrected prefactor** (AC7). Writing λ ≈ C′·(T^{1/4} − 1)/Im τ · [B² + A_eff²]:
+  * C′ = 27.3 at t_c = 4π, 26.4 at T = 100 and 26.0 at T = 1000;
+  * it tends to **25.7 = 0.8 × 32.1** at late times (25.7 at T = 10⁶), as predicted;
+  * the earlier 32.1 was too large by 15–20%.
+* **The area runs ahead of the clock** (AC8). At the author's default sliders, r/T reaches 6.9 by t_c = 4π. That is far from small: like the push on τ (BR7), these sizes are beyond second order. The area stays within 10% of the clock up to t_c = 4π for **B ≲ 0.066, WA ≲ 0.018**.
+* **The balanced stack stays balanced.** With the area clock, λ is the same on every layer to 0.7% over t_c = 0…4π, more uniform than the 6.6% of §13.20.
+
+**What this settles, and what not.**
+* The classical constraint system is now consistent: both λ equations hold together.
+* The push on τ (§13.19, BR3–BR5) is unaffected at this order, because the area correction enters it only at order W⁴.
+* The √c law of BR10 was checked for the §13.19 λ. For the corrected λ it follows from the same change of variables, but it is not separately checked.
+* **Next, step 2 of the H = 0 plan:** the quantum equation for the clock and the layer shape, [∂_α² − Y²(∂_X² + ∂_Y²)]Ψ = 0 with α = ln S, solved on the glue group's domain.
 
 ## References
 
