@@ -1,0 +1,69 @@
+# Worked case: fixed A and time-dependent B(t) — GeoGebra 3D commands
+# Author: Shaimaa Said Soltan. © 2026 Shaimaa Said Soltan — CC BY 4.0. AI assistance: Anthropic Claude.
+# Cite: Soltan, Shaimaa Said. (2026). Unfolding and torus geometry.
+#       https://github.com/shaimaasultan/Unfolding-and-torus-geometry
+#
+# How to use: open GeoGebra 3D Calculator (geogebra.org/3d or the desktop app) and paste the lines
+# below the ---- marker into the Input bar, one at a time or all together.
+# B(t) is editable: redefine Bf, for example  Bf(x) = 0.55 + 0.3 sin(2x).
+# t is the clock t_c, S = 1 + t, H = S ln S / pi; the red point is Gamma_A(t); the orange segment is z_A(t).
+# ----
+A = Slider(-5, 5, 0.01, 1, 200, false, true, false, false)
+SetValue(A, 1.3)
+B_0 = Slider(-2, 2, 0.01, 1, 200, false, true, false, false)
+SetValue(B_0, 0.55)
+w = Slider(0, 3, 0.01, 1, 200, false, true, false, false)
+SetValue(w, 1)
+g = Slider(0.01, 3, 0.01, 1, 200, false, true, false, false)
+SetValue(g, 0.5)
+c = Slider(0.1, 5, 0.1, 1, 200, false, true, false, false)
+SetValue(c, 1)
+t = Slider(0, 4pi, 0.01, 0.4, 300, false, true, false, false)
+SetValue(t, 0)
+Bf(x) = B_0 cos(w x)
+Sf(x) = 1 + x
+Hf(x) = Sf(x) ln(Sf(x)) / pi
+Rf(x) = e^pi (e^abs(Bf(x)) + g)
+rhoA(x) = e^(pi + Bf(x) sin(A Hf(x)))
+xA(x) = (Rf(x) + rhoA(x) cos(A Hf(x))) cos(Hf(x))
+yA(x) = (Rf(x) + rhoA(x) cos(A Hf(x))) sin(Hf(x))
+zA(x) = rhoA(x) sin(A Hf(x))
+B_t = Bf(t)
+S_t = Sf(t)
+H_t = Hf(t)
+R_t = Rf(t)
+z_A = zA(t)
+ct = c t
+gap = R_t - e^(pi + abs(B_t))
+torus = Surface((R_t + e^(pi + B_t sin(u)) cos(u)) cos(v), (R_t + e^(pi + B_t sin(u)) cos(u)) sin(v), e^(pi + B_t sin(u)) sin(u), u, 0, 2pi, v, 0, 2pi)
+tube = Curve((R_t + e^(pi + B_t sin(u)) cos(u)) cos(H_t), (R_t + e^(pi + B_t sin(u)) cos(u)) sin(H_t), e^(pi + B_t sin(u)) sin(u), u, 0, 2pi)
+P = (xA(t), yA(t), zA(t))
+path = Curve(xA(s), yA(s), zA(s), s, 0, t)
+F = (xA(t), yA(t), 0)
+zline = Segment(F, P)
+credit = Text("© 2026 Shaimaa Said Soltan — worked case: fixed A, B(t) — CC BY 4.0", (-60, -60, -45))
+SetConditionToShowObject(Bf, false)
+SetConditionToShowObject(Sf, false)
+SetConditionToShowObject(Hf, false)
+SetConditionToShowObject(Rf, false)
+SetConditionToShowObject(rhoA, false)
+SetConditionToShowObject(xA, false)
+SetConditionToShowObject(yA, false)
+SetConditionToShowObject(zA, false)
+SetConditionToShowObject(F, false)
+SetColor(torus, "#6FA8DC")
+SetFilling(torus, 0.35)
+SetColor(tube, "#1F4E9E")
+SetLineThickness(tube, 5)
+SetColor(path, "#7A3DB8")
+SetLineThickness(path, 6)
+SetColor(P, "#D0021B")
+SetPointSize(P, 7)
+SetColor(zline, "#F08A00")
+SetLineThickness(zline, 7)
+SetColor(credit, "#555555")
+ShowLabel(torus, false)
+ShowLabel(tube, false)
+ShowLabel(path, false)
+ShowLabel(zline, false)
+ZoomIn(-85, -85, -60, 85, 85, 60)
