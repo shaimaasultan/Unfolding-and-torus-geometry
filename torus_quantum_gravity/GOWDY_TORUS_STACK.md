@@ -735,6 +735,7 @@ python scripts/gowdy_waves_along_torus.py
 python scripts/gowdy_waves_glues.py
 python scripts/gowdy_B_time_law.py
 python scripts/gowdy_layer_backreaction.py
+python scripts/gowdy_balanced_stack.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --nil 1 --tau0 0.4935   # also --nil 2/3 --tau0 0.4935, --nil 1 --tau0 1.3246 / 0.3474
 ```
 
@@ -1471,9 +1472,47 @@ Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the l
 * H(t) keeps its own meaning: it is the angle of the tracked point P, which runs around the torus along u = A·v.
 
 **Still open.**
+* The layer-gradient energy also bends the area clock (found in §13.20). Until that is included, the prefactor 32.1 and the size of πλ are provisional; the Pythagorean form and the push on τ are not affected.
 * λ is not fed back into the waves.
 * The run is not fully nonlinear.
 * The layer is still classical: quantising it is the Hamiltonian-constraint step.
+
+### 13.20 The balanced stack: B and A trade places around the stack (5/5 checks)
+
+*By Shaimaa Said Soltan. Script: `scripts/gowdy_balanced_stack.py`. Figure: `figures/BS1_balanced_stack.png`. Data: `data/balanced_stack_checks.json`.*
+
+![λ around the balanced stack, its balance over time, and the two λ equations](figures/BS1_balanced_stack.png)
+
+**The author's balance.** λ is a Pythagorean sum (§13.19, BR9):
+
+  λ = C·(T^{1/4} − 1)/Im τ · [B² + A_eff²],  A_eff = d·WA·√(1 + A²·Im τ²).
+
+So for a given λ, B = ρ cos θ and A_eff = ρ sin θ. Here **θ is the stack angle itself**, used without introducing a new angle:
+* the layer at θ carries the B wave with size ρ cos θ and the A wave with size ρ sin θ;
+* pure B sits at θ = 0° and 180°, and pure A at 90° and 270°;
+* every layer carries the same total.
+
+ρ = 0.877 comes from the author's default sliders. At those sliders the split angle is θ = 51°.
+
+Because the wave sizes now change along the stack, each wave also has one wave around the stack, which adds 1 to its frequency²: W″ + W′/T + (1 + K²T^{−3/2})W = 0. λ(t, θ) must then satisfy two equations together:
+* the time equation (§13.19);
+* the momentum constraint, λ_θ = 2Tc⟨P_t P_θ⟩.
+
+**Results.**
+* **λ closes around the stack** (BS1). The momentum constraint integrates to zero over θ (10⁻¹⁶), so the stack glues back to itself.
+* **The balance holds** (BS4). Over the author's range t_c = 0…4π, λ is the same on every layer to within 6.6%: B-rich and A-rich layers carry the same weight.
+* **It dips, then restores itself** (BS5).
+  * Once the wave around the stack outweighs the wave along the layer (K²T^{−3/2} < 1), the balance weakens. That happens between T = K_B^{4/3} = 18.6 and K_A^{4/3} = 140, and the non-uniformity peaks at 19% near T = 120.
+  * After that it **comes back** (4% at T > 2000). Late on, each wave shares its energy evenly between its motion, which sits on the cos²θ layers, and its gradient around the stack, which sits on the sin²θ layers. So the B wave alone fills both kinds of layer evenly.
+* **What the balanced stack shows that a uniform one cannot** (BS2, BS3).
+  * Without waves along the layers (pure Gowdy), the two λ equations agree exactly (to 10⁻¹¹).
+  * With the author's waves they **do not agree**. The gap is exactly the layer-gradient energy 2c·a²K²T^{−1/2}W², integrated (to 10⁻¹¹); it amounts to about 6% of λ here.
+  * This gap is a missing piece of physics, not a numerical error. The waves' energy along the layers also bends **the layer area itself**, so the area is no longer exactly the clock T (□R ≠ 0).
+  * In a uniform stack (§13.19) this could not be seen, because λ_θ = 0 there. The balanced stack makes it measurable.
+
+**Consequence for §13.19.** The λ of §13.19 counts the layer-gradient energy in λ. Part of it belongs to the area clock instead. So the **prefactor** of the λ formula (32.1), and the overall size of the phase πλ, are provisional until the area-clock back-reaction is included. The Pythagorean form is unaffected, because each piece separately is a sum over waves with no cross term. The push on the layer shape τ (BR3–BR5) is unaffected too.
+
+**Next step.** Back-reaction on the area clock: solve for R = T + δR, with □δR sourced by the layer-gradient energy. Then both λ equations should agree, and that agreement is the check. This is the classical half of the Hamiltonian-constraint problem (§13.19).
 
 ## References
 

@@ -101,6 +101,10 @@ Only special values close the universe. For every kind of glue, the gravitationa
 * **λ is a Pythagorean sum** (your suggestion λ ~ A² + B²): λ ≈ 32.1·(T^{1/4} − 1)/Im τ · [B² + (d·WA)² + (A·d·WA·Im τ)²], to 7·10⁻⁴, with no cross term.
 * The phase of the universe's wave function is e^{iπλ}, where λ is the Hamiltonian-constraint function. It grows like T^{1/4}, not like your H(t) = S ln S/π. H(t) stays the angle of your tracked point.
 
+### 14. The balanced stack (§13.20, 5/5 checks)
+* Your balance B = ρ cos θ, A_eff = ρ sin θ, with θ the stack angle itself: B-rich and A-rich layers alternate around the stack, and λ is the same on every layer to within 6.6% over t_c = 0…4π. The balance dips (19% at T ≈ 120), then restores itself late on.
+* It also exposed a missing piece. The waves' energy along the layers bends the layer area, so the area is not exactly the clock. The two λ equations differ by exactly that term (about 6% here). Until it is included, the λ prefactor of §13.19 is provisional.
+
 ---
 
 ## What is not done yet
@@ -111,7 +115,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 4. **Higher loops are partial.** The two-loop coefficient and the ħ² correction on non-uniform stacks are not computed.
 5. **The big bang (t → 0) is not reached.** All runs cover t = 1 to 10.
 6. **No matter and no observations.** There are no matter fields, and nothing has been compared with experiment.
-7. **Back-reaction is only partly done.** It is done at second order, with a self-consistent run (§13.19). Still missing: λ's feedback on the waves, the fully nonlinear theory, and back-reaction inside the shear and stretch glues (§13.14 still uses frozen layers).
+7. **Back-reaction is only partly done.** The back-reaction on the area clock (□R ≠ 0, found in §13.20) is the next step. It is done at second order, with a self-consistent run (§13.19). Still missing: λ's feedback on the waves, the fully nonlinear theory, and back-reaction inside the shear and stretch glues (§13.14 still uses frozen layers).
 8. **Not peer-reviewed.**
 
 ---
@@ -129,6 +133,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 | your B, shear and stretch waves | `gowdy_waves_glues.py` | 12/12 |
 | the gravity time laws for B and A | `gowdy_B_time_law.py` | 6/6 |
 | back-reaction of the layers | `gowdy_layer_backreaction.py` | 9/9 |
+| the balanced stack | `gowdy_balanced_stack.py` | 5/5 |
 | higher loops | `gowdy_higher_loops.py` | 11/11 |
 | earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |
 

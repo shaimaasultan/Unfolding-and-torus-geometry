@@ -1,0 +1,64 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 5,
+  "total": 5,
+  "checks": [
+    {
+      "name": "BS1 lambda closes around the stack (momentum constraint integrates to zero)",
+      "passed": true,
+      "info": "max 1.3e-16"
+    },
+    {
+      "name": "BS2 without layer waves the two lambda equations agree (pure Gowdy)",
+      "passed": true,
+      "info": "max rel. gap 3.8e-11"
+    },
+    {
+      "name": "BS3 with layer waves the gap is exactly the missing area-clock term",
+      "passed": true,
+      "info": "identity holds to 1.1e-11; the gap is 6% of lambda (sec. 13.19 model), 6% (kinetic-only)"
+    },
+    {
+      "name": "BS4 the balance: lambda the same on every layer to within 10% over t_c = 0..4 pi",
+      "passed": true,
+      "info": "non-uniformity at t_c = 4 pi: 6.6% (max after t_c = 0.5: 6.6%)"
+    },
+    {
+      "name": "BS5 the balance dips between the crossovers K_B^{4/3} and K_A^{4/3}, then restores itself late",
+      "passed": true,
+      "info": "K^(4/3): B 18.6, A 140; peak non-uniformity 19% at T = 120; 4.3% at T > 2000 (each wave shares its energy equally between motion and the stack gradient)"
+    }
+  ],
+  "results": {
+    "setup": {
+      "rho": 0.876886858390971,
+      "theta_defaults_deg": 51.15476612914157,
+      "aB": 0.27946384176920247,
+      "aA": 0.06137950536955774,
+      "KB2_aB2": 6.247226220501098,
+      "KA2_aA2": 6.247226220501098
+    },
+    "gap": {
+      "identity_error": 1.0769441207513564e-11,
+      "gap_over_lambda_full": 0.06331987182415748,
+      "gap_over_lambda_kinetic": 0.0586996762290198
+    },
+    "balance": {
+      "nonuniformity_end": 0.06550073735701603,
+      "nonuniformity_max": 0.06606600993992796
+    },
+    "late": {
+      "T_cross_B": 18.56481625307834,
+      "T_cross_A": 140.09640014314814,
+      "peak_nonuniformity": 0.1933717971602318,
+      "T_peak": 119.9335337404042,
+      "nonuniformity_late_max": 0.04262367870812809
+    }
+  }
+}
