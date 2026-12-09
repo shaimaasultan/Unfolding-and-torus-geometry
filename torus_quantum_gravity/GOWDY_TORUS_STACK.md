@@ -1288,6 +1288,21 @@ Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py), checks AL1 
 * **To switch the ripple off**, set WA = 0.
 * **Backup:** the previous file is kept as `…_before_Alaw.ggb`.
 
+### 13.17 Interactive HTML version of your GeoGebra model
+
+[html/torus_gravity_model.html](html/torus_gravity_model.html) is a single self-contained file: open it in any current browser, with no internet needed. It is a faster rebuild of your GeoGebra file, using the same formulas. The surface is computed on the graphics card, so dragging or animating any slider stays smooth, even at high resolution where fine ripples (large p) show properly.
+
+* **Sliders:** all of yours, with the same names, ranges and defaults: t_c, ω, drive, m₀, η₀, k, a, g, height, width, B, A, dA, WA, u₀, v₀.
+* **Animation:** play buttons that bounce between the slider ends, as GeoGebra's do, and torus / sphere / cone preset buttons.
+* **The `gravityB` switch:** the B and A time laws of §13.15–13.16.
+* **What is drawn:**
+  * the surface;
+  * the meridian, the twisted meridian (when k ≠ 0) and the parallel;
+  * the point P and its path Γ_A;
+  * the sphere and cone ends.
+* **Readouts:** Im τ, Re τ, Sstretch, K, K_A, A = p/d, B(t), W_A(t), sphere_error and cone_error, plus a live plot of B(t) and W_A(t) against t_c.
+* **Checked against your GeoGebra file:** B(t), W_A(t), Im τ and the point P agree to 8–10 digits (for example, B = 0.449198 and z(P) = −12.2573 at t_c = 1 with gravity on).
+
 ## References
 
 * R. H. Gowdy, "Vacuum spacetimes with two-parameter spacelike isometry groups and compact invariant hypersurfaces: topologies and boundary conditions", Ann. Phys. 83 (1974) 203.

@@ -87,6 +87,9 @@ Only special values close the universe. For every kind of glue, the gravitationa
 * Your A = p/d picks the wave sin(d u − p v), whose crests follow your path u = A·v. Its size follows the same Bessel law with K_A² = 4π²(d²/Im τ + p² Im τ); your B is the case A = 0.
 * **In your GeoGebra file**: the sliders `dA` and `WA` set the wave and its starting size, the ripple shows on your torus, and `gravityB` drives both laws.
 
+### 11. Interactive HTML version (§13.17)
+* [html/torus_gravity_model.html](html/torus_gravity_model.html) is a fast, self-contained browser version of your GeoGebra model, with all sliders, the gravity laws for B and A, and live readouts. It agrees with the GeoGebra file to 8–10 digits.
+
 ---
 
 ## What is not done yet
