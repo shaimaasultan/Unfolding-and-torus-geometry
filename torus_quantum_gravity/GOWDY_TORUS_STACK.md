@@ -734,6 +734,7 @@ python scripts/gowdy_twisted_glues.py
 python scripts/gowdy_waves_along_torus.py
 python scripts/gowdy_waves_glues.py
 python scripts/gowdy_B_time_law.py
+python scripts/gowdy_layer_backreaction.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --nil 1 --tau0 0.4935   # also --nil 2/3 --tau0 0.4935, --nil 1 --tau0 1.3246 / 0.3474
 ```
 
@@ -1413,6 +1414,52 @@ The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) 
 |:--:|
 | *A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v* |
 
+
+### 13.19 Back-reaction: the waves push the layers (8/8 checks)
+
+*By Shaimaa Said Soltan. Script: `scripts/gowdy_layer_backreaction.py`. Figure: `figures/BR1_layer_backreaction.png`. Data: `data/layer_backreaction_checks.json`.*
+
+![The B and A waves, the push on the layer shape τ, and the phase Φ](figures/BR1_layer_backreaction.png)
+
+Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the layers did not. Here the layers answer back, at the consistent second order of Einstein's equations (Isaacson averaging). X = Re τ is the author's twist k and Y = Im τ is the stretch.
+
+**The equations.**
+* **The waves** keep their Bessel laws, now with the general wave number K² = 4π²|d − pτ|²/Im τ. At τ = iY this is the formula of §13.16.
+* **The layer shape** moves on the hyperbolic plane, the same Gowdy kinetic term as before, pushed by the wave energy V = Σ c T^{−3/2} K²(τ) W²:
+
+  X″ = −X′/T + 2X′Y′/Y − (Y²/2) ∂V/∂X,   Y″ = −Y′/T + (Y′² − X′²)/Y − (Y²/2) ∂V/∂Y.
+
+* **The Hamiltonian constraint** gives the third metric function λ, the size of the stack direction:
+
+  λ′ = T[(X′² + Y′²)/Y² + Σ c(W′² + T^{−3/2} K² W²)].
+
+* **Conventions.** W is the size of the wave in ln ρ, so c = 2. The author's sliders are turned into W with the B factor 0.3187 from WG2. That is exact for B, and an approximation for the A ripple.
+
+**What happens.**
+* **The waves push the layer down the slope of K²,** towards the cusp τ = d/p = 1/A (BR3):
+  * the B wave (A = 0) makes Im τ **grow**, so the meridian lengthens;
+  * a wave with A = p/d **shears** Re τ towards 1/A and **squashes** Im τ.
+
+  So the turning, stretching and shearing the author saw when moving A and dA is what these waves actually do to the layer in gravity.
+* **The push obeys the glues** (BR4, to 10⁻¹²). Under a shear τ → τ + 1 with (p, d) → (p, d + p), the response is unchanged. Under a turn τ → −1/τ with (p, d) → (−d, p), it maps by the Möbius derivative 1/τ².
+* **No fixed memory** (BR5). The wave energy falls exactly like T^{−3/4}, so the push never switches off. The shape keeps drifting like a + b·T^{1/4} + c·ln T.
+* **The author's default sliders** (B = 0.55, A = 9, WA = 0.15, k = 0):
+  * The A = 9 wave dominates, because K_A = 40.7 against K_B = 8.94.
+  * In the self-consistent run, Im τ halves (0.494 → 0.240) and Re τ moves to 0.087, towards the cusp 1/9 = 0.111, by t_c = 4π.
+  * The push reaches 10% of Im τ already at t_c = 0.58. So at these sizes the frozen-layer picture of §13.15–13.16 does not hold, and second order alone is not enough (BR7: the strict and self-consistent runs differ by 90%).
+  * For the frozen-layer laws to stay within 10% over t_c = 0…4π, the sliders need **B ≲ 0.087 and WA ≲ 0.024**. For small waves the strict and self-consistent runs agree to 0.4%.
+
+**The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iΦ(T)} ψ(waves; T).
+* In area time the true Hamiltonian is π λ′, so **Φ = π λ**: the phase is the Hamiltonian-constraint function itself.
+* (The earlier notation e^{iS(t)} used S for the classical action. It is not the author's clock S = 1 + t_c.)
+* **Growth law.** Φ grows like a + b·T^{1/4}, plus ln T if the layer moves (BR6). The author's H(T) = S ln S/π grows like T ln T.
+* **So the phase is e^{iΦ}, not e^{iH}.** Φ/H shrinks 63-fold between T = 100 and 10⁴. Only the growth laws can be compared, because the overall size of Φ carries a unit factor (1/G) that is set by hand here. Over t_c = 0…4π, Φ is larger than H; H overtakes it only later.
+* H(t) keeps its own meaning: it is the angle of the tracked point P, which runs around the torus along u = A·v.
+
+**Still open.**
+* λ is not fed back into the waves.
+* The run is not fully nonlinear.
+* The layer is still classical: quantising it is the Hamiltonian-constraint step.
 
 ## References
 

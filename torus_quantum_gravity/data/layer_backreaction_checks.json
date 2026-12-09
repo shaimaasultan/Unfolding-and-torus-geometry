@@ -1,0 +1,90 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "name": "BR1 frozen layer: the waves follow the Bessel laws",
+      "passed": true,
+      "info": "max rel. error 8.3e-12"
+    },
+    {
+      "name": "BR2 the layer's response is quadratic in the wave size",
+      "passed": true,
+      "info": "ratios [4.0, 4.0, 4.0]"
+    },
+    {
+      "name": "BR3 the waves push the layer along -grad K^2 (towards the cusp tau = 1/A)",
+      "passed": true,
+      "info": "B wave: dIm tau > 0; A = 9: dRe tau > 0 (towards 1/9), dIm tau < 0"
+    },
+    {
+      "name": "BR4 the push obeys the glues (shear and turn)",
+      "passed": true,
+      "info": "shear 6.0e-15, turn 1.3e-12, lambda 5.6e-15"
+    },
+    {
+      "name": "BR5 no fixed memory: the shape keeps drifting, a + b T^{1/4} + c ln T",
+      "passed": true,
+      "info": "fit residuals B 5.2e-06, A9 3.7e-07"
+    },
+    {
+      "name": "BR6 lambda and the phase Phi = pi lambda grow like a + b T^{1/4}; not like H(T) = T ln T/pi",
+      "passed": true,
+      "info": "fit residuals B 3.5e-06, A9 2.8e-07; the ratio Phi/H shrinks 63-fold over T = 100..10^4"
+    },
+    {
+      "name": "BR7 second order holds for small waves, not for the default slider sizes",
+      "passed": true,
+      "info": "difference: small waves 3.6e-03, default sliders 0.90"
+    },
+    {
+      "name": "BR8 the author's defaults: B and A waves push the layer (strict second order)",
+      "passed": true,
+      "info": "d Re tau = +1.7140, d Im tau = -1.0142 at t_c = 4 pi; 10% of Im tau reached at t_c = 0.58; second order stays below 10 % for B, WA scaled by 0.157"
+    }
+  ],
+  "results": {
+    "late_time_fits": {
+      "B": {
+        "dtau_fit_residual": 5.234128733296961e-06,
+        "dtau_T14_coef": 0.7898138448183847,
+        "lambda_fit_residual": 3.4703977573332775e-06,
+        "lambda_T14_coef": 1.6002681783052386
+      },
+      "A9": {
+        "dtau_fit_residual": 3.730764651511436e-07,
+        "dtau_T14_coef": 0.6547273414300836,
+        "lambda_fit_residual": 2.8121228227948485e-07,
+        "lambda_T14_coef": 1.3265898943675827
+      }
+    },
+    "author_defaults": {
+      "W_B0": 0.175285,
+      "W_A0": 0.04780499999999999,
+      "K_B": 8.943715819236191,
+      "K_A": 40.7211685315304,
+      "dRe_tau_end": 1.7139871180576374,
+      "dIm_tau_end": -1.0141641577810085,
+      "lambda_end": 45.951472330506334,
+      "phase_end": 144.36080789515336,
+      "t_c_when_shape_moved_10pct": 0.5846285478416222,
+      "self_consistent_Re_tau_end": 0.08675529154236096,
+      "self_consistent_Im_tau_end": 0.23993217109899315
+    },
+    "BR7": {
+      "rel_diff_small": 0.0036450220859523385,
+      "rel_diff_defaults": 0.9019084564704889
+    },
+    "size_limit_10pct": {
+      "B_slider_max": 0.08658221712401597,
+      "WA_slider_max": 0.023613331942913443
+    }
+  }
+}

@@ -95,6 +95,11 @@ Only special values close the universe. For every kind of glue, the gravitationa
 * |p| counts the lobes around the hole, d the lobes around the tube, and A = p/d is the slope of the crests. When p and d share a factor n, the wave is the n-th harmonic of the reduced fraction (5/5 is the 5th harmonic of 1/1). So dA chooses which harmonic of the path the torus carries.
 * 18 screenshots from GeoGebra and the HTML model are in [figures/screenshots/](figures/screenshots/).
 
+### 13. Back-reaction: the waves push the layers (§13.19, 8/8 checks)
+* The layer shape τ now answers back, at the consistent second order. Each wave pushes τ towards the cusp 1/A: the B wave makes Im τ grow, and a wave with A = p/d shears Re τ towards 1/A and squashes Im τ. The push obeys the glues and never switches off (the shape drifts like T^{1/4}).
+* At your default sliders the A = 9 wave halves Im τ and moves Re τ to 0.087, towards 1/9, by t_c = 4π. The frozen-layer laws hold to 10% only for B ≲ 0.087 and WA ≲ 0.024.
+* The phase of the universe's wave function is e^{iΦ}, with Φ = π λ, the Hamiltonian-constraint function. It grows like T^{1/4}, not like your H(t) = S ln S/π. H(t) stays the angle of your tracked point.
+
 ---
 
 ## What is not done yet
@@ -105,7 +110,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 4. **Higher loops are partial.** The two-loop coefficient and the ħ² correction on non-uniform stacks are not computed.
 5. **The big bang (t → 0) is not reached.** All runs cover t = 1 to 10.
 6. **No matter and no observations.** There are no matter fields, and nothing has been compared with experiment.
-7. **Back-reaction of the twisted layers.** The shear and stretch waves, and the B(t) law, use the frozen-layer approximation: the layer shape follows the glue, and its own response is left out.
+7. **Back-reaction is only partly done.** It is done at second order, with a self-consistent run (§13.19). Still missing: λ's feedback on the waves, the fully nonlinear theory, and back-reaction inside the shear and stretch glues (§13.14 still uses frozen layers).
 8. **Not peer-reviewed.**
 
 ---
@@ -122,6 +127,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 | waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 superseded by §13.14) |
 | your B, shear and stretch waves | `gowdy_waves_glues.py` | 12/12 |
 | the gravity time laws for B and A | `gowdy_B_time_law.py` | 6/6 |
+| back-reaction of the layers | `gowdy_layer_backreaction.py` | 8/8 |
 | higher loops | `gowdy_higher_loops.py` | 11/11 |
 | earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |
 
