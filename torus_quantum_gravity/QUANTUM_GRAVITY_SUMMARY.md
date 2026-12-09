@@ -1,0 +1,103 @@
+# Quantum gravity from the torus model: summary of what is done
+
+**Author:** Shaimaa Said Soltan · © 2026 Shaimaa Said Soltan · text and figures CC BY 4.0, code MIT · AI assistance: Anthropic Claude.
+**Cite:** Soltan, Shaimaa Said. (2026). *The Gowdy torus stack: a 3+1-dimensional extension of the torus model.* https://github.com/shaimaasultan/Unfolding-and-torus-geometry
+**Builds on:** Soltan, Shaimaa Said. (2026). *Unfolding and torus geometry*. That work introduces the torus τ = Q + i e^{−P}, the turn factor (1/√2 ± i/√2)^S, the size factor e^{S/π}, the τ → τ + 1 step, the meridian ↔ parallel swap, the windings A = p/d, the tube parameter B, and the GeoGebra torus → sphere → cone model.
+
+The full details are in [GOWDY_TORUS_STACK.md](GOWDY_TORUS_STACK.md) (section numbers below refer to it) and [TORUS_QUANTUM_GRAVITY.md](TORUS_QUANTUM_GRAVITY.md). Every result comes from a script in `scripts/`, which prints its checks and writes them to `data/*.json`.
+
+---
+
+## In one paragraph
+
+Your tori, stacked along a third direction and glued top to bottom, are exact closed universes of Einstein's equations (Gowdy spacetimes). Your three parameters pick the glue:
+* the turn factor (1/√2 ± i/√2)^S gives the turns;
+* the step τ → τ + m gives the shears;
+* the size factor e^{S/π} gives the stretches.
+
+Only special values close the universe. For every kind of glue, the gravitational waves in these universes, both polarisations, on fully nonlinear backgrounds, were quantised. The quantum theory is unitary (probability is conserved). It is one-loop renormalisable, with a single correction that acts as a running layer area, and that correction respects every glue. The momentum constraint and the zero modes are part of the quantum theory, and they quantise the glue charge. Your twist k moves a universe through the whole classification. As a first step beyond the two symmetries of the model, waves running along each torus were added, and the theory stays unitary.
+
+---
+
+## What is done
+
+### 1. Classical universes (§2–§10, §13.5, §13.6)
+* **Turns.** (1/√2 ± i/√2)^S closes at S ∈ {0, 4/3, 2, 8/3, 4}, the 0°, 60°, 90°, 120° and 180° stacks. The waves then sit at k ∈ ℤ ∓ S/4. The ratio form ((1+i)/(1−i))^{π/S} is the same rule.
+* **Shears (Nil).** τ → τ + m, for any whole m. The layer shape bounces, the basic step of the big-bang (BKL) dynamics.
+* **Stretches (Sol).** λ = e^{S/π} closes when 2cosh(S/π) is a whole number: S = 3.0235, 4.1373, 4.9222, 5.5378, ….
+* **A closed S³ universe** made of your nested tori with R² − r² = 1.
+* **Your ℘′ quadrant colouring** follows every layer across every glue.
+
+### 2. Quantum waves on every glue (§7–§10, §9.3, §9.4, §8.2, §10.4)
+* Both graviton polarisations were quantised on fully nonlinear backgrounds, for the turn, shear and stretch glues.
+* **Unitary**: Σ|β|² is finite, so each universe has one fixed space of quantum states.
+* The quantised waves follow full nonlinear Einstein gravity to about 10⁻⁷.
+
+### 3. Renormalisation and higher loops (§7.2, §13.7)
+* **One loop**: one local counterterm, independent of the state, and it respects every glue.
+* **What it is**: a running layer area, t → t + (ħ/2π)·ln(scale), with the same coefficient for every glue (to 10⁻³).
+* **Second order (ħ²)**: the same counterterm removes the divergence around the uniform stacks.
+* **All loops**: a symmetry argument shows every counterterm is a layer-area correction. This is an argument, not a loop-by-loop calculation.
+
+### 4. The momentum constraint and the zero modes (§13.9, 26/26 checks)
+* The constraint splits exactly as K = P_lift + c·J. The twist rate c is set by your parameters: −S/4 for a turn, S/π² for a stretch, m/2π for a shear.
+* On quantum states, K = 0 quantises the glue charge J:
+
+  | glue | J comes in units of |
+  |---|---|
+  | 60° and 120° turns | 3 |
+  | 90° turn | 2 |
+  | stretch | π²/S (golden stretch: 3.264) |
+  | shear m | 2π/m |
+
+* The zero modes are exact solutions of the quantum evolution. The constraint is first-class and is preserved at one loop (up to a 1/N truncation effect that vanishes as the number of modes grows).
+
+### 5. Your GeoGebra model and the twist k (§13.10, §13.11)
+* **Your m and η sliders are the stretch.** They move the layer shape τ along the imaginary axis.
+* **Your cone end** is the cusp of the shape space. Its deficit angle 0.8π is your point mass Gm = 0.1.
+* **The shear needed one extra parameter: the twist k.** It is now a slider in your GeoGebra file, with live readouts of τ.
+* **Your twist in the quantum stack** (k = 1, 2, 3, starting from your slider shapes):
+  * every case is unitary and renormalisable;
+  * only the twist per layer height, k/Im τ, matters;
+  * a strong twist on a squat, cone-like layer gives a strongly quantum universe.
+
+### 6. Twisted glues (§13.12, 8/8 checks)
+* Following any glue G by your twist gives T^k·G, whose trace is tr G + k·c. So the twist moves the 90° (swap), 60°, golden-stretch and trace-4 stacks through the whole classification: turns ↔ shears ↔ stretches.
+* Every sector reached with |trace| ≤ 6 is quantised and passes all its checks.
+
+### 7. Waves along each torus: both symmetries broken (§13.13, 10/11 checks)
+* Each layer now carries waves along the torus, labelled by your windings (p, d), with A = p/d.
+* The full linearised Einstein equations were derived with no symmetry assumed.
+* Each wave has exactly two gravitons. With no wave along the torus, the earlier theory comes back exactly.
+* The glue reshuffles these waves; each returns after 4 trips (90°) or 6 trips (60°).
+* **Unitary over the whole 3D lattice of waves**: Σ|β|² = 0.1165 (90°) and 0.2140 (60°), steady as the cut-off grows.
+
+---
+
+## What is not done yet
+
+1. **Not yet full gravity.** The waves along the torus are only at linear order, around the uniform stack. The fully nonlinear theory without symmetries is not done.
+2. **Time and the Hamiltonian constraint.** The clock is the layer area, chosen classically. The momentum constraint is quantised; the Hamiltonian constraint is not.
+3. **Perturbative only.** There are no superpositions of different universes and no topology change.
+4. **Higher loops are partial.** The two-loop coefficient and the ħ² correction on non-uniform stacks are not computed.
+5. **The big bang (t → 0) is not reached.** All runs cover t = 1 to 10.
+6. **No matter and no observations.** There are no matter fields, and nothing has been compared with experiment.
+7. **Your B is not yet placed correctly** (check WT10 is open). A plain round torus already carries the wave that was expected to come from B.
+8. **Not peer-reviewed.**
+
+---
+
+## Status of the checks
+
+| part | script | checks |
+|---|---|---|
+| zero modes and constraint | `gowdy_zero_modes_constraint.py` | 26/26 |
+| your GeoGebra parameters | `gowdy_geogebra_parameters.py` | 10/10 |
+| twist k, starting from your shapes (5 runs) | `gowdy_stretch_unpolarized_quantum.py --nil k --tau0 Y` | 20/20 each |
+| stretch, trace 5 and 6 | `gowdy_stretch_unpolarized_quantum.py --trace 5 / 6` | 20/20 each |
+| twisted glues | `gowdy_twisted_glues.py` | 8/8 |
+| waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 open) |
+| higher loops | `gowdy_higher_loops.py` | 11/11 |
+| earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |
+
+The commands to rerun everything are in §12 of [GOWDY_TORUS_STACK.md](GOWDY_TORUS_STACK.md).

@@ -2,6 +2,8 @@
 
 **Author: Shaimaa Said Soltan**
 
+**Summary of what is done for quantum gravity:** [QUANTUM_GRAVITY_SUMMARY.md](QUANTUM_GRAVITY_SUMMARY.md)
+
 **Builds on:** Shaimaa Said Soltan, *Unfolding and torus geometry* (2026), Sections 17–21, https://github.com/shaimaasultan/Unfolding-and-torus-geometry
 **AI assistance:** Anthropic Claude, for mathematical derivations, calculations, verification code, figures and document preparation (December 2026).
 **Copyright and license:** © 2026 Shaimaa Said Soltan. Text, figures and GeoGebra construction: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Scripts: MIT. See [How to cite](#how-to-cite).
