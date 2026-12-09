@@ -77,9 +77,15 @@ GG = 0.8667469821326048
 RS_USER = R0 * (math.exp(0.55) + GG)
 
 
-def layer_waves(B, Rs=RS_USER, n=4096, H=4):
+def R_user(B):
+    """the author's tube centre R = e^pi (e^{|B|} + g) (worked case: fixed A, time-dependent B(t))"""
+    return R0 * (math.exp(abs(B)) + GG)
+
+
+def layer_waves(B, Rs=None, n=4096, H=4):
     """cosine and sine amplitudes of the layer's conformal factor ln rho(phi), phi the conformal meridian coordinate
     measured from the outer equator U = 0"""
+    Rs = R_user(B) if Rs is None else Rs
     U = np.linspace(0, 2 * np.pi, n, endpoint=False)
     rt = R0 * np.exp(B * np.sin(U))
     rho = Rs + rt * np.cos(U); z = rt * np.sin(U)
@@ -108,8 +114,10 @@ def part_1():
     lin = abs(sm[0.02] / 0.02 - sm[0.01] / 0.01) / abs(sm[0.01] / 0.01)
     odd = max(abs(sm[0.01] + sm[-0.01]), abs(sm[0.02] + sm[-0.02])) / abs(sm[0.01])
     check("WG2 B makes the sine wave: its size grows linearly with B (slope %.4f per unit B, the same at B = 0.01 and "
-          "0.02 to %.1e) and flips sign with B (B -> -B is the up-down mirror, odd part to %.1e), with the tube's "
-          "centre held fixed" % (sm[0.01] / 0.01, lin, odd), lin < 0.03 and odd < 0.02, sm)
+          "0.02 to %.1e) and flips sign exactly with B (odd part to %.1e): in your model R = e^pi (e^|B| + g) depends "
+          "on |B|, so B -> -B is exactly the up-down mirror u -> -u of the whole torus. With B(t) moving in time (your "
+          "worked case) this wave rises and falls with B(t): a graviton wave along the torus evolving in time"
+          % (sm[0.01] / 0.01, lin, odd), lin < 0.03 and odd < 1e-9, sm)
     Bs = np.linspace(-1, 1, 21)
     sc = np.array([layer_waves(B)[1][0] for B in Bs])
     cs = np.array([layer_waves(B)[0][0] for B in Bs])
@@ -287,7 +295,7 @@ def part_4():
 # ---------------------------------------------------------------------------
 # PART 5: quantum, multi-level Bogoliubov
 # ---------------------------------------------------------------------------
-def bogoliubov(Vfun, L, Nb, Ngrid=1600):
+def bogoliubov(Vfun, L, Nb, Ngrid=1600, vacuum="trap"):
     """trapped field chi'' + (-d^2 + s(t) V(theta) + 1/(4t^2)) chi = 0, s = t^{-3/2}; Galerkin basis of the Nb lowest
     levels at t_ref = sqrt(t0 t1); order-2 adiabatic vacuum for each instantaneous level at t0 and t1"""
     x = np.linspace(-L, L, Ngrid); h = x[1] - x[0]
@@ -299,7 +307,8 @@ def bogoliubov(Vfun, L, Nb, Ngrid=1600):
     Vb = (B.T * V) @ B
     Om2 = lambda tv: D + tv ** -1.5 * Vb + np.eye(Nb) / (4 * tv * tv)
 
-    def vac(tv):
+    def vac_level(tv):
+        """the old choice (kept for comparison): an order-2 vacuum for each instantaneous level on its own"""
         e = 1e-3
         ws = [eigh(Om2(tv + j * e), eigvals_only=True) for j in (-2, -1, 0, 1, 2)]
         lam, U = eigh(Om2(tv))
@@ -309,10 +318,41 @@ def bogoliubov(Vfun, L, Nb, Ngrid=1600):
         om = np.sqrt(w2[2]); omd = wd / (2 * om); omdd = (wdd - 2 * omd ** 2) / (2 * om)
         W2 = w2[2] - 0.5 * (omdd / om - 1.5 * (omd / om) ** 2)
         W = np.where(W2 > 0.5 * w2[2], np.sqrt(np.abs(W2)), w0)
-        Wp = np.sqrt(np.abs(w2[3])); Wm = np.sqrt(np.abs(w2[1]))      # slope of the level frequency
+        Wp = np.sqrt(np.abs(w2[3])); Wm = np.sqrt(np.abs(w2[1]))
         Wd = np.where(W2 > 0.5 * w2[2], (Wp - Wm) / (2 * e), 0.0)
         X = U / np.sqrt(2 * W); Xd = U * ((-1j * W - Wd / (2 * W)) / np.sqrt(2 * W))
         return X, Xd
+
+    def sqrtm_(tv):
+        lam, U = eigh(Om2(tv))
+        return (U * np.sqrt(lam)) @ U.T, lam, U
+
+    def sylv(lam, U, R):
+        """solve Omega G + G Omega = R (Omega = U diag(sqrt lam) U^T)"""
+        w = np.sqrt(lam)
+        return U @ ((U.T @ R @ U) / (w[:, None] + w[None, :])) @ U.T
+
+    def gamma1(tv, e):
+        Om, lam, U = sqrtm_(tv)
+        Omd = (sqrtm_(tv + e)[0] - sqrtm_(tv - e)[0]) / (2 * e)
+        return sylv(lam, U, -Omd), Om, lam, U
+
+    def vac_trap(tv):
+        """adiabatic vacuum of the WHOLE trap: the Gaussian state chi' = Gamma chi with Gamma' + Gamma^2 + Omega^2 = 0,
+        solved order by order, Gamma = -i Omega + G1 + G2, G1, G2 from Omega G + G Omega = ... (no small denominators:
+        levels are coupled through w_n + w_m, never w_n - w_m)"""
+        e = 2e-3
+        G1, Om, lam, U = gamma1(tv, e)
+        G1d = (gamma1(tv + e, e)[0] - gamma1(tv - e, e)[0]) / (2 * e)
+        G2 = sylv(lam, U, -1j * (G1d + G1 @ G1))
+        G = -1j * Om + G1 + G2
+        G = (G + G.T) / 2
+        N = -2 * G.imag                                # i (G - G^dag) for symmetric G
+        ln, Un = eigh(N)
+        X = (Un / np.sqrt(ln)) @ Un.T                  # X^dag N X = 1
+        return X.astype(complex), G @ X
+
+    vac = vac_level if vacuum == "level" else vac_trap
 
     X0, Xd0 = vac(T0)
 
@@ -331,49 +371,77 @@ def bogoliubov(Vfun, L, Nb, Ngrid=1600):
 
 def part_5(orbits):
     print(chr(10) + "=== PART 5: quantum: pair creation of the trapped waves ===", flush=True)
-    m, NB = 1, 30
-    shear = {}
-    for p in (1, 2, 3, 4, 5, 6):
-        b2, uni, _ = bogoliubov(lambda x: K2_shear(x, p, 0, m), 32 / math.sqrt(p), NB)
+    m = 1
+    # WG11: the vacuum. Old choice (level by level) against the adiabatic vacuum of the whole trap, p = 1
+    old = {Nb: bogoliubov(lambda x: K2_shear(x, 1, 0, m), 32, Nb, vacuum="level")[0] for Nb in (20, 30, 40)}
+    scan = {}
+    for Nb in (100, 200, 300):
+        b2, uni, per = bogoliubov(lambda x: K2_shear(x, 1, 0, m), 100, Nb, Ngrid=7000)
+        scan[Nb] = (b2, uni, per)
+        print("   p = 1, whole-trap vacuum, %d levels kept: sum |beta|^2 = %.4e (unitarity %.0e)" % (Nb, b2, uni),
+              flush=True)
+    per = scan[300][2]
+    c = np.cumsum(per)
+    part100 = [scan[Nb][2][:100].sum() for Nb in (200, 300)]
+    part200 = [scan[200][2][:200].sum(), scan[300][2][:200].sum()]
+    inc = [c[199] - c[149], c[249] - c[199], c[299] - c[249]]
+    nn = np.arange(150, 300); sl = np.polyfit(np.log(nn), np.log(per[150:300]), 1)[0]
+    tail = per[299] * 300 / (-sl - 1)
+    total = c[299] + tail
+    RESULTS["vacuum_fix"] = {"old_level_by_level": old, "trap_vacuum_totals": {k: v[0] for k, v in scan.items()},
+                             "per_level_p1": per.tolist(), "tail_power": sl, "tail_estimate": tail,
+                             "total_p1": total}
+    print("   old level-by-level vacuum (20/30/40 levels): %s" % ", ".join("%.2e" % v for v in old.values()))
+    check("WG11 (fixed) the vacuum of the whole trap: built from Gamma' + Gamma^2 + Omega^2 = 0 to second adiabatic order "
+          "(levels coupled through w_n + w_m, so no small denominators), the sum over Landau levels SETTLES. p = 1: the "
+          "first 100 levels give %.3e / %.3e and the first 200 give %.3e / %.3e with 200 / 300 levels kept; the last "
+          "three blocks of 50 levels add %s, each level falls like n^%.1f, tail beyond 300 ~ %.1e; total %.3e. The old "
+          "level-by-level vacuum gave %s and kept growing: it was an artefact, the real creation is ~1000x smaller"
+          % (part100[0], part100[1], part200[0], part200[1], ", ".join("%.1e" % v for v in inc), sl, tail, total,
+             ", ".join("%.1e" % v for v in old.values())),
+          abs(part100[1] - part100[0]) < 0.02 * part100[1] and abs(part200[1] - part200[0]) < 0.03 * part200[1]
+          and inc[0] > inc[1] > inc[2] and sl < -1.5 and tail < 0.1 * total, (part100, part200, inc, sl, tail))
+    shear = {1: (total, scan[300][1])}
+    for p in (2, 3, 4, 5, 6):
+        b2, uni, _ = bogoliubov(lambda x: K2_shear(x, p, 0, m), 100 / math.sqrt(p), 200, Ngrid=7000)
         shear[p] = (b2, uni)
-        print("   shear m = 1, winding p = %d: sum |beta|^2 over %d Landau levels = %.3e; unitarity %.0e"
-              % (p, NB, b2, uni), flush=True)
-    nb_scan = {Nb: bogoliubov(lambda x: K2_shear(x, 1, 0, m), 32, Nb)[0] for Nb in (20, 30, 40)}
-    print("   p = 1 with 20 / 30 / 40 levels kept:", ["%.2e" % v for v in nb_scan.values()])
+        print("   shear m = 1, winding p = %d: sum |beta|^2 over 200 Landau levels = %.3e; unitarity %.0e"
+              % (p, b2, uni), flush=True)
     run, tot = [], 0.0
     for p in shear:
         tot += 2 * m * p * shear[p][0]
         run.append(tot)
     gold = {}
     for Q in [q for q in orbits if q <= 11]:
-        p, d = orbits[Q][0]
-        t0 = theta0_gold(p, d)
-        b2, uni, _ = bogoliubov(lambda x: K2_gold(x + t0, p, d), 40, NB)
+        pq, dq = orbits[Q][0]
+        t0 = theta0_gold(pq, dq)
+        b2, uni, _ = bogoliubov(lambda x: K2_gold(x + t0, pq, dq), 40, 200, Ngrid=4000)
         gold[Q] = (b2, uni, len(orbits[Q]))
         print("   golden stretch, |Q| = %d (%d orbits): sum |beta|^2 = %.3e; unitarity %.0e"
               % (Q, len(orbits[Q]), b2, uni), flush=True)
+    g100 = bogoliubov(lambda x: K2_gold(x + theta0_gold(*orbits[1][0]), *orbits[1][0]), 40, 100, Ngrid=4000)[0]
     grun, gt = [], 0.0
     for Q in gold:
         gt += gold[Q][0] * gold[Q][2]
         grun.append(gt)
     unis = max([v[1] for v in shear.values()] + [g[1] for g in gold.values()])
-    RESULTS["quantum"] = {"levels_kept": NB, "shear_m1": {str(p): shear[p] for p in shear},
-                          "shear_running_total": run, "shear_p1_levels_scan": nb_scan,
-                          "golden": {str(Q): gold[Q] for Q in gold}, "golden_running_total": grun}
+    RESULTS["quantum"] = {"shear_m1": {str(p): shear[p] for p in shear}, "shear_running_total": run,
+                          "golden": {str(Q): gold[Q] for Q in gold}, "golden_running_total": grun,
+                          "golden_Q1_100_vs_200_levels": [g100, gold[1][0]]}
     check("WG9 quantum: the trapped waves of every orbit evolve unitarily (alpha alpha^dag - beta beta^dag = 1 to %.0e, "
-          "shear and golden stretch alike), and pair creation is tiny: %.1e per orbit at p = 1" % (unis, shear[1][0]),
-          unis < 1e-4 and shear[1][0] < 1e-2, unis)
+          "shear and golden stretch alike), and pair creation is tiny: %.1e for the whole p = 1 orbit, %.1e for |Q| = 1"
+          % (unis, shear[1][0], gold[1][0]), unis < 1e-6 and shear[1][0] < 1e-4, unis)
     fall = shear[1][0] / shear[6][0]
-    check("WG10 shorter waves along the torus are created far less: per orbit the creation falls %.0fx from p = 1 to "
-          "p = 6, faster than the Landau degeneracy m|p| grows, so the total over the shear lattice levels off: %s "
-          "(|p| <= 1..6)" % (fall, ", ".join("%.2e" % v for v in run)), fall > 30 and (run[-1] - run[-2]) < 0.05 * run[-1],
-          run)
-    v = list(nb_scan.values())
-    check("WG11 OPEN: the sum over Landau levels inside one orbit is not yet settled (%s with 20, 30, 40 levels kept). "
-          "The order-2 vacuum is set level by level and ignores how the levels change shape as the layer grows; that "
-          "adds a little to every high level. Fixing it needs an adiabatic vacuum for the whole trap (next step)"
-          % ", ".join("%.2e" % x for x in v), abs(v[2] - v[1]) < 0.05 * v[2], v)
-    return shear, gold, run, grun
+    ok_g = abs(gold[1][0] - g100) < 0.1 * gold[1][0]
+    check("WG10 unitary over the whole lattice of trapped waves: per orbit the creation falls %.0fx from p = 1 to p = 6, "
+          "much faster than the Landau degeneracy m|p| grows, so the shear total settles: %s (|p| <= 1..6). Golden "
+          "stretch: %s (|Q| <= %s; |Q| = 1 with 100 / 200 levels: %.2e / %.2e)"
+          % (fall, ", ".join("%.3e" % v for v in run), ", ".join("%.3e" % v for v in grun),
+             ", ".join(map(str, gold)), g100, gold[1][0]),
+          fall > 30 and (run[-1] - run[-2]) < 0.05 * run[-1] and ok_g and (grun[-1] - grun[-2]) < 0.1 * grun[-1],
+          (run, grun))
+    RESULTS["old_vs_new_p1"] = {"old": old}
+    return shear, gold, run, grun, per
 
 
 # ---------------------------------------------------------------------------
@@ -405,7 +473,7 @@ def part_6():
           worst < 0.05, worst)
 
 
-def figure(Bs, sc, cs, orbits, shear, gold, run, grun):
+def figure(Bs, sc, cs, orbits, shear, gold, run, grun, per):
     fig, ax = plt.subplots(2, 2, figsize=(15, 11))
     a = ax[0, 0]
     a.plot(Bs, sc, "o-", color="#c0392b", label="sine (up-down) wave: made by B")
@@ -445,10 +513,13 @@ def figure(Bs, sc, cs, orbits, shear, gold, run, grun):
     a.set_title("golden stretch: cosh-shaped trap, levels set by the golden norm alone", fontsize=11)
     a.legend(fontsize=8)
     a = ax[1, 1]
-    a.semilogy(list(shear), [shear[p][0] for p in shear], "o-", color="#8e44ad", label="shear m = 1, one orbit of winding p")
-    a.semilogy(list(gold), [gold[Q][0] for Q in gold], "s-", color="#1f6fb2", label="golden stretch, one orbit of norm |Q|")
-    a.set_xlabel("|p| or |Q|"); a.set_ylabel("sum |beta|^2 per orbit (30 levels)")
-    a.set_title("unitary; shorter waves along the torus are created far less", fontsize=11)
+    n = np.arange(1, len(per) + 1)
+    a.loglog(n, per, color="#8e44ad", lw=1, label="per Landau level, p = 1 (whole-trap vacuum)")
+    a.loglog(n, np.cumsum(per), color="#2a9d4b", lw=1.5, label="running sum over levels: settles")
+    a.axhline(RESULTS["vacuum_fix"]["old_level_by_level"][40], color="#c0392b", ls=":",
+              label="old level-by-level vacuum (40 levels): an artefact")
+    a.set_xlabel("Landau level n"); a.set_ylabel("|beta|^2")
+    a.set_title("fixed: with a vacuum for the whole trap the sum over levels converges", fontsize=11)
     a.legend(fontsize=8)
     fig.suptitle("Waves along each torus, part 2: your B, and trapped waves in the shear and stretch stacks", fontsize=13)
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
@@ -462,9 +533,9 @@ if __name__ == "__main__":
     part_2()
     part_3()
     orbits = part_4()
-    shear, gold, run, grun = part_5(orbits)
+    shear, gold, run, grun, per = part_5(orbits)
     part_6()
-    figure(Bs, sc, cs, orbits, shear, gold, run, grun)
+    figure(Bs, sc, cs, orbits, shear, gold, run, grun, per)
     npass = sum(c["pass"] for c in CHECKS)
     print(f"\n{npass}/{len(CHECKS)} checks passed")
     with open(os.path.join(DAT, "waves_glues_checks.json"), "w") as f:

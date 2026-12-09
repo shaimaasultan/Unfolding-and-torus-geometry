@@ -1,0 +1,51 @@
+{
+ "attribution": {
+  "author": "Shaimaa Said Soltan",
+  "copyright": "(c) 2026 Shaimaa Said Soltan",
+  "license": "data and figures CC BY 4.0; code MIT",
+  "ai_assistance": "Anthropic Claude",
+  "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+ },
+ "passed": 4,
+ "total": 4,
+ "checks": [
+  {
+   "name": "BL1 B(T) = cJ J0(4K T^(1/4)) + cY Y0(4K T^(1/4)) solves B'' + B'/T + K^2 T^(-3/2) B = 0 with B(1) = 0.55, B'(1) = 0, for your four slider shapes (Im tau 0.35-1.32): largest difference from a direct numerical solution 1.2e-12",
+   "pass": true,
+   "info": "1.239730540447681e-12"
+  },
+  {
+   "name": "BL2 the closed-form Bessel functions written into your GeoGebra file are accurate to 1.8e-06 for x >= 8 (your shapes give x = 4K >= 14.8)",
+   "pass": true,
+   "info": "1.8018650561335559e-06"
+  },
+  {
+   "name": "BL3 your GeoGebra file, with gravityB ticked, reproduces the law: B at t_c = 0, 1, 2, 4, 8, 12 is 0.5500, -0.4971, 0.3577, -0.3428, 0.3951, -0.3956, matching the direct solution to 5e-08",
+   "pass": true,
+   "info": "5.294384930465412e-08"
+  },
+  {
+   "name": "BL4 the tilt oscillates and slowly dies away: the envelope falls like T^-0.121 (expected T^(-1/8) = T^-0.125) as the universe grows",
+   "pass": true,
+   "info": "-0.12098101649680763"
+  }
+ ],
+ "results": {
+  "B0": 0.55,
+  "shapes": {
+   "cone end (m = 1)": 0.3474,
+   "your default torus (B = 0.55)": 0.49354158790847524,
+   "squat to tall (slider)": 0.9166,
+   "tall (slider)": 1.3246
+  },
+  "geogebra_values": {
+   "0": 0.5500000002853588,
+   "1": -0.49714086343143576,
+   "2": 0.3577350854652767,
+   "4": -0.3428274702194234,
+   "8": 0.3950661636725852,
+   "12": -0.39560099107271995
+  },
+  "envelope_slope": -0.12098101649680763
+ }
+}
