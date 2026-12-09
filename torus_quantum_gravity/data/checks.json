@@ -1,0 +1,399 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). Torus quantum gravity: extending Unfolding and torus geometry to 2+1 gravity. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 50,
+  "total": 50,
+  "checks": [
+    {
+      "name": "A1 tau2(B=0,R=1.5) closed form r0/sqrt(R^2-r0^2)",
+      "value": "0.8944271909999159",
+      "target": "0.8944271909999159",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "A1 tau2(B=0,R=2.6) closed form r0/sqrt(R^2-r0^2)",
+      "value": "0.4166666666666667",
+      "target": "0.41666666666666663",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "A1 tau2(B=0,R=5.0) closed form r0/sqrt(R^2-r0^2)",
+      "value": "0.2041241452319315",
+      "target": "0.20412414523193154",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "A2 tau2 strictly decreasing in R (B=0.0)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "A2 tau2 strictly decreasing in R (B=0.55)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "A2 tau2 strictly decreasing in R (B=-0.8)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "A3 Gauss-Bonnet total curvature = 2*pi*chi = 0 (R=2.6,B=0.0)",
+      "value": "0.0",
+      "target": "0.0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "A3 Gauss-Bonnet total curvature = 2*pi*chi = 0 (R=2.6,B=0.55)",
+      "value": "-2.1914924100062367e-15",
+      "target": "0.0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "A3 Gauss-Bonnet total curvature = 2*pi*chi = 0 (R=4.0,B=-0.8)",
+      "value": "2.739365512507796e-16",
+      "target": "0.0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "B1 torus universe ds^2=-dt^2+|a1dx+a2dy|^2+t^2|b1dx+b2dy|^2 is flat (all Riemann components vanish => vacuum Einstein eqs hold)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "B2 Hamilton flow of H=tau2|p|/|T| reproduces exact Einstein solution tau(t)",
+      "value": "8.75894773376875e-08",
+      "target": "0.0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "B3 modulus moves at unit hyperbolic speed in log-time ln t",
+      "value": "2.492858142133514e-10",
+      "target": "0.0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "B4 geodesic endpoint t->0 equals a2/a1",
+      "value": "(0.4+9.800000000000001e-10j)",
+      "target": "0.4",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "B5 geodesic endpoint t->inf equals b2/b1",
+      "value": "(3.6666666666666665+1.088888888888889e-08j)",
+      "target": "3.666666666666667",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "B6 path lies on a hyperbolic geodesic (semicircle orthogonal to real axis)",
+      "value": "8.881784197001252e-16",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "C1 solved R(t) reproduces the gravitational modulus (B=0.0)",
+      "value": "4.374278717023117e-14",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "C2 B=0 closed form R(t)=r0*sqrt(1+1/tau2(t)^2)",
+      "value": "3.197442310920451e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "C1 solved R(t) reproduces the gravitational modulus (B=0.55)",
+      "value": "6.283862319378386e-14",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "C3 B=0.55 torus can embed every fundamental-domain modulus (needs max tau2 >= 1)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "D1 cone deficit angle (Rc=1.5,Hc=2.0)",
+      "value": "2.5132741228718345",
+      "target": "2.5132741228718345",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "D1 cone deficit angle (Rc=1.0,Hc=1.0)",
+      "value": "1.8403023690212201",
+      "target": "1.8403023690212206",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "D1 cone deficit angle (Rc=1.0,Hc=3.0)",
+      "value": "4.296267654020366",
+      "target": "4.296267654020365",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "D2 closed flat universe deficits sum to 2*pi*chi: torus 0, sphere 4*pi",
+      "value": "12.566370614359172",
+      "target": "12.566370614359172",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "E1 Hawking-Page transition at the square torus tau=i (beta=2 pi ell)",
+      "value": "0.9999999999999971",
+      "target": "1.0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "E2 BTZ entropy: thermodynamic = Bekenstein-Hawking (beta=1.0)",
+      "value": "986.9604401409076",
+      "target": "986.9604401089358",
+      "tol": 0.09869604401089359,
+      "pass": true
+    },
+    {
+      "name": "E3 BTZ entropy: Cardy formula = Bekenstein-Hawking (beta=1.0)",
+      "value": "986.9604401409077",
+      "target": "986.9604401089358",
+      "tol": 0.09869604401089359,
+      "pass": true
+    },
+    {
+      "name": "E2 BTZ entropy: thermodynamic = Bekenstein-Hawking (beta=3.0)",
+      "value": "328.9868133992503",
+      "target": "328.98681336964523",
+      "tol": 0.032898681336964525,
+      "pass": true
+    },
+    {
+      "name": "E3 BTZ entropy: Cardy formula = Bekenstein-Hawking (beta=3.0)",
+      "value": "328.9868133992503",
+      "target": "328.98681336964523",
+      "tol": 0.032898681336964525,
+      "pass": true
+    },
+    {
+      "name": "E2 BTZ entropy: thermodynamic = Bekenstein-Hawking (beta=5.0)",
+      "value": "197.39208805944537",
+      "target": "197.39208802178715",
+      "tol": 0.019739208802178717,
+      "pass": true
+    },
+    {
+      "name": "E3 BTZ entropy: Cardy formula = Bekenstein-Hawking (beta=5.0)",
+      "value": "197.3920880594454",
+      "target": "197.39208802178715",
+      "tol": 0.019739208802178717,
+      "pass": true
+    },
+    {
+      "name": "F1 wavefunction is modular invariant: E(-1/tau)=E(tau)",
+      "value": "1.72285333080531381782096249926e-33",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F2 wavefunction is invariant under tau->tau+1",
+      "value": "7.70371977754894341222391177034e-34",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F3 Wheeler-DeWitt: Delta E = s(1-s) E = (1/4 + r^2) E",
+      "value": "1.41541061484335794835743428811e-11",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "F4 unitarity of torus-universe S-matrix |phi(1/2+ir)|=1 (r=0.5)",
+      "value": "1.0",
+      "target": "1",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "F4 unitarity of torus-universe S-matrix |phi(1/2+ir)|=1 (r=3.0)",
+      "value": "1.0",
+      "target": "1",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "F4 unitarity of torus-universe S-matrix |phi(1/2+ir)|=1 (r=11.0)",
+      "value": "1.0",
+      "target": "1",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "F4 unitarity of torus-universe S-matrix |phi(1/2+ir)|=1 (r=27.3)",
+      "value": "1.0",
+      "target": "1",
+      "tol": 1e-20,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_1/2 (1/phi vanishes there)",
+      "value": "7.6041056860558965201652490733e-31",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_2/2 (1/phi vanishes there)",
+      "value": "3.56649417658893188619516980591e-31",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_3/2 (1/phi vanishes there)",
+      "value": "1.04807223063778185973979976024e-30",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_4/2 (1/phi vanishes there)",
+      "value": "9.19613349746377290341086405657e-31",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_5/2 (1/phi vanishes there)",
+      "value": "1.23072756188009837787788959997e-30",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_6/2 (1/phi vanishes there)",
+      "value": "1.42686167543269343769329280087e-30",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_7/2 (1/phi vanishes there)",
+      "value": "8.03689481496639794899187543368e-31",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F5 S-matrix pole at s=rho_8/2 (1/phi vanishes there)",
+      "value": "2.37293752263731869402732938707e-30",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "F6 d(arg phi)/dr = smooth(Gamma) + arithmetic(zeta'/zeta) formula",
+      "value": "-0.22032382608359974",
+      "target": "-0.22032382608716264",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "F7 wave-packet bounce delay equals packet-averaged Wigner delay -<d arg phi/dr>/<d omega/dr>",
+      "value": "3.0029902868748026",
+      "target": "3.008452459258334",
+      "tol": 0.03008452459258334,
+      "pass": true
+    },
+    {
+      "name": "G1 Kasner exponents sum to 1",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G2 Kasner exponents squares sum to 1",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "G3 Kasner T^3 universe (u=2) is Ricci flat: vacuum 3+1 Einstein equations",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "note_example_tau2_R2.6_B0.55": 0.4935415879084751,
+    "max_embeddable_tau2_B0.55": 724.8383769049448,
+    "cones": [
+      {
+        "Rc": 1.5,
+        "Hc": 2.0,
+        "deficit_rad": 2.5132741228718345,
+        "mass_G_units": 0.1
+      },
+      {
+        "Rc": 1.0,
+        "Hc": 1.0,
+        "deficit_rad": 1.8403023690212206,
+        "mass_G_units": 0.07322330470336313
+      },
+      {
+        "Rc": 1.0,
+        "Hc": 3.0,
+        "deficit_rad": 4.296267654020365,
+        "mass_G_units": 0.17094305849579047
+      }
+    ],
+    "resonances_r": [
+      "(7.067362570867347+0.25j)",
+      "(10.511019819385778+0.25j)",
+      "(12.505428790072845+0.25j)",
+      "(15.212438062929756+0.25j)",
+      "(16.467530793869596+0.25j)",
+      "(18.793089079412837+0.25j)",
+      "(20.45935950607375+0.25j)",
+      "(21.6635366404575+0.25j)"
+    ],
+    "wigner_delay_at_center_r12": 1.9640499483779705,
+    "delay_at_r12": 3.0029902868748026
+  }
+}

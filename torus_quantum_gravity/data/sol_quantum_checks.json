@@ -1,0 +1,141 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "S1 in the frame tau' = (tau + 1/phi)/(phi - tau) the golden gluing H = [[2,1],[1,1]] is the dilation tau' -> phi^4 tau'",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S2 P' = beta ln t + c - a theta, Q' = 0 solves Einstein's equations, but the gluing constraint K = t oint P'_t P'_theta = -2 pi a beta vanishes only for beta = 0: the Sol universe is static",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S3 to quadratic order the action is (t/2)[p_t^2 - p_theta^2] + (t/2)[r_t^2 - (r_theta + a r)^2]: the two polarisations decouple",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S4 Euler-Lagrange: p obeys the massless T^3 wave equation and r obeys r_tt + r_t/t - r_thth + a^2 r = 0: the golden twist gives the second polarisation a MASS a = 2 ln(phi)/pi = 0.30635",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S5 the same mass follows directly from the linearised Einstein equation for Q'",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S6 the gluing constraint becomes K = K_waves + a B': the Sol charge (dilation about the golden axis) enters the momentum constraint",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S7 closed-form evolution (Bessel functions of sqrt(n^2 + a^2) t) is symplectic and matches direct integration of the massive mode equation",
+      "value": "2.5792701308091637e-12",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "S8 spectrum: p has frequencies n = 1, 2, 3, ... (plus a free zero mode); r has sqrt(n^2 + a^2) = 0.3063, 1.0459, 2.0233, ... : a GAP a = 2 ln(phi)/pi, and r has no zero mode",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "S9 NAIVE variables (fields with momenta t * field_t): |beta_n| -> (sqrt(t1/t0) - sqrt(t0/t1))/2 = 1.423 in both polarisations, so sum |beta_n|^2 diverges: NOT unitary",
+      "value": "0.00043300912420440874",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "S10 RESCALED variables chi = sqrt(t) x field: omega^2 |beta| has the envelope (1/16)(1/t0^2 + 1/t1^2) = 0.063125 in both polarisations, so |beta_n| ~ n^-2 (the mass does not change the fall-off)",
+      "value": "2.2774957961102515e-05",
+      "target": "0",
+      "tol": 0.01,
+      "pass": true
+    },
+    {
+      "name": "S11 sum |beta|^2 = 0.1040 (tail beyond n = 3000 < 1e-12) is finite: the quantum evolution of the Sol sector is UNITARY (Shale-Stinespring)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S12 vacuum persistence 0.9504 > 0, and unitarity holds for (t0, t1) = (0.1, 12), (0.5, 3), (2, 40)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S13 the constraint is consistent: wave momentum m (an integer) is balanced by Sol charge B' = -m/a, and B' has exactly the spectrum (1/a) Z = (pi / 2 ln phi) Z = 3.2643 Z because the stack position c is periodic with period ln(phi^4)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "S14 as in the Nil sector, Sol gravitational waves may carry net momentum, paid for by the Sol (dilation) charge; quanta are created in (n, -n) pairs, so B' is conserved",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "sol_spectrum_lowest": {
+      "massive r": [
+        0.30634896253003313,
+        1.045872691508497,
+        2.023326391574831,
+        3.01560104901879
+      ],
+      "massless p": [
+        1.0,
+        2.0,
+        3.0
+      ]
+    },
+    "chi_omega2_beta_envelopes": {
+      "r": [
+        0.06312361866757331,
+        0.06312514463333226
+      ],
+      "p": [
+        0.0631235623307787,
+        0.06312514340513652
+      ],
+      "predicted": 0.063125
+    },
+    "chi_sum_beta2": 0.10399263443849195,
+    "chi_tail_bound": 2.0651398445241214e-13,
+    "vacuum_persistence": 0.9504067591749479,
+    "chi_omega2_beta_other_times_max": 6.250253261670633
+  }
+}

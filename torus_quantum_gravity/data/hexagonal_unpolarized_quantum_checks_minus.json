@@ -1,0 +1,190 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "H1 [- handedness] the hexagonal (60-degree) glue tau -> -(tau + 1)/tau ((S T)^-1) is the disc rotation w -> e^{+i pi S/2} w with S = 4/3, the square of the author's normalised turn factor (1/sqrt2 - i/sqrt2)^S = e^{-i pi S/4} (60 degrees on the torus, 120 on its shape): wave numbers k in Z + 1/3 (no zero mode)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "H2 the Gowdy metric of the layer shapes dP^2 + e^{2P} dQ^2 = |dtau|^2/(Im tau)^2 is the Poincare disc metric 4|dw|^2/(1 - |w|^2)^2, so the gluing rotation is an exact symmetry of Einstein's equations",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "H3b the unnormalised factor (1 + i)^S = 2^{S/2} e^{i pi S/4} hides a growth 2^{S/2} = 1.587 per trip: like the shrink, it changes the disc metric (ratio 4.22), so the 1/sqrt2 normalisation is required; with it, both (1/sqrt2 + i/sqrt2)^S and (1/sqrt2 - i/sqrt2)^S are pure turns",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H3 the author's size factor e^{-S/pi} cannot be part of the glue: w -> lambda w with |lambda| = e^{-S/pi} is a spiral, which changes the disc metric (ratio 0.363, not 1) and would give complex wave numbers (Im k = S/(2 pi^2) = 0.068), so no positive energy and no unitary quantum theory; only the pure turn |lambda| = 1 is allowed",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H4 with chi = sqrt(t) * 2 delta w/(1 - |w|^2) the quadratic action has canonical kinetic and gradient terms (1/2)(chi_t^2 - chi_theta^2) for both polarisations on ANY background; the background enters through a frame-rotation (gauge) coupling and a curvature potential",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H5 the layer equation in the disc, w_tt + w_t/t - w_thth + 2 conj(w)(w_t^2 - w_th^2)/(1 - |w|^2) = 0, is the Euler-Lagrange equation of the Gowdy action (both polarisations, fully nonlinear)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "H6 the classical background is a fully nonlinear unpolarized solution (both polarisations, |w| up to 0.61) with the 60-degree twist built in; its rotation charge about the hexagonal torus rho J = t oint 4 Im(conj(w) w_t)/(1 - |w|^2)^2 is conserved to 1.7e-13",
+      "value": "1.6631140908884845e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H6b the background satisfies the momentum constraint K = t oint 4 Re(conj(w_t) w_th)/(1 - |w|^2)^2 = 0 (to 8.2e-14 for t in [1, 10]), so the stack closes into a genuine glued universe (earlier runs had K != 0)",
+      "value": "8.189324490515782e-14",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H7 the fluctuation evolution (both polarisations, 128 coupled oscillators, t = 1 -> 10) is symplectic",
+      "value": "1.6674749236944564e-07",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "H8 the unpolarized background mixes modes AND polarisations (off-diagonal |alpha| up to 0.322)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H9 sum |beta|^2 converges as modes are added (N = 8, 16, 32: 1.0713, 1.0889, 1.0978; the increments halve, as for a sum of 1/k^2). The pair-creation rows fall like 1/k (slope -1.02), as in the Nil sector: the frame rotation couples the two polarisations at first order in 1/k, but sum 1/k^2 still converges",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H10 so the 60-degree unpolarized quantum evolution, with both polarisations interacting with a nonlinear background, is UNITARY in one fixed Fock space (sum |beta|^2 = 1.0978)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H11 against full nonlinear gravity (t = 1 -> 10): the quantised fluctuation's classical evolution matches to 1.8e-07, and the second-order equation J[h2] = -Q2[h1, h1] used for the backreaction matches to 2.7e-07",
+      "value": "2.6527308454976e-07",
+      "target": "0",
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "H12 the divergence of the quantum source <Q2> is exactly that of the instantaneous vacuum (which depends only on the background at the same time): the raw source changes by 3.77e-03 from N = 16 to 32, the difference from the instantaneous vacuum by only 7.76e-06",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H13 subtracting C ln(N/mu), with C the log coefficient of the instantaneous vacuum, leaves a cut-off independent source (change 9.10e-05 vs 3.77e-03 raw)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H14 the counterterm is LOCAL in the stack direction: changing the background away from theta = pi changes C there by 37% but near theta = pi by only 3.1e-05 (relative)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H15 the renormalised source turns by exactly +120 degrees across the glue, Q2_ren(theta + 2 pi) = e^{+i pi S/2} Q2_ren(theta) (to 2.1e-13): renormalisation respects the hexagonal (60-degree) gluing",
+      "value": "2.0918509979761524e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H16 one state-independent counterterm: squeezing the five lowest modes changes the source by up to 2.29e-02, but that difference is cut-off independent to 2.1e-12",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H17 the one-loop correction to the layer shapes, delta w (hbar = 1, from t = 1), is finite and cut-off independent (max 0.018, changes 1.1% from 12 to 24 modes) and turns by +120 degrees across each glue (it is built from the twisted modes)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H18 changing the renormalisation scale mu by e shifts delta w by a finite 0.015, itself a twisted wave: the scheme freedom is compatible with the 60-degree turn",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "shrink_factor_test": {
+      "metric_ratio": 0.3631723625338342,
+      "imag_wavenumber": 0.06754745576155852
+    },
+    "unnormalised_turn_test": {
+      "modulus": 1.5874010519681994,
+      "metric_ratio": 4.2182266132860615
+    },
+    "background_charge_drift": 1.6631140908884845e-13,
+    "background_max_abs_w": 0.6054894128207319,
+    "momentum_constraint_max": 8.189324490515782e-14,
+    "max_offdiag_alpha": 0.3224277273640718,
+    "HS_norm2_by_N": {
+      "8": 1.0713368114365016,
+      "16": 1.088887393156018,
+      "32": 1.0977872157411959
+    },
+    "row_norm_slope": -1.0159451009916016,
+    "first_order_rel": 1.8265258335043692e-07,
+    "second_order_rel": 2.6527308454976e-07,
+    "raw_change_16_32": 0.0037708642750520216,
+    "state_minus_inst_change_16_32": 7.762842048508745e-06,
+    "renormalised_change_16_32": 9.102117121151214e-05,
+    "locality": {
+      "change_in_window": 3.078559997918746e-05,
+      "change_far": 0.36506319733118
+    },
+    "twist_error": 2.0918509979761524e-13,
+    "state_difference": {
+      "size": 0.02289767543088228,
+      "change_16_32": 2.1109780590222726e-12
+    },
+    "h2_max": 0.017570059041622694,
+    "h2_cutoff_rel_change": 0.01116464311158765,
+    "h2_mu_shift": 0.015485924829282086
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 11,
+  "total": 11,
+  "checks": [
+    {
+      "name": "H1 Fourier series for wp' agrees with the direct lattice sum (4 moduli incl. tau1 != 0)",
+      "value": "5.791265529386643e-06",
+      "target": "0",
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "H2 wp' vanishes at the three half-periods 1/2, tau/2, (1+tau)/2 on every layer",
+      "value": "4.750873134044895e-09",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "H3 wp' agrees with the Jacobi-elliptic formula used in the author's verification",
+      "value": "5.126939012039925e-16",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "H4 layer conformal meridian period L/2pi = Im tau = e^-P (P=-0.8)",
+      "value": "2.225540928492467",
+      "target": "2.225540928492468",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "H4 layer conformal meridian period L/2pi = Im tau = e^-P (P=0.0)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "H4 layer conformal meridian period L/2pi = Im tau = e^-P (P=0.6)",
+      "value": "0.5488116360940265",
+      "target": "0.5488116360940265",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "H5 every polarized layer (Re tau = 0) has exactly 1/4 of its area in each colour (wp'(-z)=-wp'(z) and wp'(conj z)=conj wp'(z))",
+      "value": "0",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "H6a tilted layer (Re tau != 0) keeps I = III (oddness)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "H6b tilted layer (Re tau != 0) breaks I = IV: colour imbalance measures the second gravitational-wave polarization",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "H7 meridian<->parallel swap multiplies Y by tau^3 = -i Im(tau)^3 at the same point",
+      "value": "1.2671879998037763e-15",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "H8 ...so the swap rotates the colours a quarter turn: I->IV, II->I, III->II, IV->III",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "fractions_tau_0.3+1.1i": [
+      0.295675,
+      0.204325,
+      0.295675,
+      0.204325
+    ]
+  }
+}

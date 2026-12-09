@@ -1,0 +1,155 @@
+{
+ "attribution": {
+  "author": "Shaimaa Said Soltan",
+  "copyright": "(c) 2026 Shaimaa Said Soltan",
+  "license": "data and figures CC BY 4.0; code MIT",
+  "ai_assistance": "Anthropic Claude",
+  "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+ },
+ "passed": 10,
+ "total": 11,
+ "checks": [
+  {
+   "name": "WT1 the uniform turn-glued stack ds^2 = t^{-1/2}(-dt^2 + dtheta^2) + t (dX^2 + dY^2) (every layer the glue's fixed-point torus, area t) is a vacuum solution, the Kasner universe with exponents (-1/3, 2/3, 2/3)",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "WT2 the linearised Ricci tensor is right: every residual gauge perturbation L_xi g (four constants per wave) keeps synchronous gauge and solves the linearised equations identically",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "WT3 in synchronous gauge the four constraints G^t_mu = 0 contain no second time derivatives once the dynamical equations are used: the linearised theory is a well-posed initial-value problem",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "WT4 the constraints are preserved by the evolution (a wave with k = 2 pi along the torus and q = 1.5 along the stack, constrained data at t = 1: largest constraint up to t = 10 is 6.9e-11, data size ~1)",
+   "pass": true,
+   "info": "6.936154237698979e-11"
+  },
+  {
+   "name": "WT5 each wave has exactly two gravitons: on the constraint surface, the gauge-invariant combinations Phi_even (h-only, annihilated by the three even gauge directions) and Phi_odd obey CLOSED second-order master equations Phi'' + a Phi' + b Phi = 0 (closure residual 6.1e-16, 5.1e-16 at t = 3)",
+   "pass": true,
+   "info": "{'even': {'residual': np.float64(6.123733240241413e-16), 'constraint_surface_dim': 5}, 'odd': {'residual': np.float64(5.114167683182321e-16), 'constraint_surface_dim': 3}}"
+  },
+  {
+   "name": "WT6 with no wave along the torus (k = 0) both gravitons have the frequency of the Gowdy waves of the earlier sections: the normal-form frequency Omega^2 = b - a^2/4 - a'/2 (unchanged by rescaling Phi) equals q^2 + 1/(4 t^2) to 1.3e-10: the new theory contains the old one",
+   "pass": true,
+   "info": "1.3031620227366147e-10"
+  },
+  {
+   "name": "WT7 the glue reshuffles the waves along the torus: crossing it, the wave (p, d) (crests along your winding of slope A = p/d) comes out as M(p, d), with the same wavelength. Each wave returns after 4 trips round the 90-degree stack and after 6 round the 60-degree stack, so its wave number along the stack is q in Z/4 or Z/6; the k = 0 waves keep q in Z + 1/2 and Z +- 1/3 (the turn rule, sec. 13.5), because the two graviton polarisations turn by twice the glue angle",
+   "pass": true,
+   "info": "{'90': {'orbit_lengths': [4], 'preserves_k': True}, '60': {'orbit_lengths': [6], 'preserves_k': True}}"
+  },
+  {
+   "name": "WT8 [90-degree stack] unitary with NO symmetry left: summing |beta|^2 over the whole 3D lattice of waves (along the torus and along the stack, both gravitons) converges: 0.1165, 0.1165, 0.1165 as the cut-off grows (|alpha|^2 - |beta|^2 = 1 to 9e-11 for every wave)",
+   "pass": true,
+   "info": "[0.11645102754985626, 0.11645436184069488, 0.11645515953611302]"
+  },
+  {
+   "name": "WT8 [60-degree stack] unitary with NO symmetry left: summing |beta|^2 over the whole 3D lattice of waves (along the torus and along the stack, both gravitons) converges: 0.2140, 0.2140, 0.2140 as the cut-off grows (|alpha|^2 - |beta|^2 = 1 to 9e-11 for every wave)",
+   "pass": true,
+   "info": "[0.21400535913963856, 0.21401736077625078, 0.21401853083396294]"
+  },
+  {
+   "name": "WT9 shorter waves along the torus are created less: |beta|^2 falls steadily with the winding number p (1.1e-07 -> 1.3e-11 for the even graviton, p = 1 -> 5): the short-wave end is adiabatic, which is why the sum converges",
+   "pass": true,
+   "info": "[(1, 1.1403385079291396e-07, 1.1017172639722158e-07), (2, 1.6686818080622033e-09, 1.6820783971013275e-09), (3, 1.5778268427456965e-10, 1.6058491042666302e-10), (4, 3.7548956523596236e-11, 3.841336944154888e-11), (5, 1.3241701504618638e-11, 1.3560070431371296e-11)]"
+  },
+  {
+   "name": "WT10 your B is the size of a wave along the torus: the layer of your surface is a flat torus times a conformal factor whose wave along the meridian direction (winding (1, 0), A = 0) has amplitude 0.464 at B = 0.55; it changes smoothly with B (0.581, 0.511, 0.464, 0.435 at B = 0.0, 0.25, 0.55, 0.9). A curved layer like yours is exactly what the two symmetries forbade, and is now an allowed (even, breathing) graviton of the 3D theory",
+   "pass": false,
+   "info": "[0.5808794591884031, 0.5105636712967185, 0.4644977236021827, 0.4348717023398058]"
+  }
+ ],
+ "results": {
+  "master": {
+   "even": {
+    "residual": 6.123733240241413e-16,
+    "constraint_surface_dim": 5
+   },
+   "odd": {
+    "residual": 5.114167683182321e-16,
+    "constraint_surface_dim": 3
+   }
+  },
+  "orbits": {
+   "90": {
+    "orbit_lengths": [
+     4
+    ],
+    "preserves_k": true
+   },
+   "60": {
+    "orbit_lengths": [
+     6
+    ],
+    "preserves_k": true
+   }
+  },
+  "quantum": {
+   "90": {
+    "sums": {
+     "2,3": 0.11645102754985626,
+     "3,4": 0.11645436184069488,
+     "4,6": 0.11645515953611302
+    },
+    "norm_error": 9.103384712716434e-11
+   },
+   "60": {
+    "sums": {
+     "2,3": 0.21400535913963856,
+     "3,4": 0.21401736077625078,
+     "4,6": 0.21401853083396294
+    },
+    "norm_error": 9.014144985997063e-11
+   }
+  },
+  "single_waves_q0": [
+   [
+    1,
+    1.1403385079291396e-07,
+    1.1017172639722158e-07
+   ],
+   [
+    2,
+    1.6686818080622033e-09,
+    1.6820783971013275e-09
+   ],
+   [
+    3,
+    1.5778268427456965e-10,
+    1.6058491042666302e-10
+   ],
+   [
+    4,
+    3.7548956523596236e-11,
+    3.841336944154888e-11
+   ],
+   [
+    5,
+    1.3241701504618638e-11,
+    1.3560070431371296e-11
+   ]
+  ],
+  "B_wave": {
+   "B": 0.55,
+   "conformal_factor_harmonics": [
+    0.4644977236021827,
+    0.055163712756246264,
+    0.007626807459367562,
+    0.0011505290004541029
+   ],
+   "period_phi": 3.1010132536286146
+  },
+  "B_scan": {
+   "0.0": 0.5808794591884031,
+   "0.25": 0.5105636712967185,
+   "0.55": 0.4644977236021827,
+   "0.9": 0.4348717023398058
+  }
+ }
+}

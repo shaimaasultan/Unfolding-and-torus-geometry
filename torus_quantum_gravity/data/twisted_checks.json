@@ -1,0 +1,163 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 16,
+  "total": 16,
+  "checks": [
+    {
+      "name": "W1 the quarter turn (sigma, delta) -> (delta, -sigma) carries the layer with tau to the layer with -1/tau: the top layer IS the bottom layer, seen with meridian and parallel swapped",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W2 the swap is an isometry of the tau hyperbolic plane, so the field equations and both lambda equations are unchanged by it (the gluing is consistent)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W3 swapping twice returns the same layer (as a modulus: -1/(-1/tau) = tau), so tau has period 4 pi",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W4 a uniform polarized layer P = beta ln t must satisfy P = -P: only beta = 0, the square torus tau = i at every height",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W5 ...whose expansion is the Kasner universe (2/3, 2/3, -1/3): the two torus directions expand equally, as a quarter-turn symmetry requires",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-15,
+      "pass": true
+    },
+    {
+      "name": "W6 half-integer wave J0(t/2) cos(theta/2) solves the stack wave equation and flips sign after one turn of the stack (the gravitational-wave version of a Moebius band)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W7 spectral convergence on the doubled circle: M = 512 and M = 1024 agree for t in [0.1, 12]",
+      "value": "1.4749168553152003e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "W8 the gluing tau(theta + 2 pi) = -1/tau(theta) holds at every layer and time (it is preserved by the evolution, as W2 says)",
+      "value": "3.876994046885055e-10",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "W9 polarized swap-glued stack: evolution = exact half-integer Bessel waves P = 0.6 J0(t/2) cos(theta/2) + 0.35 J0(3t/2) cos(3 theta/2 + 0.9)",
+      "value": "3.3097274920734776e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "W10 gluing constraint K = (1/2) oint lambda_theta = 0 for all t (lambda is periodic around the stack)",
+      "value": "1.5946150671377122e-10",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "W11 the rotation charge J = A + C (turning tau about the square torus tau = i, the fixed point of the swap) is conserved",
+      "value": "6.129710072855232e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "W12 ...while A, B and C separately are NOT conserved: the swap gluing breaks two of the three symmetries of the tau plane (drift > 0.05 each)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W13 lambda is single-valued around a closed (t, theta) loop",
+      "value": "1.1386447340555605e-12",
+      "target": "0",
+      "tol": 1e-07,
+      "pass": true
+    },
+    {
+      "name": "W14 polarized glue: top layer colours = bottom layer colours turned a quarter turn (Y_top = tau^3 Y_bottom, I->IV, II->I, III->II, IV->III)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "W15 twisted glue: Y_top = tau^3 Y_bottom, a colour-wheel rotation by 3 arg(tau) (90 deg only when Re tau = 0)",
+      "value": "1.710301085696157e-12",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "W16 polarized swap-glued stack: every layer is 1/4 each colour, on both sides of the glue",
+      "value": "0.0",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    }
+  ],
+  "results": {
+    "spectral_M512_vs_M1024": 1.4749168553152003e-10,
+    "glue_error": 3.876994046885055e-10,
+    "charge_drifts": {
+      "A": 7.3323852586279585,
+      "B": 3.689688207904359,
+      "C": 7.332385258625642
+    },
+    "J": 1.0480806018882172,
+    "tau_range": {
+      "ReTau": [
+        -2.9368983553250763,
+        0.9943769752583379
+      ],
+      "ImTau": [
+        0.12773207236053158,
+        3.387249837363718
+      ]
+    },
+    "glue_colour_rotation_deg_range": [
+      193.82184882903334,
+      362.12308060179475
+    ],
+    "glue_fractions_bottom_top": [
+      [
+        0.2820625,
+        0.2179375,
+        0.2820625,
+        0.2179375
+      ],
+      [
+        0.2965,
+        0.2035,
+        0.2965,
+        0.2035
+      ]
+    ]
+  }
+}

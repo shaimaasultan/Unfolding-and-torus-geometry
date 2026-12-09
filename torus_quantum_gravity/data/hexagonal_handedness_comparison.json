@@ -1,0 +1,20 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "note": "+ vs - handedness of the 60-degree stack, re-run with the momentum constraint K = 0",
+  "abs_differences": {
+    "HS_norm2_by_N": 3.3306690738754696e-15,
+    "max_offdiag_alpha": 0.0,
+    "row_norm_slope": 3.530509218307998e-14,
+    "raw_change_16_32": 5.773159728050814e-15,
+    "renormalised_change_16_32": 3.1374902675906924e-13,
+    "h2_max": 5.466599395376193e-13,
+    "h2_mu_shift": 2.9754150532301793e-13,
+    "state_difference": 1.9095836023552692e-13
+  }
+}

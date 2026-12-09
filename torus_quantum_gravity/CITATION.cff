@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Torus quantum gravity: extending Unfolding and torus geometry to 2+1 gravity"
+authors:
+  - family-names: Soltan
+    given-names: Shaimaa Said
+year: 2026
+date-released: 2026-12-08
+url: "https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+license: CC-BY-4.0
+notes: "AI assistance: Anthropic Claude. Research content CC BY 4.0; scripts MIT."
+references:
+  - type: software
+    title: "Unfolding and torus geometry"
+    authors:
+      - family-names: Soltan
+        given-names: Shaimaa Said
+    year: 2026
+    url: "https://github.com/shaimaasultan/Unfolding-and-torus-geometry"

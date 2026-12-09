@@ -1,0 +1,1822 @@
+{
+ "attribution": {
+  "author": "Shaimaa Said Soltan",
+  "copyright": "(c) 2026 Shaimaa Said Soltan",
+  "license": "data and figures CC BY 4.0; code MIT",
+  "ai_assistance": "Anthropic Claude",
+  "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+ },
+ "passed": 8,
+ "total": 8,
+ "checks": [
+  {
+   "name": "PART 1 / TW1 for every k in -6..6, the twisted glue T^k G is in SL(2,Z) (a closed universe) and its trace is tr G + k c: 1 + k for the hexagonal turn, 3 + k for the golden stretch, 4 + 2k for the trace-4 stretch",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "TW2 the 180-degree turn -I fixes every layer shape (A tau = (-A) tau, here 0e+00) and is an isometry of every layer (x -> -x): A and -A glue identical stacks, so a negative trace is the same quantum sector as |trace|",
+   "pass": true,
+   "info": ""
+  },
+  {
+   "name": "TW3 your twist walks the hexagonal stack through the WHOLE classification: k = 0 the 60-degree turn, k = -1 the 90-degree turn, k = -2 the 120-degree turn, k = -3 a shear (times the 180-degree turn), k = 1 a shear (Dehn twist), k = 2, 3, 4, ... the stretches of trace 3, 4, 5, ...",
+   "pass": true,
+   "info": "['Dehn twist (shear) m = 1, times the 180-degree turn', '60-degree turn (- hand); the 120-degree turn = -(60-degree turn)', '90-degree turn', '60-degree turn (+ hand)', 'Dehn twist (shear) m = -1', 'stretch, trace 3']"
+  },
+  {
+   "name": "TW4 and the golden stretch the other way: k = 1, 2, 3 stretch harder (trace 4, 5, 6), k = -1 a shear, k = -2, -3, -4 the 60-, 90-, 120-degree turns: a stretch can be twisted into a turn and back",
+   "pass": true,
+   "info": "['60-degree turn (- hand); the 120-degree turn = -(60-degree turn)', '90-degree turn', '60-degree turn (+ hand)', 'Dehn twist (shear) m = -1', 'stretch, trace 4', 'stretch, trace 5']"
+  },
+  {
+   "name": "TW3b your twist on the 90-degree square stack (the meridian <-> parallel swap): trace k, so k = 0 the 90-degree turn, k = +-1 the 60-degree turn (k = 1 is the swap plus tau -> tau + 1 of sec. 10.2, the hexagonal stack), k = -1 also read as the 120-degree turn of the other hand, k = 2 a shear m = 1, k = -2 the same shear times the 180-degree turn, |k| = 3, 4, 5, 6 the stretches of trace 3, 4, 5, 6 (S = 3.0235, 4.1373, 4.9222, 5.5378)",
+   "pass": true,
+   "info": "['stretch, trace 3, times the 180-degree turn', 'Dehn twist (shear) m = 1, times the 180-degree turn', '60-degree turn (- hand); the 120-degree turn = -(60-degree turn)', '90-degree turn', '60-degree turn (+ hand)', 'Dehn twist (shear) m = -1', 'stretch, trace 3']"
+  },
+  {
+   "name": "TW5 every twisted turn or shear is the SAME universe as one already quantised, up to an integer change of torus basis P in SL(2,Z) (found for 18 of 18)",
+   "pass": true,
+   "info": "18"
+  },
+  {
+   "name": "TW6 the twisted stretches: 26 of 34 are integer basis changes of the quantised representative [[n-1, 1], [n-2, 1]] (or its inverse); the rest share its stretch lambda and so, by fact (2), its whole quantum stack (SL(2,Z) can hold more than one class per trace, all with the same quantum dynamics)",
+   "pass": true,
+   "info": "(26, 34)"
+  },
+  {
+   "name": "TW7 every sector the twist reaches with |trace| <= 6 (square k = -6..6, hexagonal k = -7..5, golden stretch k = -9..3, trace-4 stretch k = -5..1) is quantised fully unpolarized and passes all its checks (unitary, renormalisable, counterterm respecting the glue); a shear m and its mirror -m, and the two hands of a turn, share one run, because the reflection tau -> -conj(tau) is also an isometry of the shape space",
+   "pass": true,
+   "info": "[]"
+  }
+ ],
+ "results": {
+  "table": {
+   "square 90-degree turn (swap)": [
+    {
+     "k": -6,
+     "glue": [
+      [
+       -6,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -6,
+     "sector": "stretch, trace 6, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -6,
+       -1
+      ],
+      [
+       -5,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    },
+    {
+     "k": -5,
+     "glue": [
+      [
+       -5,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -5,
+     "sector": "stretch, trace 5, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t5_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -5,
+       -1
+      ],
+      [
+       -4,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5291
+     },
+     "lambda": 4.7912878474779195,
+     "S_size": 4.922244972522619
+    },
+    {
+     "k": -4,
+     "glue": [
+      [
+       -4,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -4,
+     "sector": "stretch, trace 4, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -4,
+       -1
+      ],
+      [
+       -3,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": -3,
+     "glue": [
+      [
+       -3,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -3,
+     "sector": "stretch, trace 3, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -3
+      ],
+      [
+       -5,
+       -2
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": -2,
+     "glue": [
+      [
+       -2,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -2,
+     "sector": "Dehn twist (shear) m = 1, times the 180-degree turn",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -7
+      ],
+      [
+       -1,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": 1
+    },
+    {
+     "k": -1,
+     "glue": [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": -1,
+     "sector": "60-degree turn (- hand); the 120-degree turn = -(60-degree turn)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks_minus.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 120,
+     "hand": "-",
+     "S_turn": 2.6666666666666665
+    },
+    {
+     "k": 0,
+     "glue": [
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 0,
+     "sector": "90-degree turn",
+     "type": "turn",
+     "data_file": "square_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       0
+      ],
+      [
+       0,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.5828
+     },
+     "angle": 90,
+     "hand": "+",
+     "S_turn": 2.0
+    },
+    {
+     "k": 1,
+     "glue": [
+      [
+       1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 1,
+     "sector": "60-degree turn (+ hand)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       0
+      ],
+      [
+       1,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 60,
+     "hand": "+",
+     "S_turn": 1.3333333333333333
+    },
+    {
+     "k": 2,
+     "glue": [
+      [
+       2,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 2,
+     "sector": "Dehn twist (shear) m = -1",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       7
+      ],
+      [
+       1,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": -1
+    },
+    {
+     "k": 3,
+     "glue": [
+      [
+       3,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 3,
+     "sector": "stretch, trace 3",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -5,
+       2
+      ],
+      [
+       -3,
+       1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": 4,
+     "glue": [
+      [
+       4,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 4,
+     "sector": "stretch, trace 4",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       0
+      ],
+      [
+       3,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": 5,
+     "glue": [
+      [
+       5,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 5,
+     "sector": "stretch, trace 5",
+     "type": "stretch",
+     "data_file": "stretch_t5_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       0
+      ],
+      [
+       4,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5291
+     },
+     "lambda": 4.7912878474779195,
+     "S_size": 4.922244972522619
+    },
+    {
+     "k": 6,
+     "glue": [
+      [
+       6,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "trace": 6,
+     "sector": "stretch, trace 6",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       0
+      ],
+      [
+       5,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    }
+   ],
+   "hexagonal 60-degree turn": [
+    {
+     "k": -6,
+     "glue": [
+      [
+       -6,
+       -7
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -5,
+     "sector": "stretch, trace 5, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t5_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -5,
+       -6
+      ],
+      [
+       -4,
+       -5
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5291
+     },
+     "lambda": 4.7912878474779195,
+     "S_size": 4.922244972522619
+    },
+    {
+     "k": -5,
+     "glue": [
+      [
+       -5,
+       -6
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -4,
+     "sector": "stretch, trace 4, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -4,
+       -5
+      ],
+      [
+       -3,
+       -4
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": -4,
+     "glue": [
+      [
+       -4,
+       -5
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -3,
+     "sector": "stretch, trace 3, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -3,
+       -4
+      ],
+      [
+       -2,
+       -3
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": -3,
+     "glue": [
+      [
+       -3,
+       -4
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -2,
+     "sector": "Dehn twist (shear) m = 1, times the 180-degree turn",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -4,
+       -7
+      ],
+      [
+       -1,
+       -2
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": 1
+    },
+    {
+     "k": -2,
+     "glue": [
+      [
+       -2,
+       -3
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -1,
+     "sector": "60-degree turn (- hand); the 120-degree turn = -(60-degree turn)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks_minus.json",
+     "conjugator": [
+      [
+       -1,
+       -2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 120,
+     "hand": "-",
+     "S_turn": 2.6666666666666665
+    },
+    {
+     "k": -1,
+     "glue": [
+      [
+       -1,
+       -2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 0,
+     "sector": "90-degree turn",
+     "type": "turn",
+     "data_file": "square_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       0,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.5828
+     },
+     "angle": 90,
+     "hand": "+",
+     "S_turn": 2.0
+    },
+    {
+     "k": 0,
+     "glue": [
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 1,
+     "sector": "60-degree turn (+ hand)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 60,
+     "hand": "+",
+     "S_turn": 1.3333333333333333
+    },
+    {
+     "k": 1,
+     "glue": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 2,
+     "sector": "Dehn twist (shear) m = -1",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": -1
+    },
+    {
+     "k": 2,
+     "glue": [
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 3,
+     "sector": "stretch, trace 3",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -5,
+       -3
+      ],
+      [
+       -3,
+       -2
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": 3,
+     "glue": [
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 4,
+     "sector": "stretch, trace 4",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       3,
+       2
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": 4,
+     "glue": [
+      [
+       4,
+       3
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 5,
+     "sector": "stretch, trace 5",
+     "type": "stretch",
+     "data_file": "stretch_t5_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       4,
+       3
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5291
+     },
+     "lambda": 4.7912878474779195,
+     "S_size": 4.922244972522619
+    },
+    {
+     "k": 5,
+     "glue": [
+      [
+       5,
+       4
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 6,
+     "sector": "stretch, trace 6",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       5,
+       4
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    },
+    {
+     "k": 6,
+     "glue": [
+      [
+       6,
+       5
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 7,
+     "sector": "stretch, trace 7",
+     "type": "stretch",
+     "data_file": "stretch_t7_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       6,
+       5
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": null,
+     "lambda": 6.854101966249685,
+     "S_size": 6.047086137711148
+    }
+   ],
+   "golden stretch (trace 3)": [
+    {
+     "k": -6,
+     "glue": [
+      [
+       -4,
+       -5
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -3,
+     "sector": "stretch, trace 3, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -3,
+       -4
+      ],
+      [
+       -2,
+       -3
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": -5,
+     "glue": [
+      [
+       -3,
+       -4
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -2,
+     "sector": "Dehn twist (shear) m = 1, times the 180-degree turn",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -4,
+       -7
+      ],
+      [
+       -1,
+       -2
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": 1
+    },
+    {
+     "k": -4,
+     "glue": [
+      [
+       -2,
+       -3
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": -1,
+     "sector": "60-degree turn (- hand); the 120-degree turn = -(60-degree turn)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks_minus.json",
+     "conjugator": [
+      [
+       -1,
+       -2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 120,
+     "hand": "-",
+     "S_turn": 2.6666666666666665
+    },
+    {
+     "k": -3,
+     "glue": [
+      [
+       -1,
+       -2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 0,
+     "sector": "90-degree turn",
+     "type": "turn",
+     "data_file": "square_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       0,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.5828
+     },
+     "angle": 90,
+     "hand": "+",
+     "S_turn": 2.0
+    },
+    {
+     "k": -2,
+     "glue": [
+      [
+       0,
+       -1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 1,
+     "sector": "60-degree turn (+ hand)",
+     "type": "turn",
+     "data_file": "hexagonal_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.0978
+     },
+     "angle": 60,
+     "hand": "+",
+     "S_turn": 1.3333333333333333
+    },
+    {
+     "k": -1,
+     "glue": [
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 2,
+     "sector": "Dehn twist (shear) m = -1",
+     "type": "shear",
+     "data_file": "nil_m1_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.4488
+     },
+     "m": -1
+    },
+    {
+     "k": 0,
+     "glue": [
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 3,
+     "sector": "stretch, trace 3",
+     "type": "stretch",
+     "data_file": "stretch_t3_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -5,
+       -3
+      ],
+      [
+       -3,
+       -2
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5167
+     },
+     "lambda": 2.618033988749895,
+     "S_size": 3.023543068855574
+    },
+    {
+     "k": 1,
+     "glue": [
+      [
+       3,
+       2
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 4,
+     "sector": "stretch, trace 4",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       3,
+       2
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": 2,
+     "glue": [
+      [
+       4,
+       3
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 5,
+     "sector": "stretch, trace 5",
+     "type": "stretch",
+     "data_file": "stretch_t5_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       4,
+       3
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5291
+     },
+     "lambda": 4.7912878474779195,
+     "S_size": 4.922244972522619
+    },
+    {
+     "k": 3,
+     "glue": [
+      [
+       5,
+       4
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 6,
+     "sector": "stretch, trace 6",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       5,
+       4
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    },
+    {
+     "k": 4,
+     "glue": [
+      [
+       6,
+       5
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 7,
+     "sector": "stretch, trace 7",
+     "type": "stretch",
+     "data_file": "stretch_t7_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       6,
+       5
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": null,
+     "lambda": 6.854101966249685,
+     "S_size": 6.047086137711148
+    },
+    {
+     "k": 5,
+     "glue": [
+      [
+       7,
+       6
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 8,
+     "sector": "stretch, trace 8",
+     "type": "stretch",
+     "data_file": "stretch_t8_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       7,
+       6
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": null,
+     "lambda": 7.872983346207417,
+     "S_size": 6.48247873678715
+    },
+    {
+     "k": 6,
+     "glue": [
+      [
+       8,
+       7
+      ],
+      [
+       1,
+       1
+      ]
+     ],
+     "trace": 9,
+     "sector": "stretch, trace 9",
+     "type": "stretch",
+     "data_file": "stretch_t9_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       8,
+       7
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": null,
+     "lambda": 8.887482193696062,
+     "S_size": 6.863260886417161
+    }
+   ],
+   "stretch (trace 4)": [
+    {
+     "k": -6,
+     "glue": [
+      [
+       -9,
+       -5
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": -8,
+     "sector": "stretch, trace 8, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t8_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 7.872983346207417,
+     "S_size": 6.48247873678715
+    },
+    {
+     "k": -5,
+     "glue": [
+      [
+       -7,
+       -4
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": -6,
+     "sector": "stretch, trace 6, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    },
+    {
+     "k": -4,
+     "glue": [
+      [
+       -5,
+       -3
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": -4,
+     "sector": "stretch, trace 4, times the 180-degree turn",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -3,
+       -7
+      ],
+      [
+       -2,
+       -5
+      ]
+     ],
+     "conjugates_to_inverse": true,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": -3,
+     "glue": [
+      [
+       -3,
+       -2
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": -2,
+     "sector": "Dehn twist (shear) m = 2, times the 180-degree turn",
+     "type": "shear",
+     "data_file": "nil_m2_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -7
+      ],
+      [
+       -1,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.6096
+     },
+     "m": 2
+    },
+    {
+     "k": -2,
+     "glue": [
+      [
+       -1,
+       -1
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 0,
+     "sector": "90-degree turn",
+     "type": "turn",
+     "data_file": "square_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -1,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 1.5828
+     },
+     "angle": 90,
+     "hand": "+",
+     "S_turn": 2.0
+    },
+    {
+     "k": -1,
+     "glue": [
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 2,
+     "sector": "Dehn twist (shear) m = -2",
+     "type": "shear",
+     "data_file": "nil_m2_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -8,
+       -1
+      ],
+      [
+       1,
+       0
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.6096
+     },
+     "m": -2
+    },
+    {
+     "k": 0,
+     "glue": [
+      [
+       3,
+       1
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 4,
+     "sector": "stretch, trace 4",
+     "type": "stretch",
+     "data_file": "stretch_t4_unpolarized_quantum_checks.json",
+     "conjugator": [
+      [
+       -3,
+       -1
+      ],
+      [
+       -2,
+       -1
+      ]
+     ],
+     "conjugates_to_inverse": false,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5365
+     },
+     "lambda": 3.732050807568877,
+     "S_size": 4.137345254066068
+    },
+    {
+     "k": 1,
+     "glue": [
+      [
+       5,
+       2
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 6,
+     "sector": "stretch, trace 6",
+     "type": "stretch",
+     "data_file": "stretch_t6_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": {
+      "passed": 20,
+      "total": 20,
+      "sum_beta2_N32": 0.5273
+     },
+     "lambda": 5.82842712474619,
+     "S_size": 5.5378335720973615
+    },
+    {
+     "k": 2,
+     "glue": [
+      [
+       7,
+       3
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 8,
+     "sector": "stretch, trace 8",
+     "type": "stretch",
+     "data_file": "stretch_t8_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 7.872983346207417,
+     "S_size": 6.48247873678715
+    },
+    {
+     "k": 3,
+     "glue": [
+      [
+       9,
+       4
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 10,
+     "sector": "stretch, trace 10",
+     "type": "stretch",
+     "data_file": "stretch_t10_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 9.898979485566356,
+     "S_size": 7.20188649194998
+    },
+    {
+     "k": 4,
+     "glue": [
+      [
+       11,
+       5
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 12,
+     "sector": "stretch, trace 12",
+     "type": "stretch",
+     "data_file": "stretch_t12_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 11.916079783099615,
+     "S_size": 7.784517031487214
+    },
+    {
+     "k": 5,
+     "glue": [
+      [
+       13,
+       6
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 14,
+     "sector": "stretch, trace 14",
+     "type": "stretch",
+     "data_file": "stretch_t14_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 13.928203230275509,
+     "S_size": 8.274690508132137
+    },
+    {
+     "k": 6,
+     "glue": [
+      [
+       15,
+       7
+      ],
+      [
+       2,
+       1
+      ]
+     ],
+     "trace": 16,
+     "sector": "stretch, trace 16",
+     "type": "stretch",
+     "data_file": "stretch_t16_unpolarized_quantum_checks.json",
+     "conjugator": null,
+     "conjugates_to_inverse": null,
+     "result": null,
+     "lambda": 15.937253933193773,
+     "S_size": 8.69799997891037
+    }
+   ]
+  },
+  "sector_results": {
+   "hexagonal_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 1.0978
+   },
+   "hexagonal_unpolarized_quantum_checks_minus.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 1.0978
+   },
+   "nil_m1_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.4488
+   },
+   "nil_m2_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.6096
+   },
+   "square_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 1.5828
+   },
+   "stretch_t3_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.5167
+   },
+   "stretch_t4_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.5365
+   },
+   "stretch_t5_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.5291
+   },
+   "stretch_t6_unpolarized_quantum_checks.json": {
+    "passed": 20,
+    "total": 20,
+    "sum_beta2_N32": 0.5273
+   }
+  }
+ }
+}

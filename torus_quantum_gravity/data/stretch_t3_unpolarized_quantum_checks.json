@@ -1,0 +1,218 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "L1 the stretch glue gamma = [[2, 1], [1, 1]] (trace 3, det 1) fixes the boundary points 1/2 + sqrt(5)/2 and 1/2 - sqrt(5)/2; in sigma = (tau - tau_-)/(tau_+ - tau) it is the pure stretch sigma -> lambda^2 sigma with lambda = 2.618034 = e^{S/pi}, S = 3.02354: 2 cosh(S/pi) = 3, the hyperbolic partner of the turn rule 2 cos(pi S/4) in Z",
+      "value": "2.170662841294021e-165",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "L2 your size factor e^{S/pi} = 2.6180 is an EXACT symmetry of the shape space when it acts as a stretch along the glue's geodesic (metric ratio 1.0), while the same factor as a spiral about an interior point is not (ratio 0.115): this is why it failed as a turn and works as a glue",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L3 the orthonormal frame delta sigma/Im sigma is unchanged by the stretch, so chi = sqrt(t) delta u/Im u (sigma = e^{a theta} u, a = ln(lambda)/pi = 0.30635, e^{2 pi a} = lambda^2) is PERIODIC: the stretch has no rotation part, the waves are k in Z with a zero mode (the turn rule's twist e^{-i pi S/2} is absent)",
+      "value": "8.881784197001252e-16",
+      "target": "0",
+      "tol": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "L4 with chi = sqrt(t) delta u/Im u the quadratic action has canonical kinetic and gradient terms (1/2)(chi_t^2 - chi_theta^2) for both polarisations on ANY background; the background enters through a frame-rotation (gauge) coupling and a curvature potential",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L5 the lifted layer equation u_tt + u_t/t - u_thth - 2a u_th - a^2 u + i(u_t^2 - (u_th + a u)^2)/Im u = 0 is the Euler-Lagrange equation of the Gowdy action (both polarisations, fully nonlinear)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "L5b the polarized Sol stack u = i (sigma = i e^{a theta}: P = -a theta, Q = 0, static layers on the glue's geodesic) is an exact solution, the uniform universe of sec. 9.2",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-25,
+      "pass": true
+    },
+    {
+      "name": "L6 the classical background is a fully nonlinear unpolarized solution (both polarisations; it reaches hyperbolic distance 0.47 from the glue's geodesic, where a polarized stack would stay; min Im u = 0.63) with the stretch built in; its Sol charge J = t oint Re(conj(u) u_t)/(Im u)^2 is conserved to 5.2e-14",
+      "value": "5.175027073534011e-14",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "L6b the background satisfies the momentum constraint K = t oint Re(conj(u_t)(u_th + a u))/(Im u)^2 = 0 (to 1.2e-13 for t in [1, 10]), so the stack closes into a genuine stretch-glued universe",
+      "value": "1.1670843977899133e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "L7 the fluctuation evolution (both polarisations, 128 coupled oscillators, t = 1 -> 10) is symplectic",
+      "value": "1.3105168772398201e-07",
+      "target": "0",
+      "tol": 1e-06,
+      "pass": true
+    },
+    {
+      "name": "L8 the unpolarized background mixes modes AND polarisations (off-diagonal |alpha| up to 0.644)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L9 sum |beta|^2 over the oscillators (k != 0) converges as modes are added (N = 8, 16, 32: 0.4772, 0.5036, 0.5167; the increments halve, as for a sum of 1/k^2; the zero-mode block, 16.94, is finite and reported apart, as on the 3-torus, since its reference frequency is a convention). The pair-creation rows fall like 1/k (slope -1.06), as in the Nil sector: the frame rotation couples the two polarisations at first order in 1/k, but sum 1/k^2 still converges",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L10 so the stretch (trace 3) unpolarized quantum evolution, with both polarisations interacting with a nonlinear background, is UNITARY in one fixed Fock space (sum |beta|^2 = 0.5167 oscillators + 16.94 zero mode)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L11 against full nonlinear gravity (t = 1 -> 10): the quantised fluctuation's classical evolution matches to 7.5e-08, and the second-order equation J[h2] = -Q2[h1, h1] used for the backreaction matches to 2.5e-07",
+      "value": "2.460183389957742e-07",
+      "target": "0",
+      "tol": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "L12 the divergence of the quantum source <Q2> is exactly that of the instantaneous vacuum (which depends only on the background at the same time): the raw source changes by 5.31e-03 from N = 16 to 32, the difference from the instantaneous vacuum by only 7.47e-05",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L13 subtracting C ln(N/mu) leaves a finite, cut-off independent source: the state-dependent part converges fast (L12), and the instantaneous-vacuum remainder Q_inst - C ln N changes by 4.8e-04, 2.4e-04, 1.2e-04 for N = 16->32->64->128 (shrinking about 2.0x per doubling). The renormalised source changes by 7.81e-04 (16 -> 32) vs 5.31e-03 raw: the subleading 1/N terms are larger here than for the turns, but they die off",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L14 the counterterm is LOCAL in the stack direction: changing the background away from theta = pi changes C there by 5645% but near theta = pi by only 5.2e-03 (relative)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L15 the renormalised source is periodic in the lifted variable, Q2_ren(theta + 2 pi) = Q2_ren(theta) (to 7.5e-13), i.e. for sigma it stretches by exactly lambda^2 = 6.8541 across the glue: renormalisation respects the stretch gluing",
+      "value": "7.51395473619354e-13",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "L16 one state-independent counterterm: squeezing the five lowest modes changes the source by up to 7.36e-02, but that difference is cut-off independent to 1.4e-08",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L17 the one-loop correction to the layer shapes, delta u (hbar = 1, from t = 1), is finite and cut-off independent (max 0.292, changes 1.1% from 12 to 24 modes) and stretches by lambda^2 across each glue (it is built from the periodic lifted modes)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "L18 changing the renormalisation scale mu by e shifts delta u by a finite 0.015, itself a periodic lifted wave: the scheme freedom is compatible with the stretch gluing",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    }
+  ],
+  "results": {
+    "glue": {
+      "matrix": [
+        [
+          2,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "trace": 3,
+      "fixed_points": [
+        "1/2 + sqrt(5)/2",
+        "1/2 - sqrt(5)/2"
+      ],
+      "stretch_lambda": 2.618033988749895,
+      "S": 3.023543068855574,
+      "a": 0.30634896253003313
+    },
+    "size_factor_as_stretch_vs_spiral": {
+      "stretch_metric_ratio": 1.0,
+      "spiral_metric_ratio": 0.11474148996272147
+    },
+    "background_charge_drift": 5.175027073534011e-14,
+    "background_max_dist_from_axis": 0.4735634428869802,
+    "background_min_Im_u": 0.6297986208274633,
+    "momentum_constraint_max": 1.1670843977899133e-13,
+    "max_offdiag_alpha": 0.6439714353548711,
+    "HS_norm2_by_N_all": {
+      "8": 17.415676752166704,
+      "16": 17.442053364206156,
+      "32": 17.455124238023352
+    },
+    "HS_norm2_by_N": {
+      "8": 0.4772213510818238,
+      "16": 0.5035973413803483,
+      "32": 0.5166682151975457
+    },
+    "zero_mode_block_N32": 16.938456022825807,
+    "row_norm_slope": -1.0642220588400242,
+    "first_order_rel": 7.476555862080521e-08,
+    "second_order_rel": 2.460183389957742e-07,
+    "raw_change_16_32": 0.005306747272701529,
+    "state_minus_inst_change_16_32": 7.474631711001933e-05,
+    "renormalised_change_16_32": 0.0007810949317113014,
+    "inst_tail_increments_16_32_64_128": [
+      0.00047579263510755254,
+      0.00023779577361437987,
+      0.00011889788680718993
+    ],
+    "locality": {
+      "change_in_window": 0.005234611736529744,
+      "change_far": 56.44664421168965
+    },
+    "twist_error": 7.51395473619354e-13,
+    "state_difference": {
+      "size": 0.07362241843132722,
+      "change_16_32": 1.3560739198226202e-08
+    },
+    "h2_max": 0.29230559619135765,
+    "h2_cutoff_rel_change": 0.010501197898038736,
+    "h2_mu_shift": 0.01535371465682803
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "attribution": {
+    "author": "Shaimaa Said Soltan",
+    "copyright": "(c) 2026 Shaimaa Said Soltan",
+    "license": "data and figures CC BY 4.0; code MIT",
+    "ai_assistance": "Anthropic Claude",
+    "cite": "Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+  },
+  "passed": 22,
+  "total": 22,
+  "checks": [
+    {
+      "name": "X1 for every A = [[a,b],[c,d]] in SL(2): the coordinate change dsigma = d dsigma' + b ddelta', ddelta = c dsigma' + a ddelta' carries the layer with tau to the layer with A tau (T: Dehn twist -> Nil; H: hyperbolic -> Sol)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X2 Nil stack, every layer twisted by 1/2pi per radian: Im tau = t cosh(E ln(t/t_b)) / (2 pi E) is an exact solution (gluing constraint holds: lambda_theta = 0)",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X3 ...it is a bounce between two Kasner epochs: beta = E - 1 before, -E - 1 after, i.e. beta -> -2 - beta (the curvature bounce v -> 2 - v of Gowdy/BKL dynamics)",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X4 Sol: M conjugates H to the dilation tau' -> k tau' with k = phi^4 = (7 + 3 sqrt 5)/2",
+      "value": "0",
+      "target": "0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X5 Sol: uniform-gradient stack P' = beta ln t - ln(k) theta/2pi solves the equations; the gluing constraint oint lambda_theta = 0 forces beta = 0: static layers, the Sol universe",
+      "value": "1",
+      "target": "1",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X6 Nil lift: the code's accelerations equal sympy's, derived independently from the field equations",
+      "value": "8.895661984809067e-14",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "X6 Sol lift: the code's accelerations equal sympy's, derived independently from the field equations",
+      "value": "8.848477506262498e-14",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "X7 Nil: the evolution reproduces the exact bounce solution Im tau = t cosh(E ln(t/t_b))/(2 pi E)",
+      "value": "5.931100055533989e-11",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "X8 Sol: the uniform-gradient stack stays exactly static (layer moduli frozen, the universe expands)",
+      "value": "0.0",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "X9 Nil: spectral convergence N = 256 vs 512 over t in [0.25, 12.0]",
+      "value": "1.351233014368347e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "X10 Nil: gluing constraint K = 0 for all t",
+      "value": "1.2324993660289567e-11",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "X11 Nil: the charge A (shift of Re tau) commuting with the gluing is conserved",
+      "value": "5.297984273511247e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "X12 Nil: the other two charges are not conserved (the gluing breaks them; drift > 0.05)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X13 Nil: physical gluing tau(theta + 2pi) = A tau(theta) holds on the evolved stack",
+      "value": "4.440892098500626e-16",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "X9 Sol: spectral convergence N = 256 vs 512 over t in [0.25, 12.0]",
+      "value": "4.058549052388116e-10",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "X10 Sol: gluing constraint K = 0 for all t",
+      "value": "3.0578002577349747e-12",
+      "target": "0",
+      "tol": 1e-09,
+      "pass": true
+    },
+    {
+      "name": "X11 Sol: the charge B' (dilation in the M frame) commuting with the gluing is conserved",
+      "value": "1.0195289057435275e-11",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "X12 Sol: the other two charges are not conserved (the gluing breaks them; drift > 0.05)",
+      "value": "1.0",
+      "target": "1.0",
+      "tol": 0,
+      "pass": true
+    },
+    {
+      "name": "X13 Sol: physical gluing tau(theta + 2pi) = A tau(theta) holds on the evolved stack",
+      "value": "8.989550626504553e-16",
+      "target": "0",
+      "tol": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "X14 Nil glue: Y_top = (c tau + d)^3 Y_bottom at the same physical point (= Y_bottom: the colours pass the Dehn twist unchanged)",
+      "value": "7.922241018127873e-16",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    },
+    {
+      "name": "X15 Nil: colour fractions are equal on both sides of the glue",
+      "value": "0.00017499999999998073",
+      "target": "0",
+      "tol": 0.002,
+      "pass": true
+    },
+    {
+      "name": "X14 Sol glue: Y_top = (c tau + d)^3 Y_bottom at the same physical point (colour wheel turns by 3 arg(tau + 1))",
+      "value": "4.316885908666291e-15",
+      "target": "0",
+      "tol": 1e-08,
+      "pass": true
+    }
+  ],
+  "results": {
+    "nil_kasner_before_after": [
+      "E - 1",
+      "-E - 1"
+    ],
+    "Nil_convergence": 1.351233014368347e-10,
+    "Nil_broken_charge_drifts": [
+      6.977960653944586,
+      9.296105647663996
+    ],
+    "Nil_tau_range": {
+      "ReTau": [
+        -0.7729094205713203,
+        1.4385743511132656
+      ],
+      "ImTau": [
+        0.0970479863989743,
+        4.734442657841252
+      ]
+    },
+    "Sol_convergence": 4.058549052388116e-10,
+    "Sol_broken_charge_drifts": [
+      1.318963104423033,
+      3.421953556837314
+    ],
+    "Sol_tau_range": {
+      "ReTau": [
+        0.08040253403842196,
+        1.7503620034883298
+      ],
+      "ImTau": [
+        0.25356058884639276,
+        1.4029226540426498
+      ]
+    },
+    "Nil_glue_fractions_bottom_top": [
+      [
+        0.2826125,
+        0.2173875,
+        0.2826125,
+        0.2173875
+      ],
+      [
+        0.2824375,
+        0.2175625,
+        0.2824375,
+        0.2175625
+      ]
+    ],
+    "Sol_glue_fractions_bottom_top": [
+      [
+        0.20235625,
+        0.29764375,
+        0.20235625,
+        0.29764375
+      ],
+      [
+        0.31025625,
+        0.18974375,
+        0.31025625,
+        0.18974375
+      ]
+    ],
+    "Sol_glue_rotation_deg": [
+      76.63520637708605,
+      149.63249370898458
+    ]
+  }
+}
