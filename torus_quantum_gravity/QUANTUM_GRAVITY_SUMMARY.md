@@ -89,6 +89,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 
 ### 11. Interactive HTML version (§13.17)
 * [html/torus_gravity_model.html](html/torus_gravity_model.html) is a fast, self-contained browser version of your GeoGebra model, with all sliders, the gravity laws for B and A, and live readouts. It agrees with the GeoGebra file to 8–10 digits.
+* [html/torus_gravity_model_k1.html](html/torus_gravity_model_k1.html) is a copy with one more slider, k₁, so the top and bottom halves of the tube can turn by different amounts (angle v + k·u + k₁·sin u). k₁ has its own gravity law, the same as B's.
 
 ---
 

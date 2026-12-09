@@ -1303,6 +1303,13 @@ Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py), checks AL1 
 * **Readouts:** Im τ, Re τ, Sstretch, K, K_A, A = p/d, B(t), W_A(t), sphere_error and cone_error, plus a live plot of B(t) and W_A(t) against t_c.
 * **Checked against your GeoGebra file:** B(t), W_A(t), Im τ and the point P agree to 8–10 digits (for example, B = 0.449198 and z(P) = −12.2573 at t_c = 1 with gravity on).
 
+**A copy with separate top and bottom twist, k₁.** [html/torus_gravity_model_k1.html](html/torus_gravity_model_k1.html) is the same page with one addition, a slider `k1`. The original file is unchanged.
+* **The formula.** The angle around the axis becomes v + k·u + k₁·sin u. The top of the tube turns by +k₁ and the bottom by −k₁, so the two halves turn against each other by 2k₁, and the surface stays smooth and closed.
+* **What it is.** It is the twist version of the author's B·sin u: B makes the top and bottom tube sizes different, and k₁ makes their turning different.
+* **Gravity.** It is a (d = 1, p = 0) shear wave, so with `gravityB` on it follows the same Bessel law as B, with the same K.
+* **Readouts.** The page shows k₁(t), the top-to-bottom turn 2k₁, and the total crest turn Δφ = π(k + 1/A) + 2k₁.
+* **Check.** With k₁ = 0 it reproduces the original page exactly.
+
 ## References
 
 * R. H. Gowdy, "Vacuum spacetimes with two-parameter spacelike isometry groups and compact invariant hypersurfaces: topologies and boundary conditions", Ann. Phys. 83 (1974) 203.

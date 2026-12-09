@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torus with separate top and bottom twist (k₁) and gravity time laws — Shaimaa Said Soltan</title>
+<meta name="author" content="Shaimaa Said Soltan">
+<!--
+  Torus, sphere and cone — time-dependent geometric family, with twist k (shear) and the gravity time laws for B and A.
+  Author: Shaimaa Said Soltan. (c) 2026 Shaimaa Said Soltan. Code MIT; figures and text CC BY 4.0. AI assistance: Anthropic Claude.
+  HTML/WebGL rebuild of the author's GeoGebra file geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb, same formulas.
+  Cite: Soltan, Shaimaa Said. (2026). The Gowdy torus stack: a 3+1-dimensional extension of the torus model.
+        https://github.com/shaimaasultan/Unfolding-and-torus-geometry
+  Builds on: Soltan, Shaimaa Said. (2026). Unfolding and torus geometry (worked case: fixed A, time-dependent B(t)).
+  This copy adds the twist k1: the top and bottom halves of the tube turn by different amounts, angle = v + k u + k1 sin u
+  (the twist version of the author's B sin u). The original torus_gravity_model.html is unchanged.
+  Self-contained: no network access needed.
+-->
+<style>
+  :root { --bg:#f6f5f9; --panel:#ffffff; --ink:#22202a; --muted:#6b6878; --line:#e3e0ea; --accent:#8b69b1; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { display:grid; grid-template-columns: 340px 1fr; height:100%; }
+  #side { overflow-y:auto; background:var(--panel); border-right:1px solid var(--line); padding:10px 12px 40px; }
+  #main { position:relative; overflow:hidden; }
+  canvas#gl { width:100%; height:100%; display:block; cursor:grab; }
+  canvas#gl:active { cursor:grabbing; }
+  h1 { font-size:15px; margin:2px 0 2px; }
+  .by { color:var(--muted); font-size:11.5px; margin-bottom:8px; }
+  details { border-top:1px solid var(--line); padding:6px 0 4px; }
+  summary { cursor:pointer; font-weight:600; font-size:12.5px; padding:2px 0; user-select:none; }
+  .row { display:grid; grid-template-columns: 64px 1fr 58px 22px; gap:6px; align-items:center; margin:5px 0; }
+  .row label { font-family: ui-monospace, Consolas, monospace; font-size:12px; }
+  .row input[type=range] { width:100%; accent-color: var(--accent); }
+  .row .val { font-family: ui-monospace, Consolas, monospace; font-size:11.5px; text-align:right; }
+  .row button, .btns button { border:1px solid var(--line); background:#fff; border-radius:5px; cursor:pointer; font-size:11px; padding:2px 0; }
+  .row button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .btns { display:flex; gap:6px; margin:6px 0; flex-wrap:wrap; }
+  .btns button { padding:3px 9px; font-size:12px; }
+  .chk { display:flex; align-items:center; gap:7px; margin:6px 0; }
+  .chk.strong { font-weight:600; }
+  .note { color:var(--muted); font-size:11.5px; margin:4px 0; }
+  #readouts { position:absolute; top:10px; right:10px; background:rgba(255,255,255,.93); border:1px solid var(--line); border-radius:8px;
+              padding:8px 10px; font: 11.5px/1.45 ui-monospace, Consolas, monospace; min-width:250px; }
+  #readouts b { font-family: system-ui, sans-serif; font-size:12px; }
+  #readouts .k { color:var(--muted); }
+  #plotbox { position:absolute; left:10px; bottom:30px; background:rgba(255,255,255,.93); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  #plotbox .t { font-size:11.5px; font-weight:600; }
+  #legend { position:absolute; left:10px; top:10px; background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:11.5px; }
+  #legend span { display:inline-block; width:18px; height:4px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  #credit { position:absolute; right:10px; bottom:6px; font-size:10.5px; color:var(--muted); }
+  #fps { position:absolute; right:10px; bottom:22px; font-size:10px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Torus · sphere · cone, with gravity and k₁ twist</h1>
+    <div class="by">Model by <b>Shaimaa Said Soltan</b> — the same formulas as the GeoGebra file, plus the gravity time laws for B and A (§13.15–13.16). Drag to rotate, scroll to zoom.</div>
+    <div id="controls"></div>
+  </aside>
+  <main id="main">
+    <canvas id="gl"></canvas>
+    <div id="legend">
+      <div><span style="background:#8b69b1"></span>surface T</div>
+      <div><span style="background:#d26c2b"></span>meridian (v = v₀)</div>
+      <div><span style="background:#c01e2d"></span>twisted meridian (k or k₁ ≠ 0)</div>
+      <div><span style="background:#238c91"></span>parallel (u = u₀)</div>
+      <div><span style="background:#2864c3"></span>point P and its path Γ<sub>A</sub></div>
+    </div>
+    <div id="readouts"></div>
+    <div id="plotbox"><div class="t">Gravity time laws: <span style="color:#8e44ad">B(t)</span>, <span style="color:#e67e22">W<sub>A</sub>(t)</span>, <span style="color:#1e9e5a">k₁(t)</span></div><canvas id="plot" width="330" height="150"></canvas></div>
+    <div id="fps"></div>
+    <div id="credit">© 2026 Shaimaa Said Soltan — torus quantum gravity (extends <i>Unfolding and torus geometry</i>) — CC BY 4.0</div>
+  </main>
+</div>
+<script>
+"use strict";
+// ============================================================================================
+// Parameters (same names, defaults and ranges as the author's GeoGebra file)
+// ============================================================================================
+const PI = Math.PI, TAU = 2 * Math.PI;
+const SL = [
+  { g:"Time and drive", id:"t_c",   min:0, max:4*PI, step:0.02, v:0, anim:true, note:"time slider; clock S = T = 1 + t_c" },
+  { g:"Time and drive", id:"omega", min:0.25, max:2, step:0.05, v:1 },
+  { g:"Time and drive", id:"drive", min:0, max:1, step:1, v:0, note:"drive = 1: m and eta follow t_c" },
+  { g:"Shape (stretch, shear)", id:"m_0",   min:0, max:1, step:0.01, v:0, anim:true, note:"torus → sphere/cone progress" },
+  { g:"Shape (stretch, shear)", id:"eta_0", min:0, max:1, step:0.01, v:0, anim:true, note:"0 sphere end, 1 cone end" },
+  { g:"Shape (stretch, shear)", id:"k",     min:-3, max:3, step:0.05, v:0, anim:true, note:"twist (shear): Re τ = k" },
+  { g:"Shape (stretch, shear)", id:"k1",    min:-1.5, max:1.5, step:0.01, v:0, anim:true, note:"top/bottom twist: top turns +k₁, bottom −k₁ (angle v + k u + k₁ sin u)" },
+  { g:"Shape (stretch, shear)", id:"a",     min:0.5, max:1.5, step:0.05, v:1, note:"r₀ = a·e^π" },
+  { g:"Shape (stretch, shear)", id:"g",     min:0.2, max:2, step:0.05, v:0.8667469821326048 },
+  { g:"Shape (stretch, shear)", id:"height",min:0.5, max:4, step:0.05, v:2 },
+  { g:"Shape (stretch, shear)", id:"width", min:0.5, max:3, step:0.05, v:1.5 },
+  { g:"Waves: your B and A", id:"B",  min:-1, max:1, step:0.05, v:0.55, anim:true, note:"tube wave sin u (start value when gravity is on)" },
+  { g:"Waves: your B and A", id:"A",  min:-10, max:10, step:0.1, v:9, anim:true, note:"path slope; picks the wave p/d" },
+  { g:"Waves: your B and A", id:"dA", min:1, max:6, step:1, v:1, anim:true, note:"denominator d (p = round(A·d))" },
+  { g:"Waves: your B and A", id:"WA", min:-0.5, max:0.5, step:0.01, v:0.15, anim:true, note:"size of the A wave (start value)" },
+  { g:"Tracked point", id:"u_0", min:0, max:TAU, step:0.02, v:PI/4, anim:true },
+  { g:"Tracked point", id:"v_0", min:0, max:TAU, step:0.02, v:PI/6, anim:true },
+  { g:"Display", id:"res", min:48, max:600, step:8, v:320, note:"surface resolution (computed on the graphics card)" },
+  { g:"Display", id:"speed", min:0.1, max:3, step:0.1, v:0.5, note:"animation speed" },
+];
+const P = {}; SL.forEach(s => P[s.id] = s.v);
+const FLAGS = { gravityB:false, grid:true, seeThrough:false, trail:true, autoRotate:false, hideSphereCone:false };
+const anim = {};   // id -> direction (+1/-1) when playing
+const animVal = {};   // smooth value behind each animated slider
+
+// ============================================================================================
+// Bessel functions in closed form (Hankel asymptotic series; same as the GeoGebra file; accurate for x >= 8)
+// ============================================================================================
+const P0=x=>1-9/(128*x*x)+3675/(32768*x**4), Q0=x=>-1/(8*x)+75/(1024*x**3);
+const P1=x=>1+15/(128*x*x)-4725/(32768*x**4), Q1=x=>3/(8*x)-105/(1024*x**3);
+const Am=x=>Math.sqrt(2/(PI*x));
+const BJ0=x=>Am(x)*(P0(x)*Math.cos(x-PI/4)-Q0(x)*Math.sin(x-PI/4));
+const BY0=x=>Am(x)*(P0(x)*Math.sin(x-PI/4)+Q0(x)*Math.cos(x-PI/4));
+const BJ1=x=>Am(x)*(P1(x)*Math.cos(x-3*PI/4)-Q1(x)*Math.sin(x-3*PI/4));
+const BY1=x=>Am(x)*(P1(x)*Math.sin(x-3*PI/4)+Q1(x)*Math.cos(x-3*PI/4));
+function lawCoef(K, start){ const x0=4*K; return [-PI*x0/2*start*BY1(x0), PI*x0/2*start*BJ1(x0)]; }
+function law(c, K, T){ const x=4*K*Math.pow(T,0.25); return c[0]*BJ0(x)+c[1]*BY0(x); }
+
+// ============================================================================================
+// Derived quantities (GeoGebra: m, eta, r_0, R_start, ImTau, Kwave, Bt, KA, WAt, Bg, Wg, ...)
+// ============================================================================================
+const D = {};
+function profile(t, Bv, Wv, phase, Rs){   // rho(t), z(t) of the author's meridian, with the ripple phase
+  const {m, eta, r0, Rc, Hc} = D;
+  const e1 = r0*Math.exp((1-m)*(Bv*Math.sin(t)+Wv*Math.sin(phase)));
+  const e2 = r0*Math.exp(Bv*Math.sin(t)+Wv*Math.sin(phase));
+  const rho = (1-eta)*((1-m)*Rs + e1*Math.cos(t)) + eta*((1-m)*(Rs + e2*Math.cos(t)) + m*Rc*((1-Math.cos(t))/2));
+  const z = (1-eta)*(e1*Math.sin(t)) + eta*((1-m)*e2*Math.sin(t) + m*Hc*(1-((1-Math.cos(t))/2)));
+  return [rho, z];
+}
+function imTau(Bv, Rs){   // (1/2pi) * integral |X_U|/rho dU, periodic trapezoid with spectral-accuracy derivative by FD
+  const N = 1024, h = TAU/N; let s = 0, bad = false;
+  const r = new Float64Array(N), z = new Float64Array(N);
+  for (let i=0;i<N;i++){ const pz = profile(i*h, Bv, 0, 0, Rs); r[i]=pz[0]; z[i]=pz[1]; if (!(pz[0]>0)) bad = true; }
+  for (let i=0;i<N;i++){
+    const ip=(i+1)%N, im=(i-1+N)%N, ip2=(i+2)%N, im2=(i-2+N)%N;
+    const dr=(-r[ip2]+8*r[ip]-8*r[im]+r[im2])/(12*h), dz=(-z[ip2]+8*z[ip]-8*z[im]+z[im2])/(12*h);
+    s += Math.hypot(dr,dz)/r[i];
+  }
+  return bad ? NaN : s*h/TAU;
+}
+function derive(){
+  D.m   = P.drive < 0.5 ? P.m_0   : (1-Math.cos(P.omega*P.t_c))/2;
+  D.eta = P.drive < 0.5 ? P.eta_0 : (1-Math.sin(P.omega*P.t_c/2))/2;
+  D.r0 = P.a*Math.exp(PI); D.Hc = P.height*D.r0; D.Rc = P.width*D.r0;
+  D.Rs0 = D.r0*(Math.exp(Math.abs(P.B))+P.g);
+  D.ImTauS = imTau(P.B, D.Rs0);
+  D.T = 1 + P.t_c;
+  D.Kwave = TAU/Math.sqrt(D.ImTauS);
+  D.cB = lawCoef(D.Kwave, P.B); D.Bt = law(D.cB, D.Kwave, D.T);
+  D.pA = Math.round(P.A*P.dA); D.dA = P.dA;
+  D.KA = TAU*Math.sqrt(D.dA*D.dA/D.ImTauS + D.pA*D.pA*D.ImTauS);
+  D.cW = lawCoef(D.KA, P.WA); D.WAt = law(D.cW, D.KA, D.T);
+  D.Bg = FLAGS.gravityB ? D.Bt : P.B;
+  D.Wg = FLAGS.gravityB ? D.WAt : P.WA;
+  D.cK1 = lawCoef(D.Kwave, P.k1); D.k1t = law(D.cK1, D.Kwave, D.T);   // k1 sin u is a (d=1, p=0) shear wave: same K as B
+  D.k1g = FLAGS.gravityB ? D.k1t : P.k1;
+  D.Rs = D.r0*(Math.exp(Math.abs(D.Bg))+P.g);
+  D.ImTau = imTau(D.Bg, D.Rs);
+  D.Sstretch = PI/2*Math.log(D.ImTau/0.49354158790847524);
+  D.S = 1 + P.t_c; D.h = D.S*Math.log(D.S)/PI; D.U = P.A*D.h; D.V = D.h;
+  D.Ppt = surf(D.U, D.V);
+  const [x,y,z] = D.Ppt;
+  D.sphere_error = (x*x+y*y+z*z)/(D.r0*D.r0)-1;
+  D.cone_error = (x*x+y*y)/(D.Rc*D.Rc)-(1-z/D.Hc)**2;
+  D.showT = D.m < 1 || (D.eta > 0 && D.eta < 1);
+  D.showCone = D.m >= 1 && D.eta >= 1;
+  D.showSphere = D.m >= 1 && D.eta <= 0;
+}
+// the surface T(u, v): angle v + k u (twist), ripple sin(dA u - pA v)
+function surf(u, v){
+  const [rho, z] = profile(u, D.Bg, D.Wg, D.dA*u - D.pA*v, D.Rs);
+  const ang = v + P.k*u + D.k1g*Math.sin(u);
+  return [rho*Math.cos(ang), rho*Math.sin(ang), z];
+}
+
+// fast, allocation-free version of surf() for the meshes: writes x, y, z into out[o..o+2]
+function surfInto(u, v, out, o){
+  const {m, eta, r0, Rc, Hc, Bg, Wg, dA, pA, Rs} = D;
+  const su = Math.sin(u), cu = Math.cos(u), w = Bg*su + Wg*Math.sin(dA*u - pA*v);
+  const e1 = r0*Math.exp((1-m)*w), e2 = r0*Math.exp(w);
+  const rho = (1-eta)*((1-m)*Rs + e1*cu) + eta*((1-m)*(Rs + e2*cu) + m*Rc*((1-cu)/2));
+  const z = (1-eta)*(e1*su) + eta*((1-m)*e2*su + m*Hc*(1-((1-cu)/2)));
+  const ang = v + P.k*u + D.k1g*Math.sin(u);
+  out[o] = rho*Math.cos(ang); out[o+1] = rho*Math.sin(ang); out[o+2] = z;
+}
+
+// ============================================================================================
+// WebGL
+// ============================================================================================
+const cv = document.getElementById("gl");
+const gl = cv.getContext("webgl2", { antialias:true, premultipliedAlpha:false });
+if (!gl) document.getElementById("main").innerHTML = "<p style='padding:20px'>This page needs WebGL2 (any current Chrome, Edge or Firefox).</p>";
+const VS = `#version 300 es
+in vec3 pos; in vec3 nrm; uniform mat4 uMVP; uniform mat4 uView; out vec3 vN; out vec3 vV;
+void main(){ gl_Position = uMVP*vec4(pos,1.0); vN = mat3(uView)*nrm; vV = (uView*vec4(pos,1.0)).xyz; }`;
+const FS = `#version 300 es
+precision highp float; in vec3 vN; in vec3 vV; uniform vec3 uColor; uniform float uAlpha; uniform float uLit; out vec4 o;
+void main(){
+  if (uLit < 0.5) { o = vec4(uColor, uAlpha); return; }
+  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
+  vec3 V = normalize(-vV); vec3 L1 = normalize(vec3(0.35,0.55,0.75)); vec3 L2 = normalize(vec3(-0.6,-0.2,0.4));
+  float d = max(dot(n,L1),0.0)*0.75 + max(dot(n,L2),0.0)*0.25;
+  vec3 H = normalize(L1+V); float s = pow(max(dot(n,H),0.0), 40.0)*0.35;
+  o = vec4(uColor*(0.32+0.75*d) + vec3(s), uAlpha);
+}`;
+// the author's surface T(u, v), evaluated on the graphics card (same formula as surf())
+const SVS = `#version 300 es
+in vec2 uv; uniform mat4 uMVP; uniform mat4 uView;
+uniform float m, eta, r0, Rc, Hc, Bg, Wg, dA, pA, Rs, kk, k1; out vec3 vN; out vec3 vV;
+vec3 F(float u, float v){
+  float su = sin(u), cu = cos(u), w = Bg*su + Wg*sin(dA*u - pA*v);
+  float e1 = r0*exp((1.0-m)*w), e2 = r0*exp(w);
+  float rho = (1.0-eta)*((1.0-m)*Rs + e1*cu) + eta*((1.0-m)*(Rs + e2*cu) + m*Rc*((1.0-cu)/2.0));
+  float z = (1.0-eta)*(e1*su) + eta*((1.0-m)*e2*su + m*Hc*(1.0-((1.0-cu)/2.0)));
+  float a = v + kk*u + k1*su; return vec3(rho*cos(a), rho*sin(a), z);
+}
+void main(){
+  vec3 p = F(uv.x, uv.y); float e = 1.5e-3;
+  vec3 du = F(uv.x+e, uv.y) - F(uv.x-e, uv.y), dv = F(uv.x, uv.y+e) - F(uv.x, uv.y-e);
+  vec3 n = cross(du, dv); float L = length(n); n = L > 0.0 ? n/L : vec3(0.0,0.0,1.0);
+  gl_Position = uMVP*vec4(p,1.0); vN = mat3(uView)*n; vV = (uView*vec4(p,1.0)).xyz;
+}`;
+function sh(t, s){ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; }
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+const sprog = gl.createProgram(); gl.attachShader(sprog, sh(gl.VERTEX_SHADER, SVS)); gl.attachShader(sprog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(sprog);
+if (!gl.getProgramParameter(sprog, gl.LINK_STATUS)) throw gl.getProgramInfoLog(sprog);
+const sloc = { uv:gl.getAttribLocation(sprog,"uv"), mvp:gl.getUniformLocation(sprog,"uMVP"), view:gl.getUniformLocation(sprog,"uView"),
+  col:gl.getUniformLocation(sprog,"uColor"), al:gl.getUniformLocation(sprog,"uAlpha"), lit:gl.getUniformLocation(sprog,"uLit") };
+["m","eta","r0","Rc","Hc","Bg","Wg","dA","pA","Rs","kk","k1"].forEach(n=> sloc[n] = gl.getUniformLocation(sprog, n));
+function uvMesh(){ const m = { vao:gl.createVertexArray(), vb:gl.createBuffer(), ib:gl.createBuffer(), n:0, mode:gl.TRIANGLES, key:"" };
+  gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(sloc.uv); gl.vertexAttribPointer(sloc.uv,2,gl.FLOAT,false,0,0);
+  gl.bindVertexArray(null); return m; }
+function uploadUV(m, uv, idx, mode){ gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null); m.n = idx.length; m.mode = mode; }
+const gT = uvMesh(), gGrid = uvMesh();
+function ensureUV(){   // (u, v) grids: rebuilt only when the resolution changes
+  const nu = Math.round(P.res), nv = Math.round(P.res*1.6), key = nu+"x"+nv;
+  if (gT.key !== key){
+    const uv = new Float32Array((nu+1)*(nv+1)*2); let o = 0;
+    for (let i=0;i<=nu;i++) for (let j=0;j<=nv;j++){ uv[o++] = TAU*i/nu; uv[o++] = TAU*j/nv; }
+    const idx = new Uint32Array(nu*nv*6); let q = 0;
+    for (let i=0;i<nu;i++) for (let j=0;j<nv;j++){ const A=i*(nv+1)+j, B=(i+1)*(nv+1)+j; idx[q++]=A; idx[q++]=B; idx[q++]=B+1; idx[q++]=A; idx[q++]=B+1; idx[q++]=A+1; }
+    uploadUV(gT, uv, idx, gl.TRIANGLES); gT.key = key;
+  }
+  if (!gGrid.key){
+    const lines = 24, smp = 360, uv = new Float32Array(2*lines*(smp+1)*2), idx = new Uint32Array(2*lines*smp*2); let o = 0, q = 0;
+    for (let L=0; L<2*lines; L++){ const fixed = TAU*(L%lines)/lines, base = L*(smp+1);
+      for (let s2=0;s2<=smp;s2++){ const t = TAU*s2/smp; if (L<lines){ uv[o++]=fixed; uv[o++]=t; } else { uv[o++]=t; uv[o++]=fixed; } if (s2>0){ idx[q++]=base+s2-1; idx[q++]=base+s2; } } }
+    uploadUV(gGrid, uv, idx, gl.LINES); gGrid.key = "g";
+  }
+}
+const loc = { pos:gl.getAttribLocation(prog,"pos"), nrm:gl.getAttribLocation(prog,"nrm"), mvp:gl.getUniformLocation(prog,"uMVP"),
+  view:gl.getUniformLocation(prog,"uView"), col:gl.getUniformLocation(prog,"uColor"), al:gl.getUniformLocation(prog,"uAlpha"), lit:gl.getUniformLocation(prog,"uLit") };
+
+function makeMesh(){ const m = { vao:gl.createVertexArray(), vb:gl.createBuffer(), nb:gl.createBuffer(), ib:gl.createBuffer(), n:0, mode:gl.TRIANGLES };
+  gl.bindVertexArray(m.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.enableVertexAttribArray(loc.pos); gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.enableVertexAttribArray(loc.nrm); gl.vertexAttribPointer(loc.nrm,3,gl.FLOAT,false,0,0);
+  gl.bindVertexArray(null); return m; }
+function upload(m, pos, nrm, idx, mode){ gl.bindVertexArray(m.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, m.nb); gl.bufferData(gl.ARRAY_BUFFER, nrm, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.DYNAMIC_DRAW);
+  gl.bindVertexArray(null); m.n = idx.length; m.mode = mode ?? gl.TRIANGLES; }
+
+const meshes = { mer:makeMesh(), tmer:makeMesh(), par:makeMesh(), pt:makeMesh(), trail:makeMesh(), sph:makeMesh(), cone:makeMesh() };
+
+// parametric surface -> triangles with normals (wraps in both directions when periodic)
+function buildSurface(f, nu, nv, u0, u1, v0, v1, wrapU, wrapV){
+  const NU = nu + (wrapU?0:1), NV = nv + (wrapV?0:1);
+  const pos = new Float32Array(NU*NV*3), nrm = new Float32Array(NU*NV*3);
+  const du = (u1-u0)/nu, dv = (v1-v0)/nv;
+  if (f === surf) { for (let i=0;i<NU;i++) for (let j=0;j<NV;j++) surfInto(u0+i*du, v0+j*dv, pos, 3*(i*NV+j)); }
+  else for (let i=0;i<NU;i++) for (let j=0;j<NV;j++){ const p=f(u0+i*du, v0+j*dv), o=3*(i*NV+j); pos[o]=p[0]; pos[o+1]=p[1]; pos[o+2]=p[2]; }
+  const at=(i,j)=>{ if(wrapU) i=(i+NU)%NU; else i=Math.min(Math.max(i,0),NU-1); if(wrapV) j=(j+NV)%NV; else j=Math.min(Math.max(j,0),NV-1); return 3*(i*NV+j); };
+  for (let i=0;i<NU;i++) for (let j=0;j<NV;j++){
+    const a=at(i+1,j), b=at(i-1,j), c=at(i,j+1), d=at(i,j-1);
+    const ux=pos[a]-pos[b], uy=pos[a+1]-pos[b+1], uz=pos[a+2]-pos[b+2], vx=pos[c]-pos[d], vy=pos[c+1]-pos[d+1], vz=pos[c+2]-pos[d+2];
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx; const L=Math.hypot(nx,ny,nz)||1; const o=3*(i*NV+j);
+    nrm[o]=nx/L; nrm[o+1]=ny/L; nrm[o+2]=nz/L;
+  }
+  const idx = new Uint32Array(nu*nv*6); let q=0;
+  for (let i=0;i<nu;i++) for (let j=0;j<nv;j++){
+    const i1 = wrapU?(i+1)%NU:i+1, j1 = wrapV?(j+1)%NV:j+1;
+    const A=i*NV+j, B=i1*NV+j, C=i1*NV+j1, Dd=i*NV+j1;
+    idx[q++]=A; idx[q++]=B; idx[q++]=C; idx[q++]=A; idx[q++]=C; idx[q++]=Dd;
+  }
+  return [pos, nrm, idx];
+}
+// curve -> tube
+function buildTube(pts, rad, closed){
+  const n = pts.length, ring = 8, pos = new Float32Array(n*ring*3), nrm = new Float32Array(n*ring*3);
+  for (let i=0;i<n;i++){
+    const a = pts[Math.min(i+1,n-1)], b = pts[Math.max(i-1,0)];
+    let tx=a[0]-b[0], ty=a[1]-b[1], tz=a[2]-b[2]; const tl=Math.hypot(tx,ty,tz)||1; tx/=tl; ty/=tl; tz/=tl;
+    let rx=0, ry=0, rz=1; if (Math.abs(tz)>0.9){ rx=1; rz=0; }
+    let nx=ty*rz-tz*ry, ny=tz*rx-tx*rz, nz=tx*ry-ty*rx; const nl=Math.hypot(nx,ny,nz)||1; nx/=nl; ny/=nl; nz/=nl;
+    const bx=ty*nz-tz*ny, by=tz*nx-tx*nz, bz=tx*ny-ty*nx;
+    for (let k=0;k<ring;k++){ const th=TAU*k/ring, c=Math.cos(th), s=Math.sin(th), o=3*(i*ring+k);
+      const ox=c*nx+s*bx, oy=c*ny+s*by, oz=c*nz+s*bz;
+      pos[o]=pts[i][0]+rad*ox; pos[o+1]=pts[i][1]+rad*oy; pos[o+2]=pts[i][2]+rad*oz; nrm[o]=ox; nrm[o+1]=oy; nrm[o+2]=oz; }
+  }
+  const segs = closed ? n : n-1, idx = new Uint32Array(segs*ring*6); let q=0;
+  for (let i=0;i<segs;i++){ const i1=(i+1)%n; for (let k=0;k<ring;k++){ const k1=(k+1)%ring;
+    const A=i*ring+k, B=i1*ring+k, C=i1*ring+k1, Dd=i*ring+k1; idx[q++]=A; idx[q++]=B; idx[q++]=C; idx[q++]=A; idx[q++]=C; idx[q++]=Dd; } }
+  return [pos, nrm, idx];
+}
+function buildGrid(lines, samples){   // GeoGebra-like iso-lines on the surface (drawn as GL lines)
+  const nl = 2*lines, pos = new Float32Array(nl*(samples+1)*3), idx = new Uint32Array(nl*samples*2); let q = 0;
+  for (let L=0; L<nl; L++){
+    const fixed = TAU*(L % lines)/lines, base = L*(samples+1);
+    for (let s2=0; s2<=samples; s2++){ const t = TAU*s2/samples;
+      if (L < lines) surfInto(fixed, t, pos, 3*(base+s2)); else surfInto(t, fixed, pos, 3*(base+s2));
+      if (s2 > 0){ idx[q++] = base+s2-1; idx[q++] = base+s2; } }
+  }
+  return [pos, new Float32Array(pos.length), idx];
+}
+
+let dirty = true, lastInput = 0;
+function rebuild(){
+  derive();
+  ensureUV();
+  const R = D.r0*0.028;
+  const curve=(f,N)=>{ const a=[]; for(let s=0;s<N;s++) a.push(f(TAU*s/N)); return a; };
+  if (D.showT){
+    upload(meshes.mer, ...buildTube(curve(t=>{ const [rho,z]=profile(t,D.Bg,D.Wg,D.dA*t-D.pA*P.v_0,D.Rs); return [rho*Math.cos(P.v_0),rho*Math.sin(P.v_0),z]; },400), R, true));
+    if (Math.abs(P.k) > 0.001 || Math.abs(D.k1g) > 0.001) upload(meshes.tmer, ...buildTube(curve(t=>surf(t,P.v_0),400), R, true)); else meshes.tmer.n = 0;
+    upload(meshes.par, ...buildTube(curve(t=>surf(P.u_0,t), Math.max(400, 12*Math.abs(D.pA)+200)), R, true));
+  } else { meshes.mer.n = meshes.tmer.n = meshes.par.n = 0; }
+  // point P
+  const s = buildSurface((th,ph)=>[D.Ppt[0]+R*3*Math.sin(th)*Math.cos(ph), D.Ppt[1]+R*3*Math.sin(th)*Math.sin(ph), D.Ppt[2]+R*3*Math.cos(th)], 10, 16, 0, PI, 0, TAU, false, true);
+  upload(meshes.pt, ...s);
+  // trail of P (its path Gamma_A for t from 0 to t_c)
+  if (FLAGS.trail && P.t_c > 0.02 && D.showT){
+    const N = 600, a = [];
+    for (let s2=0;s2<=N;s2++){ const tt=P.t_c*s2/N, S=1+tt, h=S*Math.log(S)/PI; a.push(surf(P.A*h, h)); }
+    upload(meshes.trail, ...buildTube(a, R*0.7, false));
+  } else meshes.trail.n = 0;
+  if (D.showSphere && !FLAGS.hideSphereCone) upload(meshes.sph, ...buildSurface((th,ph)=>[D.r0*Math.sin(th)*Math.cos(ph),D.r0*Math.sin(th)*Math.sin(ph),D.r0*Math.cos(th)],64,96,0,PI,0,TAU,false,true)); else meshes.sph.n=0;
+  if (D.showCone && !FLAGS.hideSphereCone) upload(meshes.cone, ...buildSurface((s3,v)=>[D.Rc*s3*Math.cos(v),D.Rc*s3*Math.sin(v),D.Hc*(1-s3)],48,96,0,1,0,TAU,false,true)); else meshes.cone.n=0;
+  updateReadouts(); drawPlot(); dirty = false;
+}
+
+// ---- camera
+const cam = { yaw:-0.6, pitch:0.55, dist:430, target:[0,0,8] };
+function mat4mul(a,b){ const o=new Float32Array(16); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+j]*b[i*4+k]; o[i*4+j]=s; } return o; }
+function persp(f,asp,n,fa){ const t=1/Math.tan(f/2); return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]); }
+function lookAt(e,c,u){ let zx=e[0]-c[0], zy=e[1]-c[1], zz=e[2]-c[2]; let l=Math.hypot(zx,zy,zz); zx/=l; zy/=l; zz/=l;
+  let xx=u[1]*zz-u[2]*zy, xy=u[2]*zx-u[0]*zz, xz=u[0]*zy-u[1]*zx; l=Math.hypot(xx,xy,xz); xx/=l; xy/=l; xz/=l;
+  const yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]); }
+let drag = null;
+cv.addEventListener("pointerdown", e=>{ drag={x:e.clientX,y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e=>{ if(!drag) return; cam.yaw -= (e.clientX-drag.x)*0.006; cam.pitch = Math.max(-1.5, Math.min(1.5, cam.pitch + (e.clientY-drag.y)*0.006)); drag={x:e.clientX,y:e.clientY}; });
+cv.addEventListener("pointerup", ()=> drag=null);
+cv.addEventListener("wheel", e=>{ e.preventDefault(); cam.dist = Math.max(60, Math.min(1500, cam.dist*Math.exp(e.deltaY*0.001))); }, {passive:false});
+
+function draw(m, col, alpha, lit){ if (!m.n) return; gl.uniform3fv(loc.col, col); gl.uniform1f(loc.al, alpha); gl.uniform1f(loc.lit, lit?1:0);
+  gl.bindVertexArray(m.vao); gl.drawElements(m.mode, m.n, gl.UNSIGNED_INT, 0); }
+const C = { T:[139/255,105/255,177/255], grid:[0.16,0.13,0.22], mer:[210/255,108/255,43/255], tmer:[192/255,30/255,45/255], par:[35/255,140/255,145/255],
+  pt:[40/255,100/255,195/255], sc:[90/255,160/255,170/255] };
+function render(){
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(window.devicePixelRatio||1, 2);
+  if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){ cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr); }
+  gl.viewport(0,0,cv.width,cv.height); gl.clearColor(1,1,1,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+  const eye = [cam.target[0]+cam.dist*Math.cos(cam.pitch)*Math.cos(cam.yaw), cam.target[1]+cam.dist*Math.cos(cam.pitch)*Math.sin(cam.yaw), cam.target[2]+cam.dist*Math.sin(cam.pitch)];
+  const V = lookAt(eye, cam.target, [0,0,1]), Pm = persp(0.62, w/h, 2, 5000), MVP = mat4mul(Pm, V);
+  gl.useProgram(prog); gl.uniformMatrix4fv(loc.mvp,false,MVP); gl.uniformMatrix4fv(loc.view,false,V);
+  // opaque first: curves and point
+  draw(meshes.mer, C.mer, 1, true); draw(meshes.tmer, C.tmer, 1, true); draw(meshes.par, C.par, 1, true);
+  draw(meshes.pt, C.pt, 1, true); draw(meshes.trail, C.pt, 1, true);
+  if (FLAGS.seeThrough){ gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); }
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1,1);
+  draw(meshes.sph, C.sc, FLAGS.seeThrough?0.55:0.95, true); draw(meshes.cone, C.sc, FLAGS.seeThrough?0.55:0.95, true);
+  if (D.showT){
+    gl.useProgram(sprog); gl.uniformMatrix4fv(sloc.mvp,false,MVP); gl.uniformMatrix4fv(sloc.view,false,V);
+    const U = { m:D.m, eta:D.eta, r0:D.r0, Rc:D.Rc, Hc:D.Hc, Bg:D.Bg, Wg:D.Wg, dA:D.dA, pA:D.pA, Rs:D.Rs, kk:P.k, k1:D.k1g };
+    for (const n in U) gl.uniform1f(sloc[n], U[n]);
+    gl.uniform3fv(sloc.col, C.T); gl.uniform1f(sloc.al, FLAGS.seeThrough?0.55:1); gl.uniform1f(sloc.lit, 1);
+    gl.bindVertexArray(gT.vao); gl.drawElements(gl.TRIANGLES, gT.n, gl.UNSIGNED_INT, 0);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (FLAGS.grid){ gl.uniform3fv(sloc.col, C.grid); gl.uniform1f(sloc.al, FLAGS.seeThrough?0.35:0.45); gl.uniform1f(sloc.lit, 0);
+      gl.bindVertexArray(gGrid.vao); gl.drawElements(gl.LINES, gGrid.n, gl.UNSIGNED_INT, 0); }
+    gl.useProgram(prog);
+  }
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
+
+// ============================================================================================
+// UI
+// ============================================================================================
+const fmt = (x, d=4) => (x===undefined||!isFinite(x)) ? "—" : (Math.abs(x)>=1e4||(Math.abs(x)<1e-3&&x!==0) ? x.toExponential(2) : x.toFixed(d));
+function buildUI(){
+  const root = document.getElementById("controls"); const groups = {};
+  const grp = (name, open=true) => { if (groups[name]) return groups[name]; const d=document.createElement("details"); d.open=open; d.innerHTML=`<summary>${name}</summary>`; root.appendChild(d); groups[name]=d; return d; };
+  SL.forEach(s=>{
+    const d = grp(s.g, s.g!=="Display" && s.g!=="Tracked point");
+    if (s.id==="m_0"){ const b=document.createElement("div"); b.className="btns";
+      b.innerHTML = `<button data-p="0,0">torus</button><button data-p="1,0">sphere</button><button data-p="1,1">cone</button>`;
+      b.querySelectorAll("button").forEach(x=>x.onclick=()=>{ const [mm,ee]=x.dataset.p.split(",").map(Number); setP("m_0",mm); setP("eta_0",ee); });
+      d.appendChild(b); }
+    const r = document.createElement("div"); r.className="row";
+    r.innerHTML = `<label title="${s.note||""}">${s.id}</label><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.v}" id="s_${s.id}"><span class="val" id="v_${s.id}"></span>` +
+                  (s.anim ? `<button id="a_${s.id}" title="play / pause">▶</button>` : `<span></span>`);
+    d.appendChild(r);
+    if (s.note){ const nn=document.createElement("div"); nn.className="note"; nn.textContent=s.note; nn.style.marginTop="-3px"; d.appendChild(nn); }
+    r.querySelector("input").addEventListener("input", e=>{ P[s.id]=parseFloat(e.target.value); delete animVal[s.id]; lastInput=performance.now(); showVal(s.id); dirty=true; });
+    if (s.anim) r.querySelector("button").onclick = (ev)=>{ anim[s.id] = anim[s.id] ? 0 : 1; delete animVal[s.id]; ev.target.classList.toggle("on", !!anim[s.id]); ev.target.textContent = anim[s.id] ? "❚❚" : "▶"; };
+    showVal(s.id);
+  });
+  const w = grp("Waves: your B and A");
+  const c = document.createElement("label"); c.className="chk strong";
+  c.innerHTML = `<input type="checkbox" id="f_gravityB"> gravityB: B and the A wave follow gravity`; w.insertBefore(c, w.children[1]);
+  const n2 = document.createElement("div"); n2.className="note";
+  n2.innerHTML = "Ticked: B(t) = c<sub>J</sub>J₀(4K T<sup>¼</sup>) + c<sub>Y</sub>Y₀(4K T<sup>¼</sup>) with K = 2π/√Im τ, and the A wave sin(d u − p v) of size W<sub>A</sub>(t) with K<sub>A</sub>² = 4π²(d²/Im τ + p² Im τ); and the top/bottom twist k₁ sin u with the same K as B; the sliders B, WA and k1 are the start values (frozen-layer approximation). Move t_c to watch them evolve.";
+  w.insertBefore(n2, c.nextSibling);
+  const disp = grp("Display", false);
+  [["grid","grid lines"],["seeThrough","see-through surface"],["trail","path of P (Γ_A)"],["autoRotate","auto-rotate"],["hideSphereCone","hide sphere / cone end"]].forEach(([id,txt])=>{
+    const l=document.createElement("label"); l.className="chk"; l.innerHTML=`<input type="checkbox" id="f_${id}" ${FLAGS[id]?"checked":""}> ${txt}`; disp.appendChild(l); });
+  Object.keys(FLAGS).forEach(id=>{ const el=document.getElementById("f_"+id); if(el) el.onchange=()=>{ FLAGS[id]=el.checked; dirty=true; }; });
+  const b2=document.createElement("div"); b2.className="btns"; b2.innerHTML=`<button id="reset">reset all</button><button id="stop">stop all animations</button>`; disp.appendChild(b2);
+  document.getElementById("reset").onclick=()=>{ SL.forEach(s=>setP(s.id,s.v)); };
+  document.getElementById("stop").onclick=()=>{ Object.keys(anim).forEach(k=>{ anim[k]=0; const b=document.getElementById("a_"+k); if(b){ b.classList.remove("on"); b.textContent="▶"; } }); };
+}
+function showVal(id){ const s=SL.find(x=>x.id===id); document.getElementById("v_"+id).textContent = s.step>=1 ? String(Math.round(P[id])) : fmt(P[id], s.step<0.05?2:2); }
+function setP(id, v){ P[id]=v; const el=document.getElementById("s_"+id); if(el) el.value=v; showVal(id); dirty=true; }
+
+function updateReadouts(){
+  const g = FLAGS.gravityB;
+  document.getElementById("readouts").innerHTML =
+    `<b>Shape of the layer τ = Re τ + i Im τ</b><br>`+
+    `<span class="k">m, eta   </span> ${fmt(D.m,3)}, ${fmt(D.eta,3)}<br>`+
+    `<span class="k">Re τ = k </span> ${fmt(P.k,3)}<br>`+
+    `<span class="k">k₁ ${g?"(t)":""}   </span> ${fmt(D.k1g,4)}  <span class="k">top − bottom turn</span> ${fmt(2*D.k1g*180/PI,1)}°<br>`+
+    `<span class="k">Δφ crest </span> π(k + 1/A) + 2k₁ = ${fmt((PI*(P.k + (D.pA? D.dA/D.pA : NaN)) + 2*D.k1g)*180/PI,1)}°<br>`+
+    `<span class="k">Im τ     </span> ${fmt(D.ImTau,5)}  <span class="k">(start ${fmt(D.ImTauS,5)})</span><br>`+
+    `<span class="k">Sstretch </span> ${fmt(D.Sstretch,4)}<br>`+
+    `<b>Waves along the torus</b><br>`+
+    `<span class="k">B wave   </span> K = ${fmt(D.Kwave,3)}, B ${g?"(t)":""} = ${fmt(D.Bg,4)}<br>`+
+    `<span class="k">A = p/d  </span> ${D.pA}/${D.dA}  (crests on u = A·v)<br>`+
+    `<span class="k">A wave   </span> K<sub>A</sub> = ${fmt(D.KA,3)}, W ${g?"(t)":""} = ${fmt(D.Wg,4)}<br>`+
+    `<span class="k">gravity  </span> ${g ? "<b style='color:#8e44ad'>on</b>, T = "+fmt(D.T,3) : "off (sliders set B, WA)"}<br>`+
+    `<b>Tracked point P</b> <span class="k">U = A·h, V = h</span><br>`+
+    `<span class="k">h        </span> ${fmt(D.h,4)}<br>`+
+    `<span class="k">sphere_err</span> ${fmt(D.sphere_error,3)}  <span class="k">cone_err</span> ${fmt(D.cone_error,3)}`;
+}
+function drawPlot(){
+  const c = document.getElementById("plot"), x = c.getContext("2d"), W = c.width, H = c.height, pad = 22;
+  x.clearRect(0,0,W,H);
+  const N = 500, xs = i => pad + (W-pad-6)*i/N;
+  const B = [], Wv = [], K1 = [];
+  for (let i=0;i<=N;i++){ const t = 4*PI*i/N; B.push(law(D.cB,D.Kwave,1+t)); Wv.push(law(D.cW,D.KA,1+t)); K1.push(law(D.cK1,D.Kwave,1+t)); }
+  const M = Math.max(0.05, ...B.map(Math.abs), ...Wv.map(Math.abs), ...K1.map(Math.abs));
+  const ys = v => H/2 - (H/2-10)*v/M;
+  x.strokeStyle="#ddd"; x.lineWidth=1; x.beginPath(); x.moveTo(pad,H/2); x.lineTo(W-6,H/2); x.stroke();
+  x.fillStyle="#777"; x.font="10px system-ui"; x.fillText(fmt(M,2),2,12); x.fillText("−"+fmt(M,2),2,H-4); x.fillText("t_c →",W-36,H/2-4);
+  const line=(arr,col)=>{ x.strokeStyle=col; x.lineWidth=1.4; x.beginPath(); arr.forEach((v,i)=> i?x.lineTo(xs(i),ys(v)):x.moveTo(xs(i),ys(v))); x.stroke(); };
+  line(Wv,"#e67e22"); line(K1,"#1e9e5a"); line(B,"#8e44ad");
+  const cx = pad + (W-pad-6)*P.t_c/(4*PI);
+  x.strokeStyle="#2864c3"; x.setLineDash([3,3]); x.beginPath(); x.moveTo(cx,4); x.lineTo(cx,H-4); x.stroke(); x.setLineDash([]);
+  x.fillStyle="#8e44ad"; x.beginPath(); x.arc(cx, ys(D.Bt), 3.5, 0, TAU); x.fill();
+  x.fillStyle="#e67e22"; x.beginPath(); x.arc(cx, ys(D.WAt), 3.5, 0, TAU); x.fill();
+  x.fillStyle="#1e9e5a"; x.beginPath(); x.arc(cx, ys(D.k1t), 3.5, 0, TAU); x.fill();
+}
+
+// ============================================================================================
+// main loop: animations bounce between the slider ends (like GeoGebra's oscillating animation)
+// ============================================================================================
+let last = performance.now(), frames = 0, fpsT = last;
+function loop(now){ step(now); requestAnimationFrame(loop); }
+function step(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  for (const id in anim){ if (!anim[id]) continue; const s = SL.find(q=>q.id===id); const span = s.max-s.min;
+    let v = (animVal[id] ?? P[id]) + anim[id]*dt*P.speed*span*0.12;
+    if (v > s.max){ v = s.max; anim[id] = -1; } if (v < s.min){ v = s.min; anim[id] = 1; }
+    animVal[id] = v;
+    const nv = s.step >= 1 ? Math.round(v) : v;
+    if (nv !== P[id]) setP(id, nv);
+  }
+  if (FLAGS.autoRotate) cam.yaw += dt*0.25;
+  if (dirty) rebuild();
+  render();
+  frames++; if (now - fpsT > 1000){ document.getElementById("fps").textContent = frames + " fps"; frames = 0; fpsT = now; }
+}
+buildUI(); rebuild(); requestAnimationFrame(loop);
+// for checking against the GeoGebra file
+window.model = { P, D, FLAGS, setP, derive, rebuild, step, anim, _b:{buildSurface, buildGrid, buildTube, surf, upload, meshes}, setFlag:(k,v)=>{ FLAGS[k]=v; const el=document.getElementById("f_"+k); if(el) el.checked=v; dirty=true; } };
+</script>
+</body>
+</html>
