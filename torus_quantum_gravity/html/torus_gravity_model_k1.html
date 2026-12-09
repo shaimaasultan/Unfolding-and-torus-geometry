@@ -431,6 +431,7 @@ function buildUI(){
 function showVal(id){ const s=SL.find(x=>x.id===id); document.getElementById("v_"+id).textContent = s.step>=1 ? String(Math.round(P[id])) : fmt(P[id], s.step<0.05?2:2); }
 function setP(id, v){ P[id]=v; const el=document.getElementById("s_"+id); if(el) el.value=v; showVal(id); dirty=true; }
 
+const gcd=(a,b)=> b ? gcd(b, a % b) : a;
 function updateReadouts(){
   const g = FLAGS.gravityB;
   document.getElementById("readouts").innerHTML =
@@ -444,6 +445,7 @@ function updateReadouts(){
     `<b>Waves along the torus</b><br>`+
     `<span class="k">B wave   </span> K = ${fmt(D.Kwave,3)}, B ${g?"(t)":""} = ${fmt(D.Bg,4)}<br>`+
     `<span class="k">A = p/d  </span> ${D.pA}/${D.dA}  (crests on u = A·v)<br>`+
+    `<span class="k">lobes    </span> ${Math.abs(D.pA)} around hole, ${D.dA} around tube, harmonic n = ${gcd(Math.abs(D.pA),D.dA)}<br>`+
     `<span class="k">A wave   </span> K<sub>A</sub> = ${fmt(D.KA,3)}, W ${g?"(t)":""} = ${fmt(D.Wg,4)}<br>`+
     `<span class="k">gravity  </span> ${g ? "<b style='color:#8e44ad'>on</b>, T = "+fmt(D.T,3) : "off (sliders set B, WA)"}<br>`+
     `<b>Tracked point P</b> <span class="k">U = A·h, V = h</span><br>`+

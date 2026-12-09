@@ -1310,6 +1310,110 @@ Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py), checks AL1 
 * **Readouts.** The page shows k₁(t), the top-to-bottom turn 2k₁, and the total crest turn Δφ = π(k + 1/A) + 2k₁.
 * **Check.** With k₁ = 0 it reproduces the original page exactly.
 
+### 13.18 What dA does: harmonics of your path, and the gallery
+
+*Observations by Shaimaa Said Soltan, made with the GeoGebra file and the HTML model.*
+
+**What the two numbers count.** The A wave is sin(d·u − p·v), with p = round(A·d):
+
+* **|p|** is the number of lobes **around the hole** (along the parallel);
+* **d** is the number of lobes **around the tube** (along the meridian);
+* **A = p/d** is the **slope** of the crests, which follow the author's path u = A·v.
+
+**Harmonics.** When p and d share a factor n, the wave is the **n-th harmonic** of the reduced fraction p/n over d/n. It has the same crest slope and the same path, with n times as many crests. For example, 5/5 = sin(5(u − v)) is the 5th harmonic of 1/1. So **dA chooses which harmonic of the path the torus carries, and the shape seen around the hole shows p**.
+
+**Example: A = 5/5 and A = 5/1.** Both have five lobes around the hole, but they are different waves (Im τ = 0.48129, B = 1):
+
+| | A = 5/1 | A = 5/5 |
+|---|---|---|
+| wave | sin(u − 5v) | sin(5(u − v)) |
+| lobes around the tube | 1 | 5 |
+| crests | steep spirals | diagonal, slope 1 |
+| gravity wave number K_A | ≈ 23.6 | 50.26 |
+
+The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) dies away differently.
+
+**Top and bottom halves turn differently.** Going from the top of the tube (u = π/2) to the bottom (u = 3π/2), a crest turns by **Δφ = π(k + 1/A)**. Here k is the steady shear (Re τ) and 1/A is the travelling shear wave. The k₁ page adds a further 2k₁ (§13.17).
+
+**A = 0 is a check.** p = 0 gives rings sin(d·u) around the tube that do not turn. At d = 1 the A wave *is* the B wave, and the readout shows K_A = K = 8.888.
+
+**Gallery.** The screenshots are cropped to the model and carry the author's credit.
+
+#### GeoGebra file
+| ![The torus coloured by the four quadrants of the complex Y plane (the A, B ↔ X, Y mapping)](figures/screenshots/S01_geogebra_complex_Y_quadrants.jpg) |
+|:--:|
+| *The torus coloured by the four quadrants of the complex Y plane (the A, B ↔ X, Y mapping)* |
+
+| ![drive = 1: the torus opening towards the cone (m = 0.69, η = 0.92)](figures/screenshots/S02_geogebra_drive_torus_to_cone.jpg) |
+|:--:|
+| *drive = 1: the torus opening towards the cone (m = 0.69, η = 0.92)* |
+
+| ![drive = 1: near the cone end (m = 0.98, η = 0.99)](figures/screenshots/S03_geogebra_drive_cone_end.jpg) |
+|:--:|
+| *drive = 1: near the cone end (m = 0.98, η = 0.99)* |
+
+| ![The torus with B = 0.55 and the A = 9 wave](figures/screenshots/S04_geogebra_torus_B_and_A.jpg) |
+|:--:|
+| *The torus with B = 0.55 and the A = 9 wave* |
+
+| ![m₀ = η₀ = 0.02](figures/screenshots/S05_geogebra_m0_eta0_0.02.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.02* |
+
+| ![m₀ = η₀ = 0.03](figures/screenshots/S06_geogebra_m0_eta0_0.03.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.03* |
+
+| ![m₀ = η₀ = 0.04](figures/screenshots/S07_geogebra_m0_eta0_0.04.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.04* |
+
+| ![m₀ = η₀ = 0.08: the A wave ripples become visible](figures/screenshots/S08_geogebra_m0_eta0_0.08_ripples.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.08: the A wave ripples become visible* |
+
+| ![m₀ = η₀ = 0.26: a high-p ripple shows as teeth on the parallel (the mesh is too coarse for it)](figures/screenshots/S09_geogebra_m0_eta0_0.26_fine_ripple.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.26: a high-p ripple shows as teeth on the parallel (the mesh is too coarse for it)* |
+
+| ![m₀ = η₀ = 0.28](figures/screenshots/S10_geogebra_m0_eta0_0.28.jpg) |
+|:--:|
+| *m₀ = η₀ = 0.28* |
+
+| ![m₀ = 0.48, η₀ = 0.07, ω = 0.55](figures/screenshots/S11_geogebra_m0_0.48.jpg) |
+|:--:|
+| *m₀ = 0.48, η₀ = 0.07, ω = 0.55* |
+
+#### HTML model ([html/torus_gravity_model.html](html/torus_gravity_model.html)), gravity on
+| ![A = 0, d = 1: the A wave is the B wave (K_A = K = 8.888)](figures/screenshots/S12_html_A0_d1_same_as_B.jpg) |
+|:--:|
+| *A = 0, d = 1: the A wave is the B wave (K_A = K = 8.888)* |
+
+| ![A = 0, d = 2: rings sin(2u) around the tube, no turning](figures/screenshots/S13_html_A0_d2_rings.jpg) |
+|:--:|
+| *A = 0, d = 2: rings sin(2u) around the tube, no turning* |
+
+| ![A = 0, d = 5: five rings around the tube](figures/screenshots/S14_html_A0_d5_rings.jpg) |
+|:--:|
+| *A = 0, d = 5: five rings around the tube* |
+
+| ![A = 0, d = 6: six rings](figures/screenshots/S15_html_A0_d6_rings.jpg) |
+|:--:|
+| *A = 0, d = 6: six rings* |
+
+| ![A = −8/2 with k = 0.2: the top and bottom halves of the tube are turned against each other](figures/screenshots/S16_html_A-4_d2_top_bottom_turn.jpg) |
+|:--:|
+| *A = −8/2 with k = 0.2: the top and bottom halves of the tube are turned against each other* |
+
+| ![A = −3/2: three lobes around the hole (|p| = 3), two around the tube](figures/screenshots/S17_html_A-3over2_three_lobes.jpg) |
+|:--:|
+| *A = −3/2: three lobes around the hole (|p| = 3), two around the tube* |
+
+| ![A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v](figures/screenshots/S18_html_A5over5_five_lobes.jpg) |
+|:--:|
+| *A = 5/5 (see-through): five lobes around the hole; the 5th harmonic of the path u = v* |
+
+
 ## References
 
 * R. H. Gowdy, "Vacuum spacetimes with two-parameter spacelike isometry groups and compact invariant hypersurfaces: topologies and boundary conditions", Ann. Phys. 83 (1974) 203.
