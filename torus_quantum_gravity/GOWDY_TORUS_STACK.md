@@ -732,6 +732,7 @@ python scripts/gowdy_geogebra_parameters.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --trace 5   # and --trace 6
 python scripts/gowdy_twisted_glues.py
 python scripts/gowdy_waves_along_torus.py
+python scripts/gowdy_waves_glues.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --nil 1 --tau0 0.4935   # also --nil 2/3 --tau0 0.4935, --nil 1 --tau0 1.3246 / 0.3474
 ```
 
@@ -1178,6 +1179,40 @@ Until now every layer was uniform along its own two torus directions: these were
 * the waves along the torus on the nonuniform (wavy) stacks, and with twist and stretch glues;
 * the one-loop counterterm with these waves included;
 * your B, done properly.
+
+### 13.14 Waves along each torus, part 2: your B, and trapped waves in the shear and stretch stacks
+
+Built in [scripts/gowdy_waves_glues.py](scripts/gowdy_waves_glues.py): 11 of 12 checks pass, and WG11 is open. Output: [data/waves_glues_checks.json](data/waves_glues_checks.json) and [figures/WG1_waves_glues.png](figures/WG1_waves_glues.png).
+
+**Your B, read correctly (WG1–WG3; this replaces the failed WT10).**
+* The round torus (B = 0) is symmetric between up and down, so its layer carries only cosine waves along the meridian. That cosine wave is the round torus itself, which is why WT10 failed.
+* B tilts the tube and adds the **sine** wave. The sine wave grows linearly with B (slope 0.267) and flips sign with B.
+* At your B = 0.55 its size is 0.150; the higher harmonics are 0.033, 0.006 and 0.001.
+* So **B is the amplitude of the up–down wave along the torus**: a (1, 0) wave of the even graviton, which the two symmetries had forbidden.
+
+**What the shear and the stretch do to the waves along the torus (WG4–WG6).**
+* **Turns** permute the waves in orbits of 4 or 6, as in §13.13.
+* **Shear τ → τ + m.** The wave (p, d) becomes (p, d − mp). The winding p is kept, but the wave never comes back. For each p there are exactly m|p| separate orbits.
+* **Golden stretch.** A wave gets shorter by φ² = 2.618 each trip, but the **golden norm Q = d² + pd − p²** is kept exactly. Q is never 0 for a wave.
+* **Each orbit is a single wave on the whole stack line**, using the gluing f(θ + 2π, x) = f(θ, Mx). Along that line the wave feels a potential from the layer:
+  * shear: a parabola centred at θ₀ = d/(bp);
+  * golden stretch: 8π²|Q|/√5 · cosh(2α(θ − θ₀)), with α = ln φ²/2π.
+
+**The waves are trapped (WG7, WG8).** In both stacks a wave along the torus cannot run freely along the stack. It sits in discrete levels:
+* **Shear: Landau levels.** The levels are 4π²p²Y t^{−3/2} + (2n + 1)m|p| t^{−3/4}/√Y, and each is m|p|-fold degenerate. The shear acts on these waves like a magnetic field of flux m. The Landau index n replaces the wave number along the stack.
+* **Golden stretch: levels set by the golden norm |Q| alone.**
+  * Only norms of ℤ[φ] occur: |Q| = 1, 4, 5, 9, 11, 16, 19, 20, …
+  * 2, 3, 6, 7, 8, … never occur.
+
+**Quantum (WG9–WG11).**
+* **Unitary in every orbit**, to 10⁻⁵ (limited by the numerical accuracy).
+* **Pair creation is tiny**: 1.6·10⁻⁴ per orbit at p = 1. It falls 151× from p = 1 to p = 6, faster than the Landau degeneracy grows.
+* The golden stretch behaves the same way: 2.5·10⁻⁴ at |Q| = 1, down to 1.0·10⁻⁵ at |Q| = 11.
+* **Open (WG11): the sum over levels within one orbit is not settled yet.** With 20, 30 and 40 levels kept it gives 0.8, 1.6 and 2.5·10⁻⁴. The reference vacuum is set level by level and ignores how the levels change shape as the layer grows. An adiabatic vacuum for the whole trap is the next step. Until then, the lattice totals (WG10) hold only for a fixed number of levels.
+
+**Approximation used (WG12).**
+* On the uniform stack, the model (the Gowdy operator plus the layer potential K²t^{−3/2}) matches the exact gravitons of §13.13 to 1.6%.
+* On the shear and stretch layers it is a frozen-layer approximation: the layer shape follows the glue, and its back-reaction is left out.
 
 ## References
 
