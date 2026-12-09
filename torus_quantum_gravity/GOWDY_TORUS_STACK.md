@@ -732,6 +732,8 @@ python scripts/gowdy_geogebra_parameters.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --trace 5   # and --trace 6
 python scripts/gowdy_twisted_glues.py
 python scripts/gowdy_waves_along_torus.py
+python scripts/gowdy_waves_glues.py
+python scripts/gowdy_B_time_law.py
 python scripts/gowdy_stretch_unpolarized_quantum.py --nil 1 --tau0 0.4935   # also --nil 2/3 --tau0 0.4935, --nil 1 --tau0 1.3246 / 0.3474
 ```
 
@@ -1178,6 +1180,81 @@ Until now every layer was uniform along its own two torus directions: these were
 * the waves along the torus on the nonuniform (wavy) stacks, and with twist and stretch glues;
 * the one-loop counterterm with these waves included;
 * your B, done properly.
+
+### 13.14 Waves along each torus, part 2: your B, and trapped waves in the shear and stretch stacks
+
+Built in [scripts/gowdy_waves_glues.py](scripts/gowdy_waves_glues.py): 12/12 checks pass (WG11 was fixed on 2026-12-09). Output: [data/waves_glues_checks.json](data/waves_glues_checks.json) and [figures/WG1_waves_glues.png](figures/WG1_waves_glues.png).
+
+**Your B, read correctly (WG1–WG3; this replaces the failed WT10).**
+* The round torus (B = 0) is symmetric between up and down, so its layer carries only cosine waves along the meridian. That cosine wave is the round torus itself, which is why WT10 failed.
+* B tilts the tube and adds the **sine** wave. The sine wave grows linearly with B (slope 0.319) and flips **exactly** sign with B. In your model R = e^π(e^{|B|} + g) depends on |B|, so B → −B is exactly the up–down mirror of the whole torus.
+* At your B = 0.55 its size is 0.150; the higher harmonics are 0.033, 0.006 and 0.001.
+* So **B is the amplitude of the up–down wave along the torus**: a (1, 0) wave of the even graviton, which the two symmetries had forbidden.
+
+**What the shear and the stretch do to the waves along the torus (WG4–WG6).**
+* **Turns** permute the waves in orbits of 4 or 6, as in §13.13.
+* **Shear τ → τ + m.** The wave (p, d) becomes (p, d − mp). The winding p is kept, but the wave never comes back. For each p there are exactly m|p| separate orbits.
+* **Golden stretch.** A wave gets shorter by φ² = 2.618 each trip, but the **golden norm Q = d² + pd − p²** is kept exactly. Q is never 0 for a wave.
+* **Each orbit is a single wave on the whole stack line**, using the gluing f(θ + 2π, x) = f(θ, Mx). Along that line the wave feels a potential from the layer:
+  * shear: a parabola centred at θ₀ = d/(bp);
+  * golden stretch: 8π²|Q|/√5 · cosh(2α(θ − θ₀)), with α = ln φ²/2π.
+
+**The waves are trapped (WG7, WG8).** In both stacks a wave along the torus cannot run freely along the stack. It sits in discrete levels:
+* **Shear: Landau levels.** The levels are 4π²p²Y t^{−3/2} + (2n + 1)m|p| t^{−3/4}/√Y, and each is m|p|-fold degenerate. The shear acts on these waves like a magnetic field of flux m. The Landau index n replaces the wave number along the stack.
+* **Golden stretch: levels set by the golden norm |Q| alone.**
+  * Only norms of ℤ[φ] occur: |Q| = 1, 4, 5, 9, 11, 16, 19, 20, …
+  * 2, 3, 6, 7, 8, … never occur.
+
+**Quantum (WG9–WG11).**
+* **The vacuum, fixed (WG11).** The first version set the starting quantum state one level at a time. Its sum over levels kept growing (0.8, 1.6, 2.5·10⁻⁴ with 20, 30, 40 levels), and that was an artefact.
+  * The state is now built for the **whole trap at once**, from the adiabatic expansion of Γ' + Γ² + Ω² = 0 to second order. Levels couple through ω_n + ω_m, so no small denominators appear.
+  * With it the sum **settles**. For p = 1 the first 100 levels give 1.048·10⁻⁷ whether 200 or 300 levels are kept. The last three blocks of 50 levels add 5.9, 2.9 and 1.8·10⁻⁹. Each level falls like n^{−2.6}. The total is 1.35·10⁻⁷.
+  * The real pair creation is about 1000× smaller than the artefact.
+* **Unitary in every orbit (WG9)**: α α† − β β† = 1 to 3·10⁻⁹.
+* **Unitary over the whole lattice of trapped waves (WG10).**
+  * Shear: the creation per orbit falls 17 000× from p = 1 to p = 6, much faster than the Landau degeneracy m|p| grows. The total settles at 2.87·10⁻⁷.
+  * Golden stretch: 1.2·10⁻⁷ at |Q| = 1, down to 2.7·10⁻¹⁰ at |Q| = 11. The total settles at 4.98·10⁻⁷.
+
+**Approximation used (WG12).**
+* On the uniform stack, the model (the Gowdy operator plus the layer potential K²t^{−3/2}) matches the exact gravitons of §13.13 to 1.6%.
+* On the shear and stretch layers it is a frozen-layer approximation: the layer shape follows the glue, and its back-reaction is left out.
+
+### 13.15 The gravity time law for your B (worked case: fixed A, time-dependent B(t))
+
+Built in [scripts/gowdy_B_time_law.py](scripts/gowdy_B_time_law.py): 4/4 checks. Output: [data/B_time_law_checks.json](data/B_time_law_checks.json) and [figures/BL1_B_time_law.png](figures/BL1_B_time_law.png).
+
+In your worked case, B(t) is chosen by hand: u_A = A·H(t), v = H(t), ρ = e^{π + B(t) sin u}, R = e^π(e^{|B|} + g). In gravity B is not free. It is the size of the up–down (1, 0) wave along the torus (§13.14), and in the frozen-layer model that wave obeys
+
+B'' + B'/T + K² T^{−3/2} B = 0,  with K = 2π √Im τ and the clock T = S = 1 + t_c.
+
+Its solution is
+
+B(T) = c_J J₀(4K T^{1/4}) + c_Y Y₀(4K T^{1/4}),
+
+which starts from your slider value at T = 1 with zero speed.
+
+* **BL1.** The Bessel solution matches a direct numerical solution to 10⁻¹², for your four slider shapes (Im τ from 0.35 to 1.32).
+* **BL2.** The closed-form Bessel functions written into your GeoGebra file are accurate to 2·10⁻⁶ (for x ≥ 8; your shapes give x ≥ 14.8).
+* **BL3.** **Your GeoGebra file follows the law.** With `gravityB` ticked, B at t_c = 0, 1, 2, 4, 8, 12 is 0.550, −0.497, 0.358, −0.343, 0.395, −0.396, matching the direct solution to 5·10⁻⁸.
+* **BL4.** The tube's tilt **oscillates and slowly dies away**; its envelope falls like T^{−0.121}, against the expected T^{−1/8}.
+
+**In the GeoGebra file** ([geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb](geogebra/source/geogebra_torus_sphere_cone_time_3D.ggb); backup: `…_before_Blaw.ggb`):
+* **New objects:**
+  * `ImTauS`: your starting shape;
+  * `Kwave`: the wave number along the torus;
+  * `Tlayer`: the clock;
+  * `BJ0`, `BY0`, `BJ1`, `BY1`: the Bessel functions;
+  * `cJ`, `cY`: the starting conditions;
+  * `Bt`: the law;
+  * the checkbox `gravityB`;
+  * `Bg`, the B your surface uses;
+  * the graph `BLaw` and the point `BNow`;
+  * the note `BLawNote`, with your name and the licence.
+* **When `gravityB` is unticked**, everything behaves as before.
+* **When it is ticked**, your torus, meridians and point P follow B(t) as you move t_c, and the tube visibly tilts up and down.
+* **The B slider** is the starting value.
+* **K uses your starting shape** (the frozen-layer approximation), so there is no circular dependency.
+* **On opening**, a small startup script recomputes the construction once, so the integral readouts are defined.
 
 ## References
 

@@ -72,6 +72,16 @@ Only special values close the universe. For every kind of glue, the gravitationa
 * The glue reshuffles these waves; each returns after 4 trips (90°) or 6 trips (60°).
 * **Unitary over the whole 3D lattice of waves**: Σ|β|² = 0.1165 (90°) and 0.2140 (60°), steady as the cut-off grows.
 
+### 8. Your B, and trapped waves in the shear and stretch stacks (§13.14, 12/12 checks)
+* **Your B is now placed.** It is the size of the up–down (sine) wave along the torus: 0.150 at B = 0.55. The round torus carries only the cosine wave.
+* **Shear glue.** Waves along the torus fall into **Landau levels**, (2n + 1)m|p| t^{−3/4}, each m|p|-fold degenerate. The shear acts like a magnetic field.
+* **Golden stretch.** Waves along the torus are trapped in a cosh-shaped well. Their levels are set by the **golden norm** Q = d² + pd − p² alone.
+* **Quantum.** Unitary in every orbit. With a vacuum built for the whole trap, the sum over all levels and all orbits converges: about 3·10⁻⁷ (shear) and 5·10⁻⁷ (golden stretch) gravitons in total.
+
+### 9. The gravity time law for your B (§13.15, 4/4 checks)
+* In gravity your B(t) is not free. It follows B(T) = c_J J₀(4K T^{1/4}) + c_Y Y₀(4K T^{1/4}): the tube's tilt oscillates and slowly dies away (like T^{−1/8}).
+* **In your GeoGebra file**: tick `gravityB` and the torus follows this law as you move t_c. The B slider is the starting value.
+
 ---
 
 ## What is not done yet
@@ -82,7 +92,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 4. **Higher loops are partial.** The two-loop coefficient and the ħ² correction on non-uniform stacks are not computed.
 5. **The big bang (t → 0) is not reached.** All runs cover t = 1 to 10.
 6. **No matter and no observations.** There are no matter fields, and nothing has been compared with experiment.
-7. **Your B is not yet placed correctly** (check WT10 is open). A plain round torus already carries the wave that was expected to come from B.
+7. **Back-reaction of the twisted layers.** The shear and stretch waves, and the B(t) law, use the frozen-layer approximation: the layer shape follows the glue, and its own response is left out.
 8. **Not peer-reviewed.**
 
 ---
@@ -96,7 +106,9 @@ Only special values close the universe. For every kind of glue, the gravitationa
 | twist k, starting from your shapes (5 runs) | `gowdy_stretch_unpolarized_quantum.py --nil k --tau0 Y` | 20/20 each |
 | stretch, trace 5 and 6 | `gowdy_stretch_unpolarized_quantum.py --trace 5 / 6` | 20/20 each |
 | twisted glues | `gowdy_twisted_glues.py` | 8/8 |
-| waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 open) |
+| waves along each torus | `gowdy_waves_along_torus.py` | 10/11 (WT10 superseded by §13.14) |
+| your B, shear and stretch waves | `gowdy_waves_glues.py` | 12/12 |
+| the gravity time law for B | `gowdy_B_time_law.py` | 4/4 |
 | higher loops | `gowdy_higher_loops.py` | 11/11 |
 | earlier stacks (60°, 90°, shear, stretch) | `gowdy_*_quantum.py` | 20/20 each |
 
