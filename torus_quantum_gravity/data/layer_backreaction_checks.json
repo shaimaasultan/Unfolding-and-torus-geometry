@@ -35,9 +35,9 @@
       "info": "fit residuals B 5.2e-06, A9 3.7e-07"
     },
     {
-      "name": "BR6 lambda and the phase Phi = pi lambda grow like a + b T^{1/4}; not like H(T) = T ln T/pi",
+      "name": "BR6 lambda and the phase pi lambda grow like a + b T^{1/4}; not like H(T) = T ln T/pi",
       "passed": true,
-      "info": "fit residuals B 3.5e-06, A9 2.8e-07; the ratio Phi/H shrinks 63-fold over T = 100..10^4"
+      "info": "fit residuals B 3.5e-06, A9 2.8e-07; the ratio pi lambda / H shrinks 63-fold over T = 100..10^4"
     },
     {
       "name": "BR7 second order holds for small waves, not for the default slider sizes",

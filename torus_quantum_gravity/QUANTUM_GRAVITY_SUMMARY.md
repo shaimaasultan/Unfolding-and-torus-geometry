@@ -98,7 +98,7 @@ Only special values close the universe. For every kind of glue, the gravitationa
 ### 13. Back-reaction: the waves push the layers (§13.19, 8/8 checks)
 * The layer shape τ now answers back, at the consistent second order. Each wave pushes τ towards the cusp 1/A: the B wave makes Im τ grow, and a wave with A = p/d shears Re τ towards 1/A and squashes Im τ. The push obeys the glues and never switches off (the shape drifts like T^{1/4}).
 * At your default sliders the A = 9 wave halves Im τ and moves Re τ to 0.087, towards 1/9, by t_c = 4π. The frozen-layer laws hold to 10% only for B ≲ 0.087 and WA ≲ 0.024.
-* The phase of the universe's wave function is e^{iΦ}, with Φ = π λ, the Hamiltonian-constraint function. It grows like T^{1/4}, not like your H(t) = S ln S/π. H(t) stays the angle of your tracked point.
+* The phase of the universe's wave function is e^{iπλ}, where λ is the Hamiltonian-constraint function. It grows like T^{1/4}, not like your H(t) = S ln S/π. H(t) stays the angle of your tracked point.
 
 ---
 

@@ -23,7 +23,7 @@ second order of Einstein's equations (Isaacson / Brill-Hartle averaging):
   * the Hamiltonian constraint gives the third metric function lambda (the stack direction's size):
         lambda' = T [ (X'^2 + Y'^2)/Y^2 + sum_waves c (W'^2 + T^{-3/2} K^2 W^2) ].
     In area time the true Hamiltonian is pi lambda', so the WKB phase of the universe's wave function,
-    Psi ~ e^{i Phi} psi(waves; T), is Phi(T) = pi (lambda(T) - lambda(1)).
+    Psi ~ e^{i pi lambda} psi(waves; T), is pi (lambda(T) - lambda(1)).
 
 Conventions: W is the size of the wave in ln(rho) in the conformal coordinate (sec. 13.14, WG2); the metric changes
 by 2W, so c = 2 (a sine wave averages to 1/2). The author's sliders are turned into W with the B factor of WG2,
@@ -39,8 +39,8 @@ W^3; it is shown separately ("self-consistent" run) to mark where second order h
        turn tau -> -1/tau with (p, d) -> (-d, p) maps it by the Mobius derivative 1/tau^2
   BR5  no permanent "memory" value: the push keeps acting, and the shape drifts like a + b T^{1/4} + c ln T
        (fit over T = 100..10^4; the wave energy falls exactly like T^{-3/4})
-  BR6  lambda, and the phase Phi = pi lambda, grow like a + b T^{1/4} (plus ln T for a moving layer); the author's
-       H(T) = T ln T / pi grows faster, so the phase is e^{i Phi}, not e^{i H}
+  BR6  lambda, and the phase pi lambda, grow like a + b T^{1/4} (plus ln T for a moving layer); the author's
+       H(T) = T ln T / pi grows faster, so the phase is e^{i pi lambda}, not e^{i H}
   BR7  the self-consistent run agrees with strict second order for small waves (|dtau| << Y) and departs from it
        for the author's slider values, which gives the size limit of the frozen-layer picture
   BR8  the author's default sliders (B = 0.55, A = 9, WA = 0.15, k = 0): the push on the layer over t_c = 0..4 pi
@@ -233,9 +233,9 @@ def main():
           "fit residuals " + ", ".join(f"{k} {v[0]:.1e}" for k, v in fits.items()))
     Hl = Tl * np.log(Tl) / math.pi
     ok6 = all(f[2] < 2e-3 and f[3] > 0 for f in fits.values())
-    check("BR6 lambda and the phase Phi = pi lambda grow like a + b T^{1/4}; not like H(T) = T ln T/pi", ok6,
+    check("BR6 lambda and the phase pi lambda grow like a + b T^{1/4}; not like H(T) = T ln T/pi", ok6,
           "fit residuals " + ", ".join(f"{k} {v[2]:.1e}" for k, v in fits.items())
-          + f"; the ratio Phi/H shrinks {(q[0]/Hl[0])/(q[-1]/Hl[-1]):.0f}-fold over T = 100..10^4")
+          + f"; the ratio pi lambda / H shrinks {(q[0]/Hl[0])/(q[-1]/Hl[-1]):.0f}-fold over T = 100..10^4")
     RESULTS["late_time_fits"] = {k: {"dtau_fit_residual": v[0], "dtau_T14_coef": v[1], "lambda_fit_residual": v[2], "lambda_T14_coef": v[3]} for k, v in fits.items()}
 
     # BR8 (and BR7): the author's default sliders
@@ -282,9 +282,9 @@ def main():
     ax[1].plot(Tsc - 1, zsc[1] - tau_user.imag, "--", color="#238c91", lw=0.8)
     ax[1].set_title("the layer answers back: push on τ"); ax[1].set_xlabel("t_c"); ax[1].legend(fontsize=8)
     T = Ts
-    ax[2].plot(tc, math.pi * lam, color="#2864c3", label="phase Φ = π λ (waves)")
+    ax[2].plot(tc, math.pi * lam, color="#2864c3", label="phase πλ (waves)")
     ax[2].plot(tc, T * np.log(T) / math.pi, color="#777", ls=":", label="your H(t) = S ln S / π")
-    ax[2].set_title("Hamiltonian constraint: λ and the phase Φ"); ax[2].set_xlabel("t_c"); ax[2].legend(fontsize=8)
+    ax[2].set_title("Hamiltonian constraint: the phase πλ"); ax[2].set_xlabel("t_c"); ax[2].legend(fontsize=8)
     fig.text(0.5, 0.005, CREDIT, ha="center", fontsize=8, color="#555")
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(os.path.join(ROOT, "figures", "BR1_layer_backreaction.png"), dpi=130); plt.close(fig)

@@ -1419,7 +1419,7 @@ The larger K_A makes the 5/5 wave oscillate faster in time, and its size W_A(t) 
 
 *By Shaimaa Said Soltan. Script: `scripts/gowdy_layer_backreaction.py`. Figure: `figures/BR1_layer_backreaction.png`. Data: `data/layer_backreaction_checks.json`.*
 
-![The B and A waves, the push on the layer shape τ, and the phase Φ](figures/BR1_layer_backreaction.png)
+![The B and A waves, the push on the layer shape τ, and the phase πλ](figures/BR1_layer_backreaction.png)
 
 Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the layers did not. Here the layers answer back, at the consistent second order of Einstein's equations (Isaacson averaging). X = Re τ is the author's twist k and Y = Im τ is the stretch.
 
@@ -1449,11 +1449,11 @@ Up to §13.18 the layer shape τ = X + iY was held fixed: the waves moved, the l
   * The push reaches 10% of Im τ already at t_c = 0.58. So at these sizes the frozen-layer picture of §13.15–13.16 does not hold, and second order alone is not enough (BR7: the strict and self-consistent runs differ by 90%).
   * For the frozen-layer laws to stay within 10% over t_c = 0…4π, the sliders need **B ≲ 0.087 and WA ≲ 0.024**. For small waves the strict and self-consistent runs agree to 0.4%.
 
-**The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iΦ(T)} ψ(waves; T).
-* In area time the true Hamiltonian is π λ′, so **Φ = π λ**: the phase is the Hamiltonian-constraint function itself.
+**The phase of the universe, and the author's H(t).** Once the Hamiltonian constraint is quantised, Ψ ≈ e^{iπλ(T)} ψ(waves; T).
+* In area time the true Hamiltonian is π λ′, so **the phase is πλ**: the Hamiltonian-constraint function itself. λ is summed around the whole stack circle, πλ = ½∮λ dθ, so θ is integrated out: the phase depends on time only, not on a place.
 * (The earlier notation e^{iS(t)} used S for the classical action. It is not the author's clock S = 1 + t_c.)
-* **Growth law.** Φ grows like a + b·T^{1/4}, plus ln T if the layer moves (BR6). The author's H(T) = S ln S/π grows like T ln T.
-* **So the phase is e^{iΦ}, not e^{iH}.** Φ/H shrinks 63-fold between T = 100 and 10⁴. Only the growth laws can be compared, because the overall size of Φ carries a unit factor (1/G) that is set by hand here. Over t_c = 0…4π, Φ is larger than H; H overtakes it only later.
+* **Growth law.** πλ grows like a + b·T^{1/4}, plus ln T if the layer moves (BR6). The author's H(T) = S ln S/π grows like T ln T.
+* **So the phase is e^{iπλ}, not e^{iH}.** The ratio πλ/H shrinks 63-fold between T = 100 and 10⁴. Only the growth laws can be compared, because the overall size of πλ carries a unit factor (1/G) that is set by hand here. Over t_c = 0…4π, πλ is larger than H; H overtakes it only later.
 * H(t) keeps its own meaning: it is the angle of the tracked point P, which runs around the torus along u = A·v.
 
 **Still open.**
