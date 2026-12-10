@@ -8,10 +8,11 @@ This project explores a complex-plane transformation as circular motion with a t
 
 - [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
 
-- [Read the expanded 86-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf), including the recorded critical-line crossing near S = 3π in Section 17.4, the time extension, and twenty-one author screenshots in Appendix C.
+- [Read the expanded 88-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.5 and 17.6 develop the breathing law, lattice sampling, and the zeta balance test.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the standalone HTML torus model](unfolding/html/torus-loop.html) and open it in a browser to explore the original Z trajectory and critical-line crossings.
+- [Download the lattice and zeta balance demo](unfolding/html/torus-lattice-balance.html) and open it in a browser to animate the breathing torus, inspect the cosine and sine sums, and scan for the first critical-line zero from height 0.
 - [Download the complete video with paper pages](unfolding/videos/unfolding-complete-with-paper-pages.mp4).
 
 GitHub may offer a download instead of an inline preview for larger video files. All videos are silent MP4 files at 24 frames per second.

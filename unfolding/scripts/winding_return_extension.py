@@ -71,3 +71,36 @@ def append_winding_sections(*,story,p,h,eq,table):
     ],[214,112,178])
     p('The earlier crossing is just above q=π/2. There sin q≈1, so ρ≈exp(π+B) and Im Z falls near −31.9 million, below the plotted range. At the second crossing q≈3.374723, sin q&lt;0 and the radius is much smaller. The height stays near the centre height eB≈38.428350, inside the plot.','small')
     p('The first Riemann-zeta zero has height 14.13472514. Using that exact zero height for B gives a visible crossing at Im Z≈38.626202. The magenta guide fixes the real part of the original Z output. A zeta zero also requires ζ(Z)=0.','small')
+
+    page('17.5. Breathing with the kernel-lattice height parameter')
+    p('Theorem 11 of <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i> defines the height parameter Γ(a) on the branch 0&lt;a&lt;π. Use this parameter for the centre and radial deformation of the torus model in Section 17.4, with A=1/2 fixed.')
+    eq('B=Γ(a)=cot(a/2)[cot(a/2)+1], &nbsp; q(S)=S ln(S)/(2π). &nbsp; (17.9)')
+    p('If γ<sub>n</sub> is the height of a known zeta zero, the inverse on this branch gives a<sub>n</sub>=2 arccot[(√(1+4γ<sub>n</sub>)−1)/2]. Thus Γ(a<sub>n</sub>)=γ<sub>n</sub>. The lowercase lattice parameter a sets B, while the uppercase A sets the meridian winding rate.')
+    p('Let λ(S)&gt;0 multiply the radius in the original complex map. The shared test law below ranges from 1/2 to 3/2 and reaches its maximum whenever S=nπ.')
+    eq('Z<sub>λ</sub>(S)=e[1/2+iΓ(a)]+λ(S) exp[π+Γ(a) sin q] exp(−iq), &nbsp; λ(S)=1+(1/2)cos(2S). &nbsp; (17.10)')
+    p('On the branch q=π+δ with 0&lt;δ&lt;π/2, the crossing condition Re Z<sub>λ</sub>=1/2 is')
+    eq('Γ(a) sin δ−ln(cos δ)=π+ln λ(S)−ln((e−1)/2). &nbsp; (17.11)')
+    p('At S=3π, put δ<sub>*</sub>=(3/2)ln(3π)−π. Solving (17.11) for the multiplier gives a distinct value for each lattice parameter.')
+    eq('λ<sub>required</sub>(3π)=((e−1)/2) exp[Γ(a) sin δ<sub>*</sub>−π]/cos δ<sub>*</sub>. &nbsp; (17.12)')
+    table([
+        ['Zero used as input', 'Lattice parameter a', 'B = Γ(a)', 'Required λ at S = 3π'],
+        ['First', '0.5896961646', '14.1347251417', '0.872437263'],
+        ['Second', '0.4771012477', '21.0220396388', '4.012978177'],
+        ['Third', '0.4349025520', '25.0108575801', '9.711610167'],
+    ],[107,124,119,154])
+    p('The shared law gives λ(3π)=1.5. Its positive-height crossings occur at S≈9.499339, 9.332478 and 9.277163, respectively. Relative to the constant multiplier λ=1, the second and third crossings move closer to 3π and the first moves farther away.')
+    p('The kernel calculation fixes its symmetry variable at x=1/2. The torus calculation fixes the output Re Z<sub>λ</sub>=1/2. The substitution B=Γ(a) connects their parameters. The input γ<sub>n</sub> is a known zero height, and the torus output still needs to satisfy ζ(Z<sub>λ</sub>)=0 to be a zeta zero.','small')
+    p('Source for Γ and its inversion. Shaimaa Said Soltan, <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i>, Journal of Mathematics Research 18(2), 2026, Theorem 11, pp. 81-82. <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80">doi:10.5539/jmr.v18n2p45</a>.','small')
+
+    page('17.6. Lattice phase, torus breathing and zeta balance')
+    p(bold('The two parameters in the phase.')+' Section 8.2 of the kernel-lattice paper writes a spectral point as ρ=1/2+β+iγ and samples exp(iρx) on x=(n+r)/(2a<sub>lattice</sub>). Set the lattice offset r to zero. In this subsection a=β is the offset from the critical line and b=2a<sub>lattice</sub>&gt;0 is the reciprocal lattice spacing. The a in Section 17.5 denotes a lattice parameter.')
+    eq('ρ=1/2+a+iγ, &nbsp; u<sub>n</sub>=((1/2+a)/b)n, &nbsp; exp(iρn/b)=e<super>−γn/b</super>(cos u<sub>n</sub>+i sin u<sub>n</sub>). &nbsp; (17.13)')
+    p('The phase u<sub>n</sub> gives the meridian angle, while an independent angle v<sub>n</sub> gives revolution around the central axis. For n≥0 and γ≥0, take r<sub>n</sub>=r<sub>0</sub>λ(S<sub>n</sub>)e<super>−γn/b</super>, with r<sub>0</sub>&gt;0 and λ from (17.10). With R&gt;3r<sub>0</sub>/2 the resulting tori retain their central openings.')
+    eq('P<sub>n</sub>=((R+r<sub>n</sub> cos u<sub>n</sub>) cos v<sub>n</sub>, (R+r<sub>n</sub> cos u<sub>n</sub>) sin v<sub>n</sub>, r<sub>n</sub> sin u<sub>n</sub>). &nbsp; (17.14)')
+    p('The radial and vertical displacements from the tube centre are r<sub>n</sub> cos u<sub>n</sub> and r<sub>n</sub> sin u<sub>n</sub>. Their squared sum is r<sub>n</sub><super>2</super>, so both cannot vanish at a single point with positive radius. A balance requires combining contributions. The pair (a,b) enters the meridian phase through one ratio, (1/2+a)/b.')
+    p(bold('An exact balance test.')+' Let σ=1/2+a and 0&lt;σ&lt;1. Define C and D as the real cosine and sine sums of the alternating zeta series, with summation index m.')
+    eq('C−iD = ∑<sub>m≥1</sub> (−1)<super>m−1</super> m<super>−σ</super>[cos(γ ln m)−i sin(γ ln m)]. &nbsp; (17.15)')
+    p('Euler’s formula gives the summand (−1)<super>m−1</super>m<super>−ρ</super>. Separating even terms for Re ρ&gt;1 yields (1−2<super>1−ρ</super>)ζ(ρ), and the identity extends to the critical strip by analytic continuation. The alternating sum converges there because consecutive terms can be paired with differences of order m<super>−σ−1</super>. Since |2<super>1−ρ</super>|=2<super>1−σ</super>&gt;1 in the strip, the prefactor is nonzero.')
+    eq('C=D=0 &nbsp; if and only if &nbsp; ζ(1/2+a+iγ)=0, &nbsp; −1/2&lt;a&lt;1/2. &nbsp; (17.16)')
+    p('The lattice oscillation uses the linear phase u<sub>n</sub>, while the exact balance test uses the logarithmic phases γ ln m. A common positive breathing factor applied to the display of the summed vector (C,D) preserves its zeros. Changing the weights of individual terms changes the sum and calls for a new identity before it can serve as a zeta-zero test.','small')
+    p('Source for the lattice phase. Shaimaa Said Soltan, <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i>, Journal of Mathematics Research 18(2), 2026, Sections 8.2-8.3, p. 76. <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80">doi:10.5539/jmr.v18n2p45</a>.','small')
