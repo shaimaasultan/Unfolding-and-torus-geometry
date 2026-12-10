@@ -1,0 +1,139 @@
+{
+ "attribution": {
+  "author": "Shaimaa Said Soltan",
+  "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+  "license": "code MIT; research content CC BY 4.0",
+  "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry"
+ },
+ "H1": {
+  "identity": "|sin(pi s/2)|^2 - |cos(pi s/2)|^2 = -cos(pi x)",
+  "identity_max_rel_error": 5.463995875200217e-26,
+  "meeting_set": "x = 1/2 + k, k integer (inside the strip: exactly x = 1/2)",
+  "chi_factorisation": "chi(s) = tan(pi s/2) * pi^(s-1/2) Gamma(1-s/2)/Gamma((1+s)/2)",
+  "factorisation_max_rel_error": 1.5447390053033456e-24,
+  "max_deviation_from_modulus_1_on_line": 2.5849394142282115e-26,
+  "separation_at_x_0_75": [
+   {
+    "t": 1,
+    "log_abs_tan": 0.06107562460655468,
+    "log_abs_G": 0.4384238160643776,
+    "log_abs_chi": 0.49949944067093227,
+    "approx_tan": 0.06675886522467042,
+    "approx_G": 0.45946926660233633
+   },
+   {
+    "t": 2,
+    "log_abs_tan": 0.002640959768149553,
+    "log_abs_G": 0.28690557657128646,
+    "log_abs_chi": 0.289546536339436,
+    "approx_tan": 0.0026508542306318827,
+    "approx_G": 0.28618247146235004
+   },
+   {
+    "t": 5,
+    "log_abs_tan": 2.1312442695871629e-07,
+    "log_abs_G": 0.057424176600752115,
+    "log_abs_chi": 0.057424389725179076,
+    "approx_tan": 2.1312449119517122e-07,
+    "approx_G": 0.05710978849381125
+   },
+   {
+    "t": 6.29,
+    "log_abs_tan": 3.703290082960109e-09,
+    "log_abs_G": -7.274841327591383e-05,
+    "log_abs_chi": -7.274470998583088e-05,
+    "approx_tan": 3.7032901023551424e-09,
+    "approx_G": -0.00027100107575095373
+   },
+   {
+    "t": 10,
+    "log_abs_tan": 3.2118219323442897e-14,
+    "log_abs_G": -0.11609875894862638,
+    "log_abs_chi": -0.11609875894859426,
+    "approx_tan": 3.211821932344108e-14,
+    "approx_G": -0.11617700664617507
+   },
+   {
+    "t": 14.13,
+    "log_abs_tan": 7.445212294224279e-20,
+    "log_abs_G": -0.20256662224395824,
+    "log_abs_chi": -0.20256662224395824,
+    "approx_tan": 7.445212846666972e-20,
+    "approx_G": -0.20260578257177267
+   },
+   {
+    "t": 30,
+    "log_abs_tan": 0.0,
+    "log_abs_G": -0.3908213967497538,
+    "log_abs_chi": -0.3908213967497538,
+    "approx_tan": 1.656625654571355e-41,
+    "approx_G": -0.3908300788132025
+   },
+   {
+    "t": 100,
+    "log_abs_tan": 0.0,
+    "log_abs_G": -0.6918224986324788,
+    "log_abs_chi": -0.6918224986324788,
+    "approx_tan": 5.162732385863582e-137,
+    "approx_G": -0.6918232798946865
+   },
+   {
+    "t": 1000,
+    "log_abs_tan": 0.0,
+    "log_abs_G": -1.2674695453306968,
+    "log_abs_chi": -1.2674695453306968,
+    "approx_tan": 0.0,
+    "approx_G": -1.2674695531431979
+   }
+  ],
+  "zeros_checked": 649,
+  "zeros_on_meeting_line": 649,
+  "counterexample": {
+   "definition": "zeta_c = (xi - c g)/H, H = s(s-1)/2 pi^(-s/2) Gamma(s/2)",
+   "functional_equation_max_rel_error": 3.893952749696299e-25,
+   "offline_zero": [
+    1.4672778220438079,
+    14.819536997301297
+   ],
+   "residual": 3.026278592809169e-26
+  }
+ },
+ "H2": {
+  "statement": "on x = 1/2: Re zeta = -Im zeta exactly when Z(t) = 0 or theta(t) = pi/4 mod pi",
+  "range": [
+   10,
+   100.0
+  ],
+  "meeting_points": 58,
+  "of_which_zeros": 29,
+  "of_which_not_zeros": 29,
+  "zeros_in_range": 29,
+  "equality_crossings_on_vertical_lines_10_to_60": {
+   "0.25": 26,
+   "0.5": 26,
+   "0.75": 16,
+   "0.9": 6
+  }
+ },
+ "H3": {
+  "region": "0 < x < 1, 10 <= t <= 60",
+  "common_points": 13,
+  "max_abs_x_minus_half": 0.0,
+  "heights": [
+   14.134725141734695,
+   21.022039638771556,
+   25.01085758014569,
+   30.424876125859512,
+   32.93506158773919,
+   37.586178158825675,
+   40.9187190121475,
+   43.327073280915,
+   48.00515088116716,
+   49.7738324776723,
+   52.970321477714464,
+   56.44624769706339,
+   59.34704400260235
+  ],
+  "zeros_expected": 13
+ }
+}

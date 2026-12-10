@@ -1,0 +1,44 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "file": "geogebra\\geogebra_fold_well_torus.ggb",
+ "checks": 52658,
+ "lift": "u = pi(x-1/2), v = 2 pi (t-10)/40, R = 3, tube radius 1",
+ "depth": "d = max_x log|f| - log|f(x+it)|; drawn radius 1 - 0.85(1 - exp(-min(d,6)/1.5))",
+ "zeta_bottom_on_fold_all_slices": true,
+ "slices_per_mode": 161,
+ "counterexample": {
+  "t0": 15.585708589829343,
+  "bump_centre": 17.0,
+  "beta": 8.650519031141868e-05,
+  "c": -0.0016031255059349477,
+  "offline_pair": [
+   [
+    1.4672778220438079,
+    14.819536997301297
+   ],
+   [
+    -0.46727782204380774,
+    14.819536997301297
+   ]
+  ],
+  "heights_with_bottom_off_fold": [
+   14.0,
+   15.5
+  ]
+ },
+ "zeros_marked": [
+  14.134725141734695,
+  21.022039638771556,
+  25.01085758014569,
+  30.424876125859512,
+  32.93506158773919,
+  37.586178158825675,
+  40.9187190121475,
+  43.327073280915,
+  48.00515088116716,
+  49.7738324776723
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "file": "geogebra\\geogebra_closed_cycle_torus.ggb",
+ "checks": 1159,
+ "h_max": 19.071423980641587,
+ "contour_segments": {
+  "x=0": 6,
+  "x=1/2": 4
+ },
+ "crossings_up_to_h_max": {
+  "1": {
+   "x0_half": 3,
+   "x0_planar": 0,
+   "x0_mid": 6,
+   "xh_mid": 9,
+   "xh_other": 0
+  },
+  "2": {
+   "x0_half": 0,
+   "x0_planar": 3,
+   "x0_mid": 6,
+   "xh_mid": 9,
+   "xh_other": 0
+  },
+  "3": {
+   "x0_half": 3,
+   "x0_planar": 0,
+   "x0_mid": 12,
+   "xh_mid": 15,
+   "xh_other": 0
+  },
+  "4": {
+   "x0_half": 0,
+   "x0_planar": 3,
+   "x0_mid": 18,
+   "xh_mid": 21,
+   "xh_other": 0
+  },
+  "5": {
+   "x0_half": 3,
+   "x0_planar": 0,
+   "x0_mid": 24,
+   "xh_mid": 27,
+   "xh_other": 0
+  },
+  "1/2": {
+   "x0_half": 5,
+   "x0_planar": 0,
+   "x0_mid": 3,
+   "xh_mid": 8,
+   "xh_other": 0
+  },
+  "3/2": {
+   "x0_half": 5,
+   "x0_planar": 0,
+   "x0_mid": 6,
+   "xh_mid": 11,
+   "xh_other": 0
+  },
+  "5/2": {
+   "x0_half": 5,
+   "x0_planar": 0,
+   "x0_mid": 9,
+   "xh_mid": 14,
+   "xh_other": 0
+  },
+  "2/3": {
+   "x0_half": 4,
+   "x0_planar": 1,
+   "x0_mid": 4,
+   "xh_mid": 7,
+   "xh_other": 0
+  },
+  "sqrt 2": {
+   "x0_half": 4,
+   "x0_planar": 0,
+   "x0_mid": 6,
+   "xh_mid": 10,
+   "xh_other": 0
+  },
+  "golden": {
+   "x0_half": 4,
+   "x0_planar": 0,
+   "x0_mid": 6,
+   "xh_mid": 10,
+   "xh_other": 0
+  },
+  "pi": {
+   "x0_half": 4,
+   "x0_planar": 0,
+   "x0_mid": 14,
+   "xh_mid": 18,
+   "xh_other": 0
+  }
+ }
+}

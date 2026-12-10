@@ -1,0 +1,164 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "hypothesis": "Riemann closed-cycle hypothesis (see RIEMANN_CYCLE_HYPOTHESIS.md)",
+ "closure": "theta(t) = k pi (Gram points); winding rate theta'(t) ~ (1/2) log(t/2 pi)",
+ "part1_mid_cycle": {
+  "n = 1..649 (t <= 1000)": {
+   "zeros": 649,
+   "t_range": [
+    14.134725142,
+    999.791571557
+   ],
+   "zeros_at_a_closure_within_1e_3": 0,
+   "min_distance_to_closure_in_cycles": 0.001886801835667029,
+   "mean_position_in_cycle": 0.4938214103655193,
+   "fraction_in_middle_half": 0.6533127889060092,
+   "cycles": 647,
+   "cycles_with": {
+    "0": 0.03400309119010819,
+    "1": 0.9319938176197836,
+    "2": 0.03400309119010819,
+    "3": 0.0
+   },
+   "mean_zeros_per_cycle": 1.0
+  },
+  "n = 10001..10150": {
+   "zeros": 150,
+   "t_range": [
+    9878.654772385693,
+    10005.31033172764
+   ],
+   "zeros_at_a_closure_within_1e_3": 0,
+   "min_distance_to_closure_in_cycles": 0.01127821364934789,
+   "mean_position_in_cycle": 0.5263236356642301,
+   "fraction_in_middle_half": 0.6133333333333333,
+   "cycles": 148,
+   "cycles_with": {
+    "0": 0.10135135135135136,
+    "1": 0.7972972972972973,
+    "2": 0.10135135135135136,
+    "3": 0.0
+   },
+   "mean_zeros_per_cycle": 1.0
+  },
+  "n = 100001..100150": {
+   "zeros": 150,
+   "t_range": [
+    74921.92979395842,
+    75021.23633471096
+   ],
+   "zeros_at_a_closure_within_1e_3": 0,
+   "min_distance_to_closure_in_cycles": 0.005994345658109523,
+   "mean_position_in_cycle": 0.4852062880168281,
+   "fraction_in_middle_half": 0.62,
+   "cycles": 147,
+   "cycles_with": {
+    "0": 0.12244897959183673,
+    "1": 0.7482993197278912,
+    "2": 0.1292517006802721,
+    "3": 0.0
+   },
+   "mean_zeros_per_cycle": 1.0068027210884354
+  }
+ },
+ "part2_count_follows_winding": {
+  "n = 1..649 (t <= 1000)": {
+   "max_abs_S_at_zeros": 0.6720107312129358,
+   "mean_S_at_zeros": 1.5261437254194524e-05,
+   "zeros_per_unit_t_observed": 0.6574296139238368,
+   "winding_rate_log_t_over_2pi_over_2pi": 0.6987795257004394,
+   "relative_difference": -0.059174475289834105
+  },
+  "n = 10001..10150": {
+   "max_abs_S_at_zeros": 0.7511570469523576,
+   "mean_S_at_zeros": 0.0003430310024365705,
+   "zeros_per_unit_t_observed": 1.1764189489521497,
+   "winding_rate_log_t_over_2pi_over_2pi": 1.1724379124793496,
+   "relative_difference": 0.0033955200786550677
+  },
+  "n = 100001..100150": {
+   "max_abs_S_at_zeros": 0.9223916467599338,
+   "mean_S_at_zeros": -0.005206288016828087,
+   "zeros_per_unit_t_observed": 1.5004046951075052,
+   "winding_rate_log_t_over_2pi_over_2pi": 1.4939854393772976,
+   "relative_difference": 0.0042967324587066535
+  },
+  "S(T) for 10 <= T <= 1000": {
+   "max_abs": 1.119554850075815,
+   "mean": -0.0016643866757657909
+  }
+ },
+ "part3_pairs_collapse": {
+  "statement": "every zero is its own mirror partner under s -> 1 - conj(s): it lies on x = 1/2 (= RH)",
+  "checked_via": "N0(T) (sign changes of Hardy Z on x = 1/2) = N(T) (argument principle, all zeros)",
+  "rows": [
+   {
+    "T": 100.0,
+    "N": 29,
+    "N0": 29
+   },
+   {
+    "T": 200.0,
+    "N": 79,
+    "N0": 79
+   },
+   {
+    "T": 300.0,
+    "N": 138,
+    "N0": 138
+   },
+   {
+    "T": 400.1,
+    "N": 202,
+    "N0": 202
+   },
+   {
+    "T": 500.0,
+    "N": 269,
+    "N0": 269
+   },
+   {
+    "T": 600.0,
+    "N": 341,
+    "N0": 341
+   },
+   {
+    "T": 700.0,
+    "N": 414,
+    "N0": 414
+   },
+   {
+    "T": 800.0,
+    "N": 491,
+    "N0": 491
+   },
+   {
+    "T": 900.0,
+    "N": 569,
+    "N0": 569
+   },
+   {
+    "T": 1000.0,
+    "N": 649,
+    "N0": 649
+   }
+  ],
+  "holds_up_to_T": 1000.0,
+  "counterexample": {
+   "note": "xi_c = xi - c g has the same fold symmetry and phase law, but a split pair",
+   "zero": [
+    1.4672778220438079,
+    14.819536997301297
+   ],
+   "mirror": [
+    -0.46727782204380774,
+    14.819536997301297
+   ],
+   "N_total_in_box": 2.0,
+   "N0_on_line_in_box": 0
+  }
+ }
+}

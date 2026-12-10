@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Folding conditions for Riemann-zeta zeros on x = 1/2"
+authors:
+  - family-names: Soltan
+    given-names: Shaimaa Said
+date-released: 2026-12-09
+license: CC-BY-4.0
+repository-code: "https://github.com/shaimaasultan/zeta-folding-critical-line"
+notes: "Code is MIT licensed. AI assistance: Claude (Anthropic), for calculations, code and document preparation."
+references:
+  - type: software
+    title: "Unfolding and torus geometry"
+    authors:
+      - family-names: Soltan
+        given-names: Shaimaa Said
+    year: 2026
+    url: "https://github.com/shaimaasultan/Unfolding-and-torus-geometry"

@@ -1,0 +1,38 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "file": "geogebra\\geogebra_sin_cos_meeting_torus.ggb",
+ "checks": 998,
+ "identities": [
+  "|sin(pi s/2)|^2 - |cos(pi s/2)|^2 = -cos(pi x) = sin u (height on unit tube)",
+  "|sin(pi s/2)|^2 + |cos(pi s/2)|^2 = cosh(pi t)"
+ ],
+ "lift": "u = pi(x-1/2), v = 2 pi (t-10)/40, R = 3, unit tube",
+ "ribbon_crossings": 20,
+ "zeros": [
+  14.134725141734695,
+  21.022039638771556,
+  25.01085758014569,
+  30.424876125859512,
+  32.93506158773919,
+  37.586178158825675,
+  40.9187190121475,
+  43.327073280915,
+  48.00515088116716,
+  49.7738324776723
+ ],
+ "theta_quarter_points": [
+  12.458493623791107,
+  19.295574237163915,
+  24.351346882381936,
+  28.716611773727244,
+  32.67931722724263,
+  36.36823457182081,
+  39.85451943764106,
+  43.18252962075634,
+  46.38219027518753,
+  49.47485387985716
+ ]
+}

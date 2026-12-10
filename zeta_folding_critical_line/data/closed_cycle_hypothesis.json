@@ -1,0 +1,852 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "trajectory": "Z = e(A+iB) + exp(pi + B sin(Ah)) exp(-iAh), h = S ln S/pi, lift q = Ah, v = h",
+ "teal": "Re wp'(a + b tau) = 0 (x = 0) and = 1/2 (x = 1/2) on the model elliptic torus",
+ "matching": "a = h/2pi, model meridian u_m = -q, u_m = 2 atan(K tan pi b)",
+ "lattice_sum_relative_error": 2.5111979004425934e-15,
+ "results": [
+  {
+   "A": "1",
+   "value": 1,
+   "rational": true,
+   "full_closure_after_revolutions": 1,
+   "planar_cycles_per_revolution": 1,
+   "h_range": [
+    0,
+    6.283185307179586
+   ],
+   "x=0": {
+    "crossings": 3,
+    "crossings_at_any_closure": 1,
+    "at_half_revolution_h_in_pi_Z": 1,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 2,
+    "first_crossings_h": [
+     1.91498,
+     3.14159,
+     4.3682
+    ],
+    "first_crossings_q_over_2pi": [
+     0.3048,
+     0.5,
+     0.6952
+    ]
+   },
+   "x=1/2": {
+    "crossings": 3,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 3,
+    "first_crossings_h": [
+     1.93053,
+     3.11594,
+     4.38316
+    ],
+    "first_crossings_q_over_2pi": [
+     0.3073,
+     0.4959,
+     0.6976
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 9,
+    "xhalf": 9,
+    "planar_cycles": 3
+   }
+  },
+  {
+   "A": "2",
+   "value": 2,
+   "rational": true,
+   "full_closure_after_revolutions": 1,
+   "planar_cycles_per_revolution": 2,
+   "h_range": [
+    0,
+    6.283185307179586
+   ],
+   "x=0": {
+    "crossings": 3,
+    "crossings_at_any_closure": 1,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 1,
+    "mid_cycle": 2,
+    "first_crossings_h": [
+     2.14545,
+     3.14159,
+     4.13774
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6829,
+     1.0,
+     1.3171
+    ]
+   },
+   "x=1/2": {
+    "crossings": 3,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 3,
+    "first_crossings_h": [
+     2.13967,
+     3.15909,
+     4.13186
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6811,
+     1.0056,
+     1.3152
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": true,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 9,
+    "xhalf": 9,
+    "planar_cycles": 6
+   }
+  },
+  {
+   "A": "3",
+   "value": 3,
+   "rational": true,
+   "full_closure_after_revolutions": 1,
+   "planar_cycles_per_revolution": 3,
+   "h_range": [
+    0,
+    6.283185307179586
+   ],
+   "x=0": {
+    "crossings": 5,
+    "crossings_at_any_closure": 1,
+    "at_half_revolution_h_in_pi_Z": 1,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 4,
+    "first_crossings_h": [
+     1.52168,
+     2.79597,
+     3.14159,
+     3.48722,
+     4.7615
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7266,
+     1.335,
+     1.5,
+     1.665,
+     2.2734
+    ]
+   },
+   "x=1/2": {
+    "crossings": 5,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 5,
+    "first_crossings_h": [
+     1.52039,
+     2.81318,
+     3.1158,
+     3.50291,
+     4.76021
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7259,
+     1.3432,
+     1.4877,
+     1.6725,
+     2.2728
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 15,
+    "xhalf": 15,
+    "planar_cycles": 9
+   }
+  },
+  {
+   "A": "4",
+   "value": 4,
+   "rational": true,
+   "full_closure_after_revolutions": 1,
+   "planar_cycles_per_revolution": 4,
+   "h_range": [
+    0,
+    6.283185307179586
+   ],
+   "x=0": {
+    "crossings": 7,
+    "crossings_at_any_closure": 1,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 1,
+    "mid_cycle": 6,
+    "first_crossings_h": [
+     1.20017,
+     2.06262,
+     2.6199,
+     3.14159,
+     3.66329,
+     4.22057,
+     5.08302
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7641,
+     1.3131,
+     1.6679,
+     2.0,
+     2.3321,
+     2.6869,
+     3.2359
+    ]
+   },
+   "x=1/2": {
+    "crossings": 7,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 7,
+    "first_crossings_h": [
+     1.19971,
+     2.06582,
+     2.61261,
+     3.1591,
+     3.65574,
+     4.22373,
+     5.08255
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7638,
+     1.3151,
+     1.6632,
+     2.0111,
+     2.3273,
+     2.6889,
+     3.2357
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": true,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 21,
+    "xhalf": 21,
+    "planar_cycles": 12
+   }
+  },
+  {
+   "A": "5",
+   "value": 5,
+   "rational": true,
+   "full_closure_after_revolutions": 1,
+   "planar_cycles_per_revolution": 5,
+   "h_range": [
+    0,
+    6.283185307179586
+   ],
+   "x=0": {
+    "crossings": 9,
+    "crossings_at_any_closure": 1,
+    "at_half_revolution_h_in_pi_Z": 1,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 8,
+    "first_crossings_h": [
+     0.99755,
+     1.61082,
+     2.1165,
+     2.93598,
+     3.14159,
+     3.34721,
+     4.16669,
+     4.67236,
+     5.28564
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7938,
+     1.2819,
+     1.6843,
+     2.3364,
+     2.5,
+     2.6636,
+     3.3157,
+     3.7181,
+     4.2062
+    ]
+   },
+   "x=1/2": {
+    "crossings": 9,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 9,
+    "first_crossings_h": [
+     0.99735,
+     1.61208,
+     2.1141,
+     2.95401,
+     3.11551,
+     3.36269,
+     4.16428,
+     4.67361,
+     5.28543
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7937,
+     1.2829,
+     1.6823,
+     2.3507,
+     2.4792,
+     2.6759,
+     3.3138,
+     3.7191,
+     4.206
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 27,
+    "xhalf": 27,
+    "planar_cycles": 15
+   }
+  },
+  {
+   "A": "1/2",
+   "value": 0.5,
+   "rational": true,
+   "full_closure_after_revolutions": 2,
+   "planar_cycles_per_revolution": 0.5,
+   "h_range": [
+    0,
+    12.566370614359172
+   ],
+   "x=0": {
+    "crossings": 5,
+    "crossings_at_any_closure": 3,
+    "at_half_revolution_h_in_pi_Z": 3,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 2,
+    "first_crossings_h": [
+     3.14159,
+     4.03754,
+     6.28319,
+     8.52883,
+     9.42478
+    ],
+    "first_crossings_q_over_2pi": [
+     0.25,
+     0.3213,
+     0.5,
+     0.6787,
+     0.75
+    ]
+   },
+   "x=1/2": {
+    "crossings": 5,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 5,
+    "first_crossings_h": [
+     3.17797,
+     4.01578,
+     6.29132,
+     8.50866,
+     9.45928
+    ],
+    "first_crossings_q_over_2pi": [
+     0.2529,
+     0.3196,
+     0.5006,
+     0.6771,
+     0.7527
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 8,
+    "xhalf": 8,
+    "planar_cycles": 1
+   }
+  },
+  {
+   "A": "3/2",
+   "value": 1.5,
+   "rational": true,
+   "full_closure_after_revolutions": 2,
+   "planar_cycles_per_revolution": 1.5,
+   "h_range": [
+    0,
+    12.566370614359172
+   ],
+   "x=0": {
+    "crossings": 7,
+    "crossings_at_any_closure": 3,
+    "at_half_revolution_h_in_pi_Z": 3,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 4,
+    "first_crossings_h": [
+     2.78617,
+     3.14159,
+     5.14258,
+     6.28319,
+     7.42379,
+     9.42478,
+     9.7802
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6651,
+     0.75,
+     1.2277,
+     1.5,
+     1.7723,
+     2.25,
+     2.3349
+    ]
+   },
+   "x=1/2": {
+    "crossings": 7,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 7,
+    "first_crossings_h": [
+     2.75915,
+     3.17459,
+     5.14178,
+     6.29132,
+     7.423,
+     9.46362,
+     9.74747
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6587,
+     0.7579,
+     1.2275,
+     1.5019,
+     1.7721,
+     2.2593,
+     2.327
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 11,
+    "xhalf": 11,
+    "planar_cycles": 4
+   }
+  },
+  {
+   "A": "5/2",
+   "value": 2.5,
+   "rational": true,
+   "full_closure_after_revolutions": 2,
+   "planar_cycles_per_revolution": 2.5,
+   "h_range": [
+    0,
+    12.566370614359172
+   ],
+   "x=0": {
+    "crossings": 9,
+    "crossings_at_any_closure": 3,
+    "at_half_revolution_h_in_pi_Z": 3,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 6,
+    "first_crossings_h": [
+     1.77179,
+     3.14159,
+     3.35846,
+     4.24248,
+     6.28319,
+     8.32389,
+     9.20791,
+     9.42478,
+     10.79459
+    ],
+    "first_crossings_q_over_2pi": [
+     0.705,
+     1.25,
+     1.3363,
+     1.688,
+     2.5,
+     3.312,
+     3.6637,
+     3.75,
+     4.295
+    ]
+   },
+   "x=1/2": {
+    "crossings": 9,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 9,
+    "first_crossings_h": [
+     1.76931,
+     3.18399,
+     3.32111,
+     4.24765,
+     6.29131,
+     8.32915,
+     9.18108,
+     9.45653,
+     10.7921
+    ],
+    "first_crossings_q_over_2pi": [
+     0.704,
+     1.2669,
+     1.3214,
+     1.6901,
+     2.5032,
+     3.3141,
+     3.653,
+     3.7626,
+     4.294
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 14,
+    "xhalf": 14,
+    "planar_cycles": 7
+   }
+  },
+  {
+   "A": "2/3",
+   "value": 0.6666666666666666,
+   "rational": true,
+   "full_closure_after_revolutions": 3,
+   "planar_cycles_per_revolution": 0.6666666666666666,
+   "h_range": [
+    0,
+    18.84955592153876
+   ],
+   "x=0": {
+    "crossings": 9,
+    "crossings_at_any_closure": 5,
+    "at_half_revolution_h_in_pi_Z": 4,
+    "at_planar_cycle_closure_q_in_2pi_Z": 1,
+    "mid_cycle": 4,
+    "first_crossings_h": [
+     3.14159,
+     3.17716,
+     6.28319,
+     7.36266,
+     9.42478,
+     11.48689,
+     12.56637,
+     15.6724,
+     15.70796
+    ],
+    "first_crossings_q_over_2pi": [
+     0.3333,
+     0.3371,
+     0.6667,
+     0.7812,
+     1.0,
+     1.2188,
+     1.3333,
+     1.6629,
+     1.6667
+    ]
+   },
+   "x=1/2": {
+    "crossings": 7,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 7,
+    "first_crossings_h": [
+     6.28375,
+     7.36167,
+     9.44227,
+     11.4859,
+     12.56694,
+     15.53327,
+     15.85317
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6667,
+     0.7811,
+     1.0019,
+     1.2187,
+     1.3334,
+     1.6481,
+     1.6821
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": true,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 9,
+    "xhalf": 7,
+    "planar_cycles": 2
+   }
+  },
+  {
+   "A": "sqrt 2",
+   "value": 1.4142135623730951,
+   "rational": false,
+   "full_closure_after_revolutions": null,
+   "planar_cycles_per_revolution": 1.4142135623730951,
+   "h_range": [
+    0,
+    18.84955592153876
+   ],
+   "x=0": {
+    "crossings": 10,
+    "crossings_at_any_closure": 4,
+    "at_half_revolution_h_in_pi_Z": 4,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 6,
+    "first_crossings_h": [
+     2.94802,
+     3.14159,
+     5.3283,
+     6.28319,
+     7.71316,
+     9.42478,
+     10.31435,
+     14.74366,
+     15.70796,
+     16.30296
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6635,
+     0.7071,
+     1.1993,
+     1.4142,
+     1.7361,
+     2.1213,
+     2.3215,
+     3.3185,
+     3.5355,
+     3.6695
+    ]
+   },
+   "x=1/2": {
+    "crossings": 10,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 10,
+    "first_crossings_h": [
+     2.90068,
+     3.19348,
+     5.32787,
+     6.28613,
+     7.71131,
+     9.4445,
+     10.3047,
+     14.75613,
+     15.68139,
+     16.32294
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6529,
+     0.7188,
+     1.1992,
+     1.4149,
+     1.7357,
+     2.1258,
+     2.3194,
+     3.3213,
+     3.5296,
+     3.674
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 10,
+    "xhalf": 10,
+    "planar_cycles": 4
+   }
+  },
+  {
+   "A": "golden",
+   "value": 1.618033988749895,
+   "rational": false,
+   "full_closure_after_revolutions": null,
+   "planar_cycles_per_revolution": 1.618033988749895,
+   "h_range": [
+    0,
+    18.84955592153876
+   ],
+   "x=0": {
+    "crossings": 10,
+    "crossings_at_any_closure": 4,
+    "at_half_revolution_h_in_pi_Z": 4,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 6,
+    "first_crossings_h": [
+     2.59546,
+     3.14159,
+     4.89159,
+     6.28319,
+     9.0666,
+     9.42478,
+     10.41782,
+     14.37643,
+     15.70796,
+     16.75492
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6684,
+     0.809,
+     1.2597,
+     1.618,
+     2.3348,
+     2.4271,
+     2.6828,
+     3.7022,
+     4.0451,
+     4.3147
+    ]
+   },
+   "x=1/2": {
+    "crossings": 10,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 10,
+    "first_crossings_h": [
+     2.57945,
+     3.16514,
+     4.89005,
+     6.28471,
+     9.09962,
+     9.38892,
+     10.42769,
+     14.37265,
+     15.72576,
+     16.74847
+    ],
+    "first_crossings_q_over_2pi": [
+     0.6643,
+     0.8151,
+     1.2593,
+     1.6184,
+     2.3433,
+     2.4178,
+     2.6853,
+     3.7012,
+     4.0497,
+     4.313
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 10,
+    "xhalf": 10,
+    "planar_cycles": 4
+   }
+  },
+  {
+   "A": "pi",
+   "value": 3.141592653589793,
+   "rational": false,
+   "full_closure_after_revolutions": null,
+   "planar_cycles_per_revolution": 3.141592653589793,
+   "h_range": [
+    0,
+    18.84955592153876
+   ],
+   "x=0": {
+    "crossings": 17,
+    "crossings_at_any_closure": 3,
+    "at_half_revolution_h_in_pi_Z": 3,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 14,
+    "first_crossings_h": [
+     1.46471,
+     2.66599,
+     3.14159,
+     3.32696,
+     4.57951,
+     7.5187,
+     8.65127,
+     9.32609,
+     9.42478,
+     10.61408,
+     11.59655,
+     13.58196
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7324,
+     1.333,
+     1.5708,
+     1.6635,
+     2.2898,
+     3.7594,
+     4.3256,
+     4.663,
+     4.7124,
+     5.307,
+     5.7983,
+     6.791
+    ]
+   },
+   "x=1/2": {
+    "crossings": 17,
+    "crossings_at_any_closure": 0,
+    "at_half_revolution_h_in_pi_Z": 0,
+    "at_planar_cycle_closure_q_in_2pi_Z": 0,
+    "mid_cycle": 17,
+    "first_crossings_h": [
+     1.46362,
+     2.67746,
+     3.1121,
+     3.3529,
+     4.57771,
+     7.51808,
+     8.65781,
+     9.28745,
+     9.46699,
+     10.61126,
+     11.59707,
+     13.58164
+    ],
+    "first_crossings_q_over_2pi": [
+     0.7318,
+     1.3387,
+     1.5561,
+     1.6765,
+     2.2889,
+     3.759,
+     4.3289,
+     4.6437,
+     4.7335,
+     5.3056,
+     5.7985,
+     6.7908
+    ]
+   },
+   "planar_closures_hit_x0_fold_point_1/2": false,
+   "user_slider_range": {
+    "h_max": 19.071423980641587,
+    "x0": 18,
+    "xhalf": 18,
+    "planar_cycles": 9
+   }
+  }
+ ],
+ "facts": {
+  "start_point": "h = q = 0 is the pole O of wp' (a = b = 0): every teal level Re wp' = c runs into O",
+  "planar_cycle": "Z(q) is 2pi-periodic in q: it closes each time Ah passes 2pi k, at h = 2pi k/A",
+  "full_closure": "point returns to start after A = p/r revolutions r (never if A irrational)",
+  "fold_point": "planar closures pass the x = 0 fold point zeta = 1/2 iff the numerator p of A is even",
+  "meridians": "Re wp' = 0 on the whole meridian circles h = 0 and h = pi (max |Re|/(1+|wp'|) = 4.6e-25): x = 0 contains them",
+  "equators": "wp' is real on the outer and inner equators (max |Im|/(1+|wp'|) = 9.3e-25)"
+ }
+}

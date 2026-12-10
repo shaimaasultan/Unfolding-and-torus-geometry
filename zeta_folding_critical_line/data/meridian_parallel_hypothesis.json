@@ -1,0 +1,119 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "model": "tau = i 2^(-1/4), R = sqrt(1+sqrt2), circular tube; branch 2 of Re wp' = 1/2",
+ "fold_point_T0": {
+  "a": 0.49592056507072846,
+  "b": 0.5,
+  "u": 3.141592653589793,
+  "v": 3.115960807980599,
+  "note": "Y = 1/2 is real: conjugation fold fixed point on the inner equator (b = 1/2)"
+ },
+ "continuation": {
+  "samples": 8009,
+  "T_max": 1000000.0,
+  "fitted_Z1_Z6_reproduced_to": 4.438949208207532e-12
+ },
+ "total_turning": {
+  "u_start": 3.141592653589793,
+  "u_end": 0.1010151267576471,
+  "v_start": 3.115960807980599,
+  "v_end": 0.0685573218830768,
+  "meridian_turns": -0.4839229432494661,
+  "parallel_turns": -0.4850093284078946,
+  "u_minus_v_at_T0": 0.02563184560919396,
+  "u_minus_v_at_1e6": 0.0324578048745703
+ },
+ "meeting_tests": {
+  "angles_meet_1pi": {
+   "meetings_T_gt_0": 2,
+   "meeting_heights": [
+    0.903242,
+    50.715371
+   ],
+   "meetings_within_0_05_of_a_zero": 0,
+   "zeros_up_to_1000": 649
+  },
+  "angles_meet_2pi": {
+   "meetings_T_gt_0": 2,
+   "meeting_heights": [
+    0.903242,
+    50.715371
+   ],
+   "meetings_within_0_05_of_a_zero": 0,
+   "zeros_up_to_1000": 649
+  },
+  "angles_meet_3pi": {
+   "meetings_T_gt_0": 2,
+   "meeting_heights": [
+    0.903242,
+    50.715371
+   ],
+   "meetings_within_0_05_of_a_zero": 0,
+   "zeros_up_to_1000": 649
+  },
+  "cos_u_equals_sin_v": {
+   "meetings_T_gt_0": 1,
+   "meeting_heights": [
+    1140.313104
+   ],
+   "meetings_within_0_05_of_a_zero": 0,
+   "zeros_up_to_1000": 649
+  },
+  "u_plus_v_in_pi_Z": {
+   "meetings_T_gt_0": 1,
+   "meeting_heights": [
+    109.397521
+   ],
+   "meetings_within_0_05_of_a_zero": 0,
+   "zeros_up_to_1000": 649
+  }
+ },
+ "values_at_zeros": {
+  "phi_over_pi_first10": [
+   -0.1349,
+   -0.2274,
+   -0.152,
+   -0.0954,
+   -0.0768,
+   -0.0493,
+   -0.0337,
+   -0.0239,
+   -0.0079,
+   -0.0026
+  ],
+  "phi_over_pi_range_over_649_zeros": [
+   -0.22742878639402547,
+   0.09521145505046763
+  ],
+  "cos_u_minus_sin_v_first10": [
+   -0.9304,
+   -0.8171,
+   -1.0396,
+   -1.1752,
+   -1.2115,
+   -1.2546,
+   -1.2723,
+   -1.2804,
+   -1.2876,
+   -1.2882
+  ],
+  "min_abs_cos_u_minus_sin_v_over_649_zeros": 0.05228538045659059
+ },
+ "zeta_theta_phase": {
+  "description": "parallel phase theta(t) (= pi^2 e h(t/2 pi e) - pi/8) between consecutive zeros, in units of pi",
+  "mean": 0.9999974045036897,
+  "std": 0.3745741489096103,
+  "min": 0.23632536487483083,
+  "max": 2.20246641151011,
+  "fraction_within_0_1_of": {
+   "1": 0.21604938271604937,
+   "2": 0.013888888888888888,
+   "3": 0.0
+  },
+  "theta_at_zero_over_pi_mod_1_mean": 0.49382141036553034,
+  "theta_at_zero_over_pi_mod_1_std": 0.24329993627766983
+ }
+}

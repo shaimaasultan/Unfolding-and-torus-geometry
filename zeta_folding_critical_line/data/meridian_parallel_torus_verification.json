@@ -1,0 +1,68 @@
+{
+ "author": "Shaimaa Said Soltan",
+ "ai_assistance": "Claude (Anthropic): calculations, code and document preparation",
+ "license": "code MIT; research content CC BY 4.0",
+ "citation": "Soltan, Shaimaa Said. (2026). Unfolding and torus geometry. GitHub. https://github.com/shaimaasultan/Unfolding-and-torus-geometry",
+ "file": "geogebra\\geogebra_meridian_parallel_teal_half.ggb",
+ "checks": 8270,
+ "samples_on_teal_line": 8191,
+ "slider_points": 601,
+ "turns_meridian_parallel": [
+  -0.4839229432494661,
+  -0.4850093284078946
+ ],
+ "meetings": {
+  "uv0": [
+   0.903242,
+   50.715371
+  ],
+  "cos_sin": [
+   1140.313104
+  ],
+  "uv_pi": [
+   109.397521
+  ]
+ },
+ "theta_step_mean_over_pi": 0.9999974045036897,
+ "rose": {
+  "bins": 36,
+  "counts": [
+   13,
+   6,
+   14,
+   20,
+   14,
+   22,
+   29,
+   27,
+   35,
+   24,
+   24,
+   22,
+   25,
+   11,
+   11,
+   13,
+   9,
+   9,
+   14,
+   11,
+   11,
+   15,
+   14,
+   20,
+   20,
+   27,
+   21,
+   23,
+   23,
+   26,
+   22,
+   30,
+   14,
+   12,
+   9,
+   9
+  ]
+ }
+}
