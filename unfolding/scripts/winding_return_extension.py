@@ -53,3 +53,21 @@ def append_winding_sections(*,story,p,h,eq,table):
     story.append(Table([panels],colWidths=[250,250]))
     p('Figure 8b. Left: frame at 00:04.8 from the author’s GeoGebra recording, with A=0 and the blue outer equator. Right: the author’s earlier teal contour at x=Re Y=0. The equations identify the common point independently of camera angle and screen overlap.','caption')
     p('In this comparison, Y=0 is a zero of the elliptic map ℘′. Section 21’s Riemann-zeta examples use values Y=1/2+it with a separate condition on t.','small')
+
+    page('17.4. The recorded critical-line crossing near S = 3π')
+    p('In the HTML recording, the original complex map (13.1) uses A=0.5 and B=14.137. The magenta circles on the normal torus mark the meridian phases for which Re Z=1/2. Each such phase gives a circle because Re Z depends on q and is independent of the revolution angle h.')
+    eq('Re Z=e/2+ρ cos q, &nbsp; Im Z=eB−ρ sin q, &nbsp; ρ=exp(π+B sin q), &nbsp; q=S ln(S)/(2π).')
+    screenshot=assets/'critical-line-crossing-3pi.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=490,height=490*hh/w))
+    p('Figure 8c. Cropped frame at 08:15 from the author’s Screen Recording 2026-12-07 212814.mp4. At S=9.45 the blue point is near the magenta line in the Z plane and near its corresponding parallel on the torus. The recorded point is approximately 0.538931+38.625982i.','caption')
+    p(bold('Why the crossing is near 3π.')+' On the visible branch, write q=π+δ with δ positive and small. The equation Re Z=1/2 becomes')
+    eq('B sin δ−ln(cos δ)=π−ln((e−1)/2). &nbsp; (17.8)')
+    p('The linear approximation gives δ≈[π−ln((e−1)/2)]/B≈0.232964. Substitution in S ln S=2π(π+δ) gives S≈9.443261. Solving (17.8) numerically gives S≈9.44358237, just 0.01880441 above 3π. At S=3π itself, Re Z≈0.374878.')
+    table([
+        ['Crossing in increasing S', 'S', 'Im Z on Re Z=1/2'],
+        ['First crossing, outside the view', '5.68135969', '−31,915,152.325542'],
+        ['First visible crossing', '9.44358237', '38.632351'],
+    ],[214,112,178])
+    p('The earlier crossing is just above q=π/2. There sin q≈1, so ρ≈exp(π+B) and Im Z falls near −31.9 million, below the plotted range. At the second crossing q≈3.374723, sin q&lt;0 and the radius is much smaller. The height stays near the centre height eB≈38.428350, inside the plot.','small')
+    p('The first Riemann-zeta zero has height 14.13472514. Using that exact zero height for B gives a visible crossing at Im Z≈38.626202. The magenta guide fixes the real part of the original Z output. A zeta zero also requires ζ(Z)=0.','small')
