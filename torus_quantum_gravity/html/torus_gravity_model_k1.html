@@ -56,7 +56,7 @@
 <div id="app">
   <aside id="side">
     <h1>Torus · sphere · cone, with gravity and k₁ twist</h1>
-    <div class="by">Model by <b>Shaimaa Said Soltan</b> — the same formulas as the GeoGebra file, plus the gravity time laws for B and A (§13.15–13.16). Drag to rotate, scroll to zoom.</div>
+    <div class="by">Model by <b>Shaimaa Said Soltan</b> — the same formulas as the GeoGebra file, plus the gravity time laws for B and A (§13.15–13.16) and the stack time λ with its phase πλ (§13.19–13.21). Drag to rotate, scroll to zoom.</div>
     <div id="controls"></div>
   </aside>
   <main id="main">
@@ -69,7 +69,8 @@
       <div><span style="background:#2864c3"></span>point P and its path Γ<sub>A</sub></div>
     </div>
     <div id="readouts"></div>
-    <div id="plotbox"><div class="t">Gravity time laws: <span style="color:#8e44ad">B(t)</span>, <span style="color:#e67e22">W<sub>A</sub>(t)</span>, <span style="color:#1e9e5a">k₁(t)</span></div><canvas id="plot" width="330" height="150"></canvas></div>
+    <div id="plotbox"><div class="t">Gravity time laws: <span style="color:#8e44ad">B(t)</span>, <span style="color:#e67e22">W<sub>A</sub>(t)</span>, <span style="color:#1e9e5a">k₁(t)</span></div><canvas id="plot" width="330" height="150"></canvas>
+      <div class="t">Stack time: <span style="color:#2864c3">λ(t)</span> with the area clock, <span style="color:#999">λ of §13.19</span> (dashed)</div><canvas id="plotL" width="330" height="110"></canvas></div>
     <div id="fps"></div>
     <div id="credit">© 2026 Shaimaa Said Soltan — torus quantum gravity (extends <i>Unfolding and torus geometry</i>) — CC BY 4.0</div>
   </main>
@@ -118,6 +119,38 @@ const BJ1=x=>Am(x)*(P1(x)*Math.cos(x-3*PI/4)-Q1(x)*Math.sin(x-3*PI/4));
 const BY1=x=>Am(x)*(P1(x)*Math.sin(x-3*PI/4)+Q1(x)*Math.cos(x-3*PI/4));
 function lawCoef(K, start){ const x0=4*K; return [-PI*x0/2*start*BY1(x0), PI*x0/2*start*BJ1(x0)]; }
 function law(c, K, T){ const x=4*K*Math.pow(T,0.25); return c[0]*BJ0(x)+c[1]*BY0(x); }
+function lawD(c, K, T){ const x=4*K*Math.pow(T,0.25); return -(c[0]*BJ1(x)+c[1]*BY1(x))*K*Math.pow(T,-0.75); }   // dW/dT
+
+// ============================================================================================
+// lambda of the stack (sec. 13.19 / 13.21, Shaimaa Said Soltan's model): the B and A waves follow their gravity laws
+// from T = 1; the layer area runs ahead of the clock, R = T + r, with
+//   r'' = (1/2) sum c K^2 T^{-1/2} W^2,   lambda_13.19' = sum c (T W'^2 + K^2 T^{-1/2} W^2),
+//   lambda = lambda_13.19 - r/T   (area clock included; checked in scripts/gowdy_area_clock.py, AC5)
+// W = 0.3187 x slider value, c = 2 (the normalisation of sec. 13.19).
+// ============================================================================================
+const KAPPA = 0.3187, CLAM = 2, NLAM = 4000;
+function lambdaRun(){
+  const waves = [[D.Kwave*D.Kwave, D.cB], [D.KA*D.KA, D.cW]].map(([K2,c]) => [K2, Math.sqrt(K2), c]);
+  const rhs = (T, y) => { let kin = 0, pot = 0;
+    for (const [K2,K,c] of waves){ const W = KAPPA*law(c,K,T), Wd = KAPPA*lawD(c,K,T);
+      kin += CLAM*T*Wd*Wd; pot += CLAM*K2*Math.pow(T,-0.5)*W*W; }
+    return [y[1], 0.5*pot, kin + pot]; };
+  const h = 4*PI/NLAM, Ts = new Float64Array(NLAM+1), lam = new Float64Array(NLAM+1), lamOld = new Float64Array(NLAM+1), rT = new Float64Array(NLAM+1);
+  let y = [0,0,0], T = 1;
+  for (let i=0;i<=NLAM;i++){
+    Ts[i] = T; lamOld[i] = y[2]; rT[i] = y[0]/T; lam[i] = y[2] - y[0]/T;
+    if (i === NLAM) break;
+    const k1 = rhs(T,y), k2 = rhs(T+h/2, y.map((v,j)=>v+h/2*k1[j])), k3 = rhs(T+h/2, y.map((v,j)=>v+h/2*k2[j])), k4 = rhs(T+h, y.map((v,j)=>v+h*k3[j]));
+    y = y.map((v,j)=> v + h/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j])); T += h;
+  }
+  D.lamCurve = lam; D.lamOldCurve = lamOld;
+  const f = Math.min(P.t_c/(4*PI), 1)*NLAM, i0 = Math.min(Math.floor(f), NLAM-1), w = f - i0;
+  const at = a => a[i0]*(1-w) + a[i0+1]*w;
+  D.lambda = at(lam); D.lambdaOld = at(lamOld); D.rOverT = at(rT);
+  // the author's balance: B = rho cos(theta), A_eff = rho sin(theta), A_eff = d WA sqrt(1 + A^2 Im tau^2)
+  D.Aeff = D.dA*P.WA*Math.sqrt(1 + (D.pA/D.dA)**2*D.ImTauS**2);
+  D.rhoBal = Math.hypot(P.B, D.Aeff); D.thetaBal = Math.atan2(D.Aeff, P.B);
+}
 
 // ============================================================================================
 // Derived quantities (GeoGebra: m, eta, r_0, R_start, ImTau, Kwave, Bt, KA, WAt, Bg, Wg, ...)
@@ -158,6 +191,7 @@ function derive(){
   D.Wg = FLAGS.gravityB ? D.WAt : P.WA;
   D.cK1 = lawCoef(D.Kwave, P.k1); D.k1t = law(D.cK1, D.Kwave, D.T);   // k1 sin u is a (d=1, p=0) shear wave: same K as B
   D.k1g = FLAGS.gravityB ? D.k1t : P.k1;
+  lambdaRun();
   D.Rs = D.r0*(Math.exp(Math.abs(D.Bg))+P.g);
   D.ImTau = imTau(D.Bg, D.Rs);
   D.Sstretch = PI/2*Math.log(D.ImTau/0.49354158790847524);
@@ -448,6 +482,11 @@ function updateReadouts(){
     `<span class="k">lobes    </span> ${Math.abs(D.pA)} around hole, ${D.dA} around tube, harmonic n = ${gcd(Math.abs(D.pA),D.dA)}<br>`+
     `<span class="k">A wave   </span> K<sub>A</sub> = ${fmt(D.KA,3)}, W ${g?"(t)":""} = ${fmt(D.Wg,4)}<br>`+
     `<span class="k">gravity  </span> ${g ? "<b style='color:#8e44ad'>on</b>, T = "+fmt(D.T,3) : "off (sliders set B, WA)"}<br>`+
+    `<b>Stack time λ</b> <span class="k">(§13.21, area clock included)</span><br>`+
+    `<span class="k">λ        </span> ${fmt(D.lambda,4)}  <span class="k">(§13.19 without area clock ${fmt(D.lambdaOld,4)})</span><br>`+
+    `<span class="k">phase πλ </span> ${fmt(PI*D.lambda,4)} rad = ${fmt(((PI*D.lambda)%TAU)*180/PI,1)}° mod 2π<br>`+
+    `<span class="k">area lead</span> r/T = ${fmt(D.rOverT,4)} ${D.rOverT>0.1?"<b style='color:#c01e2d'>beyond 2nd order (needs r/T < 0.1)</b>":"<span style='color:#1e9e5a'>ok</span>"}<br>`+
+    `<span class="k">balance  </span> B = ρ cos θ, A<sub>eff</sub> = ρ sin θ: ρ = ${fmt(D.rhoBal,4)}, θ = ${fmt(D.thetaBal*180/PI,1)}°<br>`+
     `<b>Tracked point P</b> <span class="k">U = A·h, V = h</span><br>`+
     `<span class="k">h        </span> ${fmt(D.h,4)}<br>`+
     `<span class="k">sphere_err</span> ${fmt(D.sphere_error,3)}  <span class="k">cone_err</span> ${fmt(D.cone_error,3)}`;
@@ -469,6 +508,17 @@ function drawPlot(){
   x.fillStyle="#8e44ad"; x.beginPath(); x.arc(cx, ys(D.Bt), 3.5, 0, TAU); x.fill();
   x.fillStyle="#e67e22"; x.beginPath(); x.arc(cx, ys(D.WAt), 3.5, 0, TAU); x.fill();
   x.fillStyle="#1e9e5a"; x.beginPath(); x.arc(cx, ys(D.k1t), 3.5, 0, TAU); x.fill();
+  // lambda plot
+  const c2 = document.getElementById("plotL"), y2 = c2.getContext("2d"), W2 = c2.width, H2 = c2.height;
+  y2.clearRect(0,0,W2,H2);
+  const L = D.lamCurve, L0 = D.lamOldCurve, n = L.length-1, top = Math.max(1e-9, ...L0, ...L);
+  const xs2 = i => pad + (W2-pad-6)*i/n, ys2 = v => H2-12 - (H2-22)*v/top;
+  y2.strokeStyle="#ddd"; y2.lineWidth=1; y2.beginPath(); y2.moveTo(pad,ys2(0)); y2.lineTo(W2-6,ys2(0)); y2.stroke();
+  y2.fillStyle="#777"; y2.font="10px system-ui"; y2.fillText(fmt(top,3),2,12); y2.fillText("0",8,ys2(0)+3); y2.fillText("t_c →",W2-36,H2-2);
+  const line2=(arr,col,dash)=>{ y2.strokeStyle=col; y2.lineWidth=1.4; y2.setLineDash(dash); y2.beginPath(); for(let i=0;i<=n;i+=4){ i?y2.lineTo(xs2(i),ys2(arr[i])):y2.moveTo(xs2(i),ys2(arr[i])); } y2.stroke(); y2.setLineDash([]); };
+  line2(L0,"#999",[4,3]); line2(L,"#2864c3",[]);
+  const cx2 = pad + (W2-pad-6)*Math.min(P.t_c/(4*PI),1);
+  y2.fillStyle="#2864c3"; y2.beginPath(); y2.arc(cx2, ys2(D.lambda), 3.5, 0, TAU); y2.fill();
 }
 
 // ============================================================================================
