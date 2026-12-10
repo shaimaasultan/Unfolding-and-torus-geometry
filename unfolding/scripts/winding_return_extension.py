@@ -104,3 +104,20 @@ def append_winding_sections(*,story,p,h,eq,table):
     eq('C=D=0 &nbsp; if and only if &nbsp; ζ(1/2+a+iγ)=0, &nbsp; −1/2&lt;a&lt;1/2. &nbsp; (17.16)')
     p('The lattice oscillation uses the linear phase u<sub>n</sub>, while the exact balance test uses the logarithmic phases γ ln m. A common positive breathing factor applied to the display of the summed vector (C,D) preserves its zeros. Changing the weights of individual terms changes the sum and calls for a new identity before it can serve as a zeta-zero test.','small')
     p('Source for the lattice phase. Shaimaa Said Soltan, <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i>, Journal of Mathematics Research 18(2), 2026, Sections 8.2-8.3, p. 76. <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80">doi:10.5539/jmr.v18n2p45</a>.','small')
+
+    page('17.7. Folding, balance and well depth at a zeta zero')
+    p('The side-by-side demonstration uses s=x+iγ with x=1/2+a. In the fold-well torus, u=πa is the meridian angle, and a revolution angle v records the height γ. The reflection x↦1−x sends u to −u, so its fixed critical line x=1/2 maps to the gold outer equator. A point on the gold ring therefore has a=0 at every height.')
+    table([
+        ['View', 'Signature at a critical-line zero', 'Quantity shown'],
+        ['Folding', 'The point is on the gold outer equator.', 'a=0 and x=1/2, the fixed point of the reflection in that height slice.'],
+        ['Balance', 'The vector (C, −D) reaches the origin.', 'C=D=0 in the alternating sum of (17.15).'],
+        ['Well depth', 'The plotted well reaches its depth cap.', '|ξ(s)| vanishes and the ideal logarithmic depth diverges.'],
+    ],[82,192,230])
+    p('The alternating sum and completed zeta function are related by a factor M(s) that is nonzero in the critical strip.')
+    eq('η(s)=C−iD, &nbsp; ξ(s)=M(s)η(s), &nbsp; 0&lt;Re s&lt;1. &nbsp; (17.17)')
+    eq('M(s)=s(s−1)π<super>−s/2</super>Γ(s/2)/[2(1−2<super>1−s</super>)]. &nbsp; (17.18)')
+    p('In (17.18), Γ(s/2) is the Euler gamma function. The plotted well measures depth relative to the largest log magnitude on its height slice. Let L(γ)=max<sub>−1/2≤x′≤3/2</sub> log|ξ(x′+iγ)|.')
+    eq('d(x,γ)=L(γ)−log|ξ(x+iγ)|, &nbsp; plotted depth = min(d,6). &nbsp; (17.19)')
+    p('The balance shows signed cancellation, while the well shows vanishing magnitude. The factor M(s) can change the depth profile while preserving the common zeros of η and ξ in the critical strip.')
+    p(bold('Compare two heights at the same fold position.')+' At γ=14 and x=1/2, the sampled well bottom has depth about 2.04665. The balance components are C≈0.012221 and D≈0.252300. At the first detected zero, γ≈14.13472514, both components approach zero and the well reaches the display cap. Thus reaching the fold identifies the real coordinate, while simultaneous cancellation identifies the zero height.')
+    p('Demonstration file, <i>torus-fold-well-balance.html</i>. The shared height control synchronizes the two views. The scan starts at γ=0, brackets its first detected Hardy Z sign change in [14.125, 14.250] and refines the height before marking it on the equator. The well uses the depth convention from <i>geogebra_fold_well_torus.ggb</i>.','small')

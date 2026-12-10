@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeta balance and the torus fold well</title>
+<style>
+  :root{color-scheme:light;--ink:#192d39;--muted:#536571;--line:#ccd9e0;--paper:#eff4f6;--blue:#1c50ad;--gold:#9a5e10;--teal:#006c61}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 system-ui,sans-serif}
+  main{max-width:1360px;margin:auto;padding:28px clamp(12px,4vw,48px) 32px}
+  h1{font:600 clamp(2.1rem,4.3vw,3.65rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:0 0 9px}
+  h2,p{margin:0}
+  h2{font-size:1.04rem}
+  header p,.note{color:var(--muted)}
+  .scan,.panel{background:white;border:1px solid var(--line);border-radius:12px}
+  .scan{padding:11px 15px;margin:17px 0 12px}
+  .row{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center}
+  .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .panel{overflow:hidden;min-width:0}
+  .model{display:grid;gap:12px;align-content:start;min-width:0}
+  .explanation{margin:12px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:12px 15px}
+  .explanation p+p{margin-top:6px}
+  .panel-head{min-height:54px;padding:8px 14px;border-bottom:1px solid var(--line);justify-content:space-between}
+  .controls{padding:11px 14px 13px;border-top:1px solid var(--line)}
+  .controls .row+.row{margin-top:8px}
+  .note{font-size:.84rem;margin-top:7px}
+  button,input{font:inherit}
+  button{border:1px solid #b6c8d1;border-radius:7px;padding:5px 10px;color:var(--ink);background:white;cursor:pointer}
+  button:hover{background:#e9f2f5}
+  button.primary{background:#006c61;color:#fff;border-color:#006c61}
+  button:disabled{opacity:.48;cursor:default}
+  input[type=number]{width:6em;padding:4px 6px;border:1px solid #b6c8d1;border-radius:6px;color:inherit}
+  #heightValue{width:11em;font-variant-numeric:tabular-nums}
+  input[type=range],input[type=checkbox]{accent-color:#006c61}
+  label{display:inline-flex;align-items:center;gap:6px}
+  output,.formula{font-variant-numeric:tabular-nums}
+  .formula{font-size:.88rem;overflow-wrap:anywhere}
+  #scanStatus{display:block;min-height:1.45em;margin-top:7px;color:var(--teal);font-size:.88rem}
+  canvas{display:block;width:100%;height:clamp(230px,25vw,320px)}
+  #torus,#foldTorus{cursor:grab;touch-action:none}
+  #torus:active,#foldTorus:active{cursor:grabbing}
+  .key{font-size:.83rem;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:100%;margin-right:4px}
+  details{margin-top:12px;color:var(--muted);font-size:.88rem}
+  summary{cursor:pointer;color:var(--ink)}
+  details p{margin-top:6px}
+  @media(min-width:791px){.model{grid-row:span 2;grid-template-rows:subgrid}}
+  @media(max-width:790px){.views{grid-template-columns:1fr}canvas{height:285px}}
+</style>
+<main>
+  <header>
+    <h1>Zeta balance and the torus fold well</h1>
+    <p>Compare lattice phase and the balance vector with the completed zeta function’s well at the same height γ.</p>
+  </header>
+  <section class="scan" aria-label="Zero scan">
+    <div class="row">
+      <button id="scan" class="primary">Scan from height 0</button>
+      <button id="pauseScan" disabled>Pause scan</button>
+      <button id="case14">Compare at γ = 14</button>
+      <label>Height γ <input id="height" type="range" min="0" max="30" step=".001" value="0"></label>
+      <label>Exact γ <input id="heightValue" type="number" min="0" max="30" step="any" value="0"></label>
+    </div>
+    <output id="scanStatus" role="status">Ready to scan from γ = 0.</output>
+  </section>
+  <div class="views">
+    <div class="model">
+    <section class="panel" aria-labelledby="torusTitle">
+      <div class="panel-head row">
+        <h2 id="torusTitle">Lattice on the breathing torus</h2>
+        <button id="resetView">Reset view</button>
+      </div>
+      <canvas id="torus" tabindex="0" aria-label="Rotatable torus with blue lattice samples and gold reference samples. Drag or use arrow keys to rotate."></canvas>
+      <div class="controls">
+        <div class="row key"><span><i class="dot" style="background:#1c50ad"></i>Sample</span><span><i class="dot" style="background:#9a5e10"></i>Critical-line reference</span><span>Drag to rotate</span></div>
+        <div class="row">
+          <label>Offset a <input id="offset" type="number" min="-.49" max=".49" step=".01" value="0"></label>
+          <label>Lattice scale b <input id="spacing" type="number" min=".1" max="20" step=".1" value="1"></label>
+          <label><input id="breathing" type="checkbox" checked> Breathing</label>
+        </div>
+        <div class="row">
+          <button id="playSamples">Play samples</button>
+          <label>Step n <input id="sample" type="range" min="0" max="24" step="1" value="6"></label>
+          <output id="sampleNumber" for="sample"></output>
+        </div>
+        <p class="note">The points use a common display radius so the lattice phases stay visible. The exponential weight is reported below.</p>
+        <output class="formula" id="phaseRead" for="offset spacing sample"></output>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="balanceTitle">
+      <div class="panel-head row"><h2 id="balanceTitle">Cosine and sine balance</h2><span class="key">Endpoint (C, −D)</span></div>
+      <canvas id="balance" role="img" aria-label="Partial sums of the Euler-accelerated alternating zeta series in the complex plane"></canvas>
+      <div class="controls">
+        <div class="row">
+          <button id="playSum">Play partial sums</button>
+          <label>Euler terms <input id="terms" type="range" min="0" max="80" step="1" value="80"></label>
+          <output id="termNumber" for="terms"></output>
+        </div>
+        <p class="note">The path shows the selected partial sum. The numerical balance below uses all 80 terms. The scan sets a = 0.</p>
+        <output class="formula" id="balanceRead" for="heightValue offset"></output>
+      </div>
+    </section>
+    </div>
+    <div class="model">
+      <section class="panel" aria-labelledby="foldTitle">
+        <div class="panel-head row"><h2 id="foldTitle">Completed zeta fold well</h2><span class="key">Gold ring x = ½</span></div>
+        <canvas id="foldTorus" tabindex="0" aria-label="Rotatable torus with a gold critical-line equator and a blue fold-well slice"></canvas>
+        <div class="controls">
+          <div class="row key"><span><i class="dot" style="background:#9a5e10"></i>Critical line</span><span><i class="dot" style="background:#1c50ad"></i>Selected slice</span><span><i class="dot" style="background:#ae3932"></i>Detected zero</span></div>
+          <p class="note">Meridian u = π(x − ½). The revolution angle runs once around the ring as height goes from 0 to 30. Greater depth pulls the blue slice toward the tube centre.</p>
+          <output class="formula" id="foldRead"></output>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="sliceTitle">
+        <div class="panel-head row"><h2 id="sliceTitle">Well cross-section</h2><span class="key">Vertical scale −depth</span></div>
+        <canvas id="foldPlot" role="img" aria-label="Symmetric fold-well cross-section, with the selected real part marked in blue"></canvas>
+        <div class="controls">
+          <p class="note">The dashed line marks x = ½. Move offset a on the left to compare the same x = ½ + a in both plots. Depth is capped at 6 for display.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+  <section class="explanation" aria-labelledby="connectionTitle">
+    <h2 id="connectionTitle">How the views connect</h2>
+    <p>At a = 0 the lattice samples lock and the selected real part is on the gold ring. At γ = 14 the well is deepest there, while the balance vector stays away from the origin.</p>
+    <p>The vector length is |η(s)| = √(C² + D²). The right-hand well uses |ξ(s)| = |M(s)|·|η(s)|, where M(s) is the zeta completion factor divided by the eta factor. It changes the well’s shape and is nonzero in the critical strip, so both functions vanish at the same points there.</p>
+    <p>When the scan finds a zero, the balance vector reaches the origin to numerical precision and the well hits its display cap. The red point marks the detected height on the gold ring.</p>
+  </section>
+  <details>
+    <summary>Equations and numerical method</summary>
+    <p>The blue angle is uₙ = n(½ + a)/b, while the gold reference uses n/(2b). Their phase difference is na/b. The plotted points use revolution angle 2πn/13. The unscaled lattice amplitude is exp(−γn/b).</p>
+    <p>The complex sum η(½ + a + iγ) = C − iD equals (1 − 2<sup>1−s</sup>)ζ(s) at s = ½ + a + iγ. Both components vanish at a zeta zero. The display uses Euler acceleration of the alternating series. The common positive breathing factor 1 + ½ cos(2S) scales the drawing and preserves zeros of the balance vector.</p>
+    <p>The scan evaluates Hardy Z at intervals of ⅛, then bisects the first detected sign change and checks both balance components. This is a numerical sign-change scan with a finite step. It does not certify that a zero without a sign change, or two zeros inside one step, would be detected.</p>
+    <p>The well uses d(x,γ) = max log|ξ(x′ + iγ)| − log|ξ(x + iγ)| on a uniform grid from x′ = −½ to 3/2. The radius is 1 − 0.85[1 − exp(−min(d,6)/1.5)]. This follows the fold-well GeoGebra construction with a height range shared by the scan.</p>
+    <p>In 0 &lt; Re s &lt; 1, M(s) = s(s−1)π<sup>−s/2</sup>Γ(s/2) / [2(1−2<sup>1−s</sup>)]. In the gravity model, K = 2π/√Im τ<sub>start</sub> is the wavenumber that drives the Bessel time law for B(t).</p>
+  </details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tau = 2 * Math.PI;
+const colors = {blue:'#1c50ad', gold:'#9a5e10', teal:'#006c61', muted:'#536571', grid:'#cfdae1'};
+const count = 80;
+const binomialWeights = [[.5]];
+for (let k=1; k<count; k++) {
+  const last = binomialWeights[k-1];
+  binomialWeights.push(Array.from({length:k+1}, (_,j) => ((last[j] ?? 0)-(last[j-1] ?? 0))/2));
+}
+const logs = Array.from({length:count}, (_,j) => Math.log(j+1));
+
+// Euler transformation of the alternating Dirichlet series.
+function eta(sigma, gamma, includePath=false, derivative=false) {
+  const re = [], im = [];
+  for (const log of logs) {
+    const magnitude = Math.exp(-sigma*log)*(derivative ? -log : 1), angle = -gamma*log;
+    re.push(magnitude*Math.cos(angle));
+    im.push(magnitude*Math.sin(angle));
+  }
+  let x=0, y=0;
+  const path = includePath ? [[0,0]] : null;
+  for (const row of binomialWeights) {
+    let dx=0, dy=0;
+    for (let j=0; j<row.length; j++) {
+      dx += row[j]*re[j];
+      dy += row[j]*im[j];
+    }
+    x += dx;
+    y += dy;
+    if (path) path.push([x,y]);
+  }
+  return {x,y,path};
+}
+
+// Complex logarithm of Γ on the right half-plane, using Lanczos coefficients.
+const lanczos = [676.5203681218851,-1259.1392167224028,771.3234287776531,
+  -176.6150291621406,12.507343278686905,-.13857109526572012,
+  .000009984369578019572,.00000015056327351493116];
+function logGamma(real, im) {
+  const re=real-1;
+  let sumRe=.99999999999980993, sumIm=0;
+  lanczos.forEach((coefficient,j) => {
+    const x=re+j+1, denominator=x*x+im*im;
+    sumRe += coefficient*x/denominator;
+    sumIm -= coefficient*im/denominator;
+  });
+  const x=re+7.5;
+  const logRadius=Math.log(Math.hypot(x,im)), arg=Math.atan2(im,x);
+  return {
+    re:.5*Math.log(tau)+(re+.5)*logRadius-im*arg-x+Math.log(Math.hypot(sumRe,sumIm)),
+    im:(re+.5)*arg+im*logRadius-im+Math.atan2(sumIm,sumRe)
+  };
+}
+
+function etaFactor(sigma,gamma) {
+  const phase=gamma*Math.LN2, scale=2**(1-sigma);
+  return {re:1-scale*Math.cos(phase),im:scale*Math.sin(phase)};
+}
+
+function hardyZ(gamma) {
+  const value=eta(.5,gamma), {re:a,im:b}=etaFactor(.5,gamma);
+  const norm=a*a+b*b;
+  const re=(value.x*a+value.y*b)/norm, im=(value.y*a-value.x*b)/norm;
+  const phase=logGamma(.25,gamma/2).im-gamma/2*Math.log(Math.PI);
+  return re*Math.cos(phase)-im*Math.sin(phase);
+}
+
+let gamma=0, clock=1, azimuth=-.46, tilt=.76, lastFrame=0;
+let samplesPlaying=false, sumPlaying=false, sampleElapsed=0, sumElapsed=0;
+let scan=null, balanceCache=null, foldCache=null, detectedHeight=null;
+const scanStep=1/8;
+const display = new Intl.NumberFormat('en-US',{maximumSignificantDigits:9});
+const fmt = value => Math.abs(value)<1e-4 && value!==0 ? value.toExponential(4) : display.format(value);
+
+function sanitize(id) {
+  const input=$(id), num=input.valueAsNumber;
+  return Number.isFinite(num) ? Math.max(Number(input.min),Math.min(Number(input.max),num)) : Number(input.defaultValue);
+}
+function setHeight(value, precise=false) {
+  gamma=value;
+  $('height').value=String(value);
+  $('heightValue').value=precise ? value.toFixed(15).replace(/0+$/,'').replace(/\.$/,'') : String(value);
+}
+function finishScan(message) {
+  scan=null;
+  $('scanStatus').textContent=message;
+  $('pauseScan').disabled=true;
+  $('pauseScan').textContent='Pause scan';
+}
+
+function startScan() {
+  $('offset').value='0';
+  $('terms').value=String(count);
+  stopSum();
+  setHeight(0);
+  detectedHeight=null;
+  scan={lower:0,zLower:hardyZ(0),paused:false,elapsed:0};
+  $('pauseScan').disabled=false;
+  $('pauseScan').textContent='Pause scan';
+  $('scanStatus').textContent='Scanning from γ = 0 at intervals of 0.125.';
+}
+
+function scanNext() {
+  const lower=scan.lower, upper=lower+scanStep, zLower=scan.zLower;
+  const zUpper=hardyZ(upper);
+  if (!Number.isFinite(zUpper) || !Number.isFinite(zLower)) {
+    finishScan('Scan stopped because a numerical evaluation was non-finite.');
+    return;
+  }
+  if (zLower*zUpper<=0) {
+    let lo=lower, hi=upper, signValue=zLower;
+    for (let iteration=0; iteration<46; iteration++) {
+      const mid=(lo+hi)/2, value=hardyZ(mid);
+      if ((value>0)===(signValue>0)) { lo=mid; signValue=value; }
+      else hi=mid;
+    }
+    const root=zLower===0 ? lower : zUpper===0 ? upper : (lo+hi)/2;
+    const balance=eta(.5,root);
+    const residual=Math.hypot(balance.x,balance.y);
+    setHeight(root,true);
+    if(residual<1e-9) detectedHeight=root;
+    const prefix=residual<1e-9 ? 'First detected zero' : 'Candidate needs a higher-precision check';
+    finishScan(prefix+' at γ ≈ '+root.toFixed(12)+' · bracket ['+lower.toFixed(3)+', '+upper.toFixed(3)+'] · |η| = '+fmt(residual));
+    return;
+  }
+  setHeight(upper);
+  if (upper>=Number($('height').max)) {
+    finishScan('No sign-change bracket found in the scanned range.');
+    return;
+  }
+  scan.lower=upper;
+  scan.zLower=zUpper;
+  $('scanStatus').textContent='Scanning γ = '+upper.toFixed(3)+' · Hardy Z = '+fmt(zUpper);
+}
+
+function canvasSize(id) {
+  const canvas=$(id), width=canvas.clientWidth, height=canvas.clientHeight;
+  const density=window.devicePixelRatio || 1;
+  const pixelsX=Math.round(width*density), pixelsY=Math.round(height*density);
+  if(canvas.width!==pixelsX || canvas.height!==pixelsY) {
+    canvas.width=pixelsX;
+    canvas.height=pixelsY;
+  }
+  const context=canvas.getContext('2d');
+  context.setTransform(density,0,0,density,0,0);
+  context.clearRect(0,0,width,height);
+  return {context,width,height};
+}
+function stroke(c,points,color,width=1) {
+  if (!points.length) return;
+  c.beginPath();
+  points.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+  c.strokeStyle=color;
+  c.lineWidth=width;
+  c.lineJoin='round';
+  c.lineCap='round';
+  c.stroke();
+}
+function dot(c,[x,y],color,size=4,ring='#fff',line=1) {
+  c.beginPath();
+  c.arc(x,y,size,0,tau);
+  if (color) { c.fillStyle=color; c.fill(); }
+  c.strokeStyle=ring;
+  c.lineWidth=line;
+  c.stroke();
+}
+
+const R=2.15, tube=.67;
+function torusPoint(u,v,radius,major) {
+  const radial=major+radius*Math.cos(u);
+  return [radial*Math.cos(v),radial*Math.sin(v),radius*Math.sin(u)];
+}
+const grid = [];
+for(let i=0; i<12; i++) {
+  grid.push(Array.from({length:97},(_,j) => [i*tau/12,j*tau/96]));
+  grid.push(Array.from({length:73},(_,j) => [j*tau/72,i*tau/12]));
+}
+const mesh = [];
+for(let i=0; i<32; i++) for(let j=0; j<56; j++) {
+  const u=i*tau/32, U=(i+1)*tau/32, v=j*tau/56, V=(j+1)*tau/56;
+  mesh.push({angles:[[u,v],[U,v],[U,V],[u,V]], light:Math.sin((u+U)/2)});
+}
+
+function drawSurface(id,radius,major) {
+  const {context:c,width,height}=canvasSize(id);
+  const scale=Math.min(width/(2*major+2.7),height/(1.6*major+2.5));
+  const cosA=Math.cos(azimuth), sinA=Math.sin(azimuth), cosT=Math.cos(tilt), sinT=Math.sin(tilt);
+  const project=([x,y,z]) => {
+    const px=x*cosA-y*sinA, depth=x*sinA+y*cosA;
+    return [width/2+px*scale,height/2-(z*cosT+depth*sinT)*scale,-depth*cosT+z*sinT];
+  };
+  const at=([u,v,r=radius]) => project(torusPoint(u,v,r,major));
+  const tiles=mesh.map(({angles,light}) => {
+    const points=angles.map(at), depth=points.reduce((sum,p)=>sum+p[2],0)/points.length;
+    return {points,light,depth};
+  }).sort((a,b)=>a.depth-b.depth);
+  for(const {points,light} of tiles) {
+    c.beginPath();
+    points.forEach(([x,y],i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+    c.closePath();
+    c.fillStyle='rgba(87,139,165,'+(.1+.035*light)+')';
+    c.fill();
+  }
+  grid.forEach(line => stroke(c,line.map(at),'rgba(89,132,154,.36)',.7));
+  return {c,at};
+}
+
+function drawTorus(a,b,n,scaleFactor) {
+  const {c,at}=drawSurface('torus',tube*scaleFactor,R);
+  const points=[];
+  for(let k=0; k<=n; k++) {
+    const v=tau*k/13, phase=k*(.5+a)/b, reference=k*.5/b;
+    const point=at([phase,v]), ref=at([reference,v]);
+    if(k===n) {
+      const arc=Array.from({length:33},(_,j) => at([reference+(phase-reference)*j/32,v]));
+      stroke(c,arc,colors.teal,2);
+    }
+    points.push({point,ref,current:k===n});
+  }
+  for(const {point,ref,current} of points) {
+    dot(c,ref,null,current ? 9 : 5.5,colors.gold,current ? 2.5 : 1.5);
+    dot(c,point,colors.blue,current ? 5.5 : 3.4);
+  }
+}
+
+function xiLogMagnitude(x,height) {
+  // ξ(s) = ξ(1-s) and conjugation allow evaluation at Re s ≥ 1/2 and height ≥ 0.
+  const sigma=.5+Math.abs(x-.5);
+  if (sigma===1 && height===0) return -Math.LN2;
+  const factor=etaFactor(sigma,height);
+  let factorNorm=Math.hypot(factor.re,factor.im), value;
+  if (factorNorm<1e-11) {
+    // The eta-factor zeros away from the zeta pole are removable.
+    value=eta(sigma,height,false,true);
+    factorNorm=Math.LN2*2**(1-sigma);
+  } else {
+    value=eta(sigma,height);
+  }
+  return Math.log(Math.hypot(value.x,value.y))-Math.log(factorNorm)-Math.LN2
+    +Math.log(Math.hypot(sigma,height))+Math.log(Math.hypot(sigma-1,height))
+    -sigma/2*Math.log(Math.PI)+logGamma(sigma/2,height/2).re;
+}
+
+function foldProfile(height) {
+  const half=Array.from({length:41},(_,j)=>xiLogMagnitude(.5+j/40,height));
+  const top=Math.max(...half);
+  return {top,points:Array.from({length:81},(_,j)=>({
+    x:-.5+j/40, depth:top-half[Math.abs(j-40)]
+  }))};
+}
+
+const depthCap=6;
+const foldRadius=depth=>1-.85*(1-Math.exp(-Math.min(depth,depthCap)/1.5));
+const foldAngle=height=>tau*height/Number($('height').max);
+let foldDrawKey='';
+function drawFold(a) {
+  if (!foldCache || foldCache.height!==gamma) foldCache={height:gamma,...foldProfile(gamma)};
+  const torus=$('foldTorus'), plot=$('foldPlot');
+  const key=[gamma,a,azimuth,tilt,detectedHeight,torus.clientWidth,torus.clientHeight,plot.clientWidth,plot.clientHeight,window.devicePixelRatio].join(':');
+  if (key===foldDrawKey) return;
+  foldDrawKey=key;
+  const selectedX=.5+a, logXi=xiLogMagnitude(selectedX,gamma), depth=foldCache.top-logXi;
+  const {c:surface,at}=drawSurface('foldTorus',1,3);
+  const v=foldAngle(gamma);
+  const ring=Array.from({length:145},(_,i)=>at([0,i*tau/144]));
+  stroke(surface,ring,colors.gold,3.2);
+  const slice=foldCache.points.map(p=>at([Math.PI*(p.x-.5),v,foldRadius(p.depth)]));
+  stroke(surface,slice,colors.blue,2.7);
+  dot(surface,at([Math.PI*a,v,foldRadius(depth)]),colors.blue,5.2);
+  if (detectedHeight!==null) dot(surface,at([0,foldAngle(detectedHeight)]),'#ae3932',5.7);
+
+  const {context:c,width,height}=canvasSize('foldPlot');
+  const x=value=>42+(value+.5)/2*(width-62);
+  const y=down=>23+Math.min(down,depthCap)/depthCap*(height-54);
+  c.font='12px system-ui';
+  c.fillStyle=colors.muted;
+  c.textAlign='right';
+  for(let d=0;d<=depthCap;d++) {
+    stroke(c,[[42,y(d)],[width-20,y(d)]],d===0 ? '#8194a1' : '#e4ecf0');
+    c.fillText(d===0 ? '0' : '−'+d,35,y(d)+4);
+  }
+  c.textAlign='center';
+  for (const real of [-.5,0,.5,1,1.5]) c.fillText(String(real),x(real),height-13);
+  c.setLineDash([5,4]);
+  stroke(c,[[x(.5),y(0)],[x(.5),y(depthCap)]],colors.gold,1.3);
+  c.setLineDash([]);
+  stroke(c,foldCache.points.map(p=>[x(p.x),y(p.depth)]),colors.blue,2.5);
+  dot(c,[x(selectedX),y(depth)],colors.blue,5.2);
+  c.textAlign='left';
+  c.fillStyle=colors.muted;
+  c.fillText('−depth',42,14);
+  c.textAlign='right';
+  c.fillText('x',width-6,height-4);
+  const minimum=foldCache.points.reduce((deepest,p)=>p.depth>deepest.depth ? p : deepest);
+  $('foldRead').textContent='x = '+fmt(selectedX)+' · |ξ| = '+fmt(Math.exp(logXi))
+    +' · depth '+(depth>depthCap ? '≥ 6 (capped)' : fmt(depth))
+    +' · sampled bottom x = '+fmt(minimum.x);
+}
+
+function drawBalance(path, terms, scaleFactor) {
+  const {context:c,width,height}=canvasSize('balance');
+  const span=Math.max(.12, ...path.map(([x,y])=>Math.max(Math.abs(x),Math.abs(y))))*1.65;
+  const scale=Math.min(width-62,height-56)/(2*span);
+  const ox=width/2, oy=height/2;
+  const project=([x,y])=>[ox+x*scale*scaleFactor,oy-y*scale*scaleFactor];
+  const interval=span/3;
+  for(let i=-3;i<=3;i++) {
+    const x=ox+i*interval*scale, y=oy+i*interval*scale;
+    stroke(c,[[x,oy-span*scale],[x,oy+span*scale]],i ? '#e4ecf0' : '#8194a1');
+    stroke(c,[[ox-span*scale,y],[ox+span*scale,y]],i ? '#e4ecf0' : '#8194a1');
+  }
+  c.fillStyle=colors.muted;
+  c.font='13px system-ui';
+  c.fillText('C',ox+span*scale+9,oy+4);
+  c.fillText('−D',ox+8,oy-span*scale-7);
+  c.fillText('0',ox+7,oy+16);
+  stroke(c,path.slice(0,terms+1).map(project),colors.teal,2.6);
+  const point=project(path[terms]);
+  stroke(c,[point,[point[0],oy]],'#776a96',1);
+  stroke(c,[point,[ox,point[1]]],'#776a96',1);
+  dot(c,point,colors.teal,5.8);
+}
+
+function render() {
+  const a=sanitize('offset'), b=sanitize('spacing');
+  const n=Number($('sample').value), terms=Number($('terms').value);
+  const breath=$('breathing').checked ? 1+.5*Math.cos(2*clock) : 1;
+  if (!balanceCache || balanceCache.a!==a || balanceCache.gamma!==gamma) {
+    balanceCache={a,gamma,...eta(.5+a,gamma,true)};
+  }
+  drawTorus(a,b,n,breath);
+  drawBalance(balanceCache.path,terms,breath);
+  drawFold(a);
+  const gap=a*n/b;
+  $('sampleNumber').textContent=String(n);
+  $('phaseRead').textContent='cos(Δu) − 1 = '+fmt(Math.cos(gap)-1)+' · sin(Δu) = '+fmt(Math.sin(gap))
+    +' · weight '+fmt(Math.exp(-gamma*n/b))+' · λ = '+breath.toFixed(3);
+  $('termNumber').textContent=terms+' / '+count;
+  $('balanceRead').textContent='C = '+fmt(balanceCache.x)+' · D = '+fmt(-balanceCache.y)
+    +' · |η| = '+fmt(Math.hypot(balanceCache.x,balanceCache.y));
+}
+
+function stopSum() {
+  sumPlaying=false;
+  $('playSum').textContent='Play partial sums';
+}
+function stopSamples() {
+  samplesPlaying=false;
+  $('playSamples').textContent='Play samples';
+}
+$('scan').addEventListener('click',startScan);
+$('case14').addEventListener('click',()=>{
+  $('offset').value='0';
+  $('terms').value=String(count);
+  stopSum();
+  manualHeight(14);
+});
+$('pauseScan').addEventListener('click',()=>{
+  if (!scan) return;
+  scan.paused=!scan.paused;
+  $('pauseScan').textContent=scan.paused ? 'Resume scan' : 'Pause scan';
+  if (scan.paused) $('scanStatus').textContent='Scan paused at γ = '+gamma.toFixed(3)+'.';
+});
+function manualHeight(value) {
+  finishScan('Manual height · scan the critical line to search for a zero.');
+  setHeight(value);
+}
+$('height').addEventListener('input',()=>manualHeight(Number($('height').value)));
+$('heightValue').addEventListener('change',()=>manualHeight(sanitize('heightValue')));
+$('offset').addEventListener('change',()=>{
+  $('offset').value=String(sanitize('offset'));
+  if(scan) finishScan('Offset changed · scan the critical line to restart at a = 0.');
+});
+$('spacing').addEventListener('change',()=>$('spacing').value=String(sanitize('spacing')));
+$('sample').addEventListener('input',stopSamples);
+$('terms').addEventListener('input',stopSum);
+$('playSamples').addEventListener('click',()=>{
+  if(samplesPlaying) { stopSamples(); return; }
+  $('sample').value='0';
+  sampleElapsed=0;
+  samplesPlaying=true;
+  $('playSamples').textContent='Pause samples';
+});
+$('playSum').addEventListener('click',()=>{
+  if(sumPlaying) { stopSum(); return; }
+  $('terms').value='0';
+  sumElapsed=0;
+  sumPlaying=true;
+  $('playSum').textContent='Pause partial sums';
+});
+
+let drag=null;
+function rotate(dx,dy) {
+  azimuth+=dx;
+  tilt=Math.max(-1.5,Math.min(1.5,tilt+dy));
+}
+for (const torusCanvas of [$('torus'),$('foldTorus')]) {
+  torusCanvas.addEventListener('pointerdown',event=>{
+    if(drag) return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    torusCanvas.setPointerCapture(event.pointerId);
+  });
+  torusCanvas.addEventListener('pointermove',event=>{
+    if(drag?.id!==event.pointerId) return;
+    rotate((event.clientX-drag.x)*.012,(event.clientY-drag.y)*.012);
+    drag.x=event.clientX;
+    drag.y=event.clientY;
+  });
+  torusCanvas.addEventListener('lostpointercapture',()=>drag=null);
+  torusCanvas.addEventListener('keydown',event=>{
+    const shifts={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,.14],ArrowDown:[0,-.14]};
+    if(!shifts[event.key]) return;
+    event.preventDefault();
+    rotate(...shifts[event.key]);
+  });
+}
+$('resetView').addEventListener('click',()=>{azimuth=-.46;tilt=.76;});
+
+function animate(now) {
+  const elapsed=Math.min(60,lastFrame ? now-lastFrame : 0);
+  lastFrame=now;
+  if ($('breathing').checked) clock+=elapsed/1000;
+  if(samplesPlaying) {
+    sampleElapsed+=elapsed;
+    if (sampleElapsed>=260) {
+      sampleElapsed-=260;
+      const n=Number($('sample').value)+1;
+      $('sample').value=String(n);
+      if(n>=Number($('sample').max)) stopSamples();
+    }
+  }
+  if(sumPlaying) {
+    sumElapsed+=elapsed;
+    if (sumElapsed>=36) {
+      sumElapsed-=36;
+      const terms=Number($('terms').value)+1;
+      $('terms').value=String(terms);
+      if(terms>=count) stopSum();
+    }
+  }
+  if(scan && !scan.paused) {
+    scan.elapsed+=elapsed;
+    if(scan.elapsed>=35) {
+      scan.elapsed-=35;
+      scanNext();
+    }
+  }
+  render();
+  requestAnimationFrame(animate);
+}
+requestAnimationFrame(animate);
+</script>
+</html>
