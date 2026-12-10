@@ -121,3 +121,13 @@ def append_winding_sections(*,story,p,h,eq,table):
     p('The balance shows signed cancellation, while the well shows vanishing magnitude. The factor M(s) can change the depth profile while preserving the common zeros of η and ξ in the critical strip.')
     p(bold('Compare two heights at the same fold position.')+' At γ=14 and x=1/2, the sampled well bottom has depth about 2.04665. The balance components are C≈0.012221 and D≈0.252300. At the first detected zero, γ≈14.13472514, both components approach zero and the well reaches the display cap. Thus reaching the fold identifies the real coordinate, while simultaneous cancellation identifies the zero height.')
     p('Demonstration file, <i>torus-fold-well-balance.html</i>. The shared height control synchronizes the two views. The scan starts at γ=0, brackets its first detected Hardy Z sign change in [14.125, 14.250] and refines the height before marking it on the equator. The well uses the depth convention from <i>geogebra_fold_well_torus.ggb</i>.','small')
+
+    page('Gold equator and folded well')
+    screenshot=assets/'fold-well-geogebra-height-14.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=490,height=490*hh/w))
+    p('Figure 8d. Author’s GeoGebra view at γ=14. The gold outer equator is the fold-fixed line x=1/2. The two sides of the blue well profile on the left reflect across the dashed gold line. On the torus, the blue slice bends inward at the well bottom. At this height the depth is finite. The red dots mark known zero heights on the gold equator.','caption')
+    screenshot=assets/'fold-well-html-first-zero.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=490,height=490*hh/w))
+    p('Figure 8e. Side-by-side HTML view at the first zero detected by the scan, γ≈14.13472514. The red point on the gold ring records the height. The blue well profile reaches the plotted cap at x=1/2, and the green balance vector ends at the origin to browser precision.','caption')

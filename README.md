@@ -8,7 +8,7 @@ This project explores a complex-plane transformation as circular motion with a t
 
 - [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
 
-- [Read the expanded 89-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.5–17.7 connect torus breathing, lattice sampling, zeta balance, and well depth.
+- [Read the expanded 90-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.5–17.7 connect torus breathing, lattice sampling, zeta balance, and well depth. Section 17.7 includes both fold-well screenshots.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the standalone HTML torus model](unfolding/html/torus-loop.html) and open it in a browser to explore the original Z trajectory and critical-line crossings.
