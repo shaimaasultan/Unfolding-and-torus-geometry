@@ -135,3 +135,31 @@ def append_winding_sections(*,story,p,h,eq,table):
     w,hh=ImageReader(str(screenshot)).getSize()
     story.append(Image(str(screenshot),width=490,height=490*hh/w))
     p('Figure 8e. Side-by-side HTML view at the first zero detected by the scan, γ≈14.13472514. The red point on the gold ring records the height. The blue well profile reaches the plotted cap at x=1/2, and the green balance vector ends at the origin to browser precision.','caption')
+
+    page('17.8. Theorem 11 in both directions and a scan from height zero')
+    p('The height map from Section 17.5 can be evaluated in either direction. Write c=cot(a/2). The forward map is Γ(a)=c(c+1), while solving that quadratic for a positive height γ gives')
+    eq('c<sub>+</sub>=(√(1+4γ)−1)/2, &nbsp; a<sub>+</sub>=2 arctan(1/c<sub>+</sub>), &nbsp; 0&lt;a<sub>+</sub>&lt;π. &nbsp; (17.21)')
+    p('The map is strictly decreasing on 0&lt;a&lt;π, since c decreases from +∞ to 0 and c(c+1) increases with c there. Each positive height therefore has exactly one principal parameter on this interval. Checking whether the height is a zeta zero requires the separate balance test C=D=0 from (17.16).')
+    p('Figure 5 of the kernel-lattice paper illustrates inversion. The code shown uses γ≈21.022039638772, the second positive zero height, although the caption calls it the first. The two screenshots below use that same example and show the round trip.')
+    for name, caption in (
+        ('inverse', 'Figure 8f. Height to lattice parameter. Entering γ≈21.022039638772 returns the principal a≈0.477101247656.'),
+        ('forward', 'Figure 8g. Lattice parameter to height. Entering a≈0.477101247656 returns the same height within numerical precision.'),
+    ):
+        screenshot=assets/f'theorem11-{name}.png'
+        w,hh=ImageReader(str(screenshot)).getSize()
+        story.append(Image(str(screenshot),width=490,height=490*hh/w))
+        p(caption,'caption')
+    p('The standalone browser demonstration is <i>theorem-11-lattice-map.html</i>. The companion Python script <i>theorem11_lattice_map.py</i> uses mpmath and reports the map residual, the zeta balance residual and both root families. Example commands follow.','small')
+    p('<font name="Courier">python scripts/theorem11_lattice_map.py height 21.022039638771555<br/>'
+      'python scripts/theorem11_lattice_map.py parameter 0.4771012476556057<br/>'
+      'python scripts/theorem11_lattice_map.py scan --first</font>','small')
+    p('Source for the parameter map and the example. Shaimaa Said Soltan, <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i>, Journal of Mathematics Research 18(2), 2026, Theorem 11 and Figures 5-6, pp. 81-83. <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80">doi:10.5539/jmr.v18n2p45</a>.','small')
+
+    page('The zero scan and its periodic parameter copies')
+    screenshot=assets/'theorem11-scan.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=490,height=490*hh/w))
+    p('Figure 8h. The scan starts at γ=0 and detects six sign-change zeros through γ=40. The selected first crossing appears on the Hardy Z plot at right. On the left, the dashed height line intersects the principal green branch and its blue 2π copies. The orange markers solve the same height equation on the excluded negative-cotangent branch.','caption')
+    p('The scan samples Hardy Z on the critical line in steps of 1/8. It refines the first bracket [14.125, 14.250] by bisection and checks the alternating-sum residual at γ≈14.134725141735. It starts without a target zero height. A finite sign-change scan can miss zeros if the sampled signs agree on both sides of an interval.')
+    eq('Γ(a<sub>+</sub>+2πk)=Γ(a<sub>+</sub>)=γ, &nbsp; k integer. &nbsp; (17.22)')
+    p('At the first detected height, the principal parameter is a<sub>+</sub>≈0.589696164586. Its next two periodic representatives are approximately 6.872881471765 and 13.156066778945. All three satisfy the positive-cotangent sign condition and represent one height. The principal interval (0,π) selects the first representative. The complementary quadratic root c<sub>−</sub>=−1−c<sub>+</sub> gives the excluded family, whose first representative is a<sub>−</sub>≈5.825443778997. This separates periodic copies of a single height from distinct zeta zeros found by the scan.')

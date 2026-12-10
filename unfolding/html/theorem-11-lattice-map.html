@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theorem 11 | Lattice map and zeta-zero scan</title>
+<style>
+  :root{color-scheme:light;--ink:#1c2b35;--muted:#51646e;--paper:#f2f5f4;--line:#cfdad9;--green:#006853;--blue:#2553a7;--ochre:#a85b21}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+  main{max-width:1420px;margin:auto;padding:26px clamp(12px,4vw,48px) 30px}
+  h1{font:600 clamp(2rem,4.3vw,3.65rem)/1.07 Georgia,serif;margin:0 0 8px;letter-spacing:-.038em}
+  h2,p{margin:0}
+  h2{font-size:1rem}
+  header p,.note{color:var(--muted)}
+  button,input{font:inherit}
+  button{cursor:pointer;border:1px solid #bacac8;border-radius:7px;background:white;color:var(--ink);padding:5px 10px}
+  button:hover{background:#eaf2f0}
+  button:disabled{cursor:default;opacity:.45}
+  button.primary{background:var(--green);border-color:var(--green);color:white}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  input[type=number]{padding:5px 6px;width:11em;border:1px solid #bacac8;border-radius:6px}
+  input[type=checkbox]{accent-color:var(--green)}
+  .row,form,label{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  label{gap:7px}
+  .box{min-width:0;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .controls{padding:12px 14px;margin:16px 0 12px}
+  .controls .row+.row{margin-top:10px}
+  .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .head{padding:9px 14px;min-height:50px;border-bottom:1px solid var(--line);justify-content:space-between}
+  canvas{display:block;width:100%;height:clamp(270px,29vw,365px)}
+  .content{padding:10px 14px 12px}
+  .note{font-size:.85rem;margin-top:6px}
+  .data{font-variant-numeric:tabular-nums;font-size:.9rem}
+  #result,#scanStatus{display:block;color:var(--green);margin-top:8px;min-height:1.45em}
+  .swatch{display:inline-block;width:10px;height:10px;border-radius:100%;margin-right:5px}
+  .table-wrap{overflow:auto;max-height:222px}
+  table{border-collapse:collapse;width:100%;text-align:left;font-variant-numeric:tabular-nums;font-size:.86rem}
+  th,td{padding:5px 7px;border-bottom:1px solid var(--line)}
+  th{position:sticky;top:0;background:white}
+  td button{padding:2px 5px}
+  details{margin-top:13px;font-size:.88rem;color:var(--muted)}
+  summary{cursor:pointer;color:var(--ink)}
+  details p{margin-top:6px}
+  @media(max-width:760px){.views{grid-template-columns:1fr}}
+</style>
+<main>
+  <header>
+    <h1>Theorem 11 lattice map</h1>
+    <p>Convert between the lattice parameter <i>a</i> and height <i>γ</i>, then use a zeta evaluation or a scan to identify a zero.</p>
+  </header>
+  <section class="controls box" aria-label="Map and scan controls">
+    <div class="row">
+      <form id="heightForm"><label>Height γ <input id="height" type="number" min="0" step="any" value="14" required></label><button>Find a from γ</button></form>
+      <form id="parameterForm"><label>Parameter a <input id="parameter" type="number" step="any" required></label><button>Find γ from a</button></form>
+    </div>
+    <div class="row">
+      <button class="primary" id="firstScan">Find first zero from 0</button>
+      <button id="fullScan">Scan 0 to 40</button>
+      <button id="pause" disabled>Pause</button>
+    </div>
+    <output class="data" id="result" role="status"></output>
+  </section>
+  <div class="views">
+    <section class="box" aria-labelledby="mapTitle">
+      <div class="head row"><h2 id="mapTitle">Height map Γ(a)</h2><label><input id="other" type="checkbox" checked> Show excluded branch</label></div>
+      <canvas id="mapPlot" role="img" aria-label="Graph of Gamma of a with the selected height and periodic images"></canvas>
+      <div class="content">
+        <div class="row note"><span><i class="swatch" style="background:#006853"></i>Principal</span><span><i class="swatch" style="background:#2553a7"></i>2π copies</span><span><i class="swatch" style="background:#a85b21"></i>cot(a/2) &lt; 0</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Root of Γ(a) = γ</th><th>a (radians)</th><th>Branch</th></tr></thead><tbody id="images"></tbody></table></div>
+      </div>
+    </section>
+    <section class="box" aria-labelledby="scanTitle">
+      <div class="head row"><h2 id="scanTitle">Hardy Z scan on the critical line</h2></div>
+      <canvas id="scanPlot" role="img" aria-label="Hardy Z against height with the first detected sign changes marked"></canvas>
+      <div class="content">
+        <output class="data" id="scanStatus" role="status">The scan starts at height 0 and uses steps of ⅛.</output>
+        <div class="table-wrap"><table><thead><tr><th>Detected height γ</th><th>Bracket</th><th>Principal a</th></tr></thead><tbody id="found"><tr><td colspan="3">Run a scan to find a height.</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </div>
+  <details open>
+    <summary>How the two directions and the scan fit together</summary>
+    <p>Write c = cot(a/2). The forward map is Γ(a) = c(c+1). For γ &gt; 0, solve c(c+1) = γ with c &gt; 0 and use a = 2 arctan(1/c) to obtain the principal representative in (0, π). Its periodic copies a + 2πk satisfy the same equation and the same cotangent sign condition. The second quadratic root has c &lt; 0 and is excluded on the paper’s branch.</p>
+    <p>The inverse accepts every positive height. The zero check evaluates the alternating zeta sum η(½ + iγ) independently in the range 0 to 40. The scan finds sign changes of Hardy Z on a grid and refines them without stored zero heights. Its finite step gives a numerical search for sign-changing zeros.</p>
+    <p>Source: Shaimaa Said Soltan, <i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i>, Theorem 11 and Figures 5–6, printed pp. 81–83. The code pictured in Figure 5 uses γ ≈ 21.02204, the second zero height. Figure 6 illustrates the first height and its periodic roots.</p>
+  </details>
+</main>
+<script>
+'use strict';
+const $ = id=>document.getElementById(id);
+const tau=2*Math.PI, maxHeight=40, step=1/8;
+const colors={ink:'#51646e',line:'#dce5e4',green:'#006853',blue:'#2553a7',ochre:'#a85b21'};
+
+const count = 80;
+const binomialWeights = [[.5]];
+for (let k=1; k<count; k++) {
+  const last = binomialWeights[k-1];
+  binomialWeights.push(Array.from({length:k+1}, (_,j) => ((last[j] ?? 0)-(last[j-1] ?? 0))/2));
+}
+const logs = Array.from({length:count}, (_,j) => Math.log(j+1));
+
+// Euler transformation of the alternating Dirichlet series.
+function eta(sigma, gamma, includePath=false, derivative=false) {
+  const re = [], im = [];
+  for (const log of logs) {
+    const magnitude = Math.exp(-sigma*log)*(derivative ? -log : 1), angle = -gamma*log;
+    re.push(magnitude*Math.cos(angle));
+    im.push(magnitude*Math.sin(angle));
+  }
+  let x=0, y=0;
+  const path = includePath ? [[0,0]] : null;
+  for (const row of binomialWeights) {
+    let dx=0, dy=0;
+    for (let j=0; j<row.length; j++) {
+      dx += row[j]*re[j];
+      dy += row[j]*im[j];
+    }
+    x += dx;
+    y += dy;
+    if (path) path.push([x,y]);
+  }
+  return {x,y,path};
+}
+
+// Complex logarithm of Γ on the right half-plane, using Lanczos coefficients.
+const lanczos = [676.5203681218851,-1259.1392167224028,771.3234287776531,
+  -176.6150291621406,12.507343278686905,-.13857109526572012,
+  .000009984369578019572,.00000015056327351493116];
+function logGamma(real, im) {
+  const re=real-1;
+  let sumRe=.99999999999980993, sumIm=0;
+  lanczos.forEach((coefficient,j) => {
+    const x=re+j+1, denominator=x*x+im*im;
+    sumRe += coefficient*x/denominator;
+    sumIm -= coefficient*im/denominator;
+  });
+  const x=re+7.5;
+  const logRadius=Math.log(Math.hypot(x,im)), arg=Math.atan2(im,x);
+  return {
+    re:.5*Math.log(tau)+(re+.5)*logRadius-im*arg-x+Math.log(Math.hypot(sumRe,sumIm)),
+    im:(re+.5)*arg+im*logRadius-im+Math.atan2(sumIm,sumRe)
+  };
+}
+
+function etaFactor(sigma,gamma) {
+  const phase=gamma*Math.LN2, scale=2**(1-sigma);
+  return {re:1-scale*Math.cos(phase),im:scale*Math.sin(phase)};
+}
+
+function hardyZ(gamma) {
+  const value=eta(.5,gamma), {re:a,im:b}=etaFactor(.5,gamma);
+  const norm=a*a+b*b;
+  const re=(value.x*a+value.y*b)/norm, im=(value.y*a-value.x*b)/norm;
+  const phase=logGamma(.25,gamma/2).im-gamma/2*Math.log(Math.PI);
+  return re*Math.cos(phase)-im*Math.sin(phase);
+}
+
+function cotangent(a) {
+  const reduced=a%tau;
+  return Math.cos(reduced/2)/Math.sin(reduced/2);
+}
+function gammaMap(a) {
+  const c=cotangent(a);
+  return c*(c+1);
+}
+function invertHeight(height) {
+  const c=height/(Math.sqrt(height+.25)+.5);
+  return {principal:2*Math.atan2(1,c), excluded:tau-2*Math.atan2(1,c+1)};
+}
+function format(value) {
+  return value===0 ? '0' : Math.abs(value)<.0001 || Math.abs(value)>=1e8
+    ? value.toExponential(5) : Number(value.toPrecision(14)).toString();
+}
+function makeCell(text) {
+  const cell=document.createElement('td');
+  cell.textContent=text;
+  return cell;
+}
+function insertRows(body, rows) {
+  body.replaceChildren(...rows.map(values=>{
+    const row=document.createElement('tr');
+    row.append(...values.map(value=>typeof value==='string' ? makeCell(value) : value));
+    return row;
+  }));
+}
+
+let selection=null, samples=[], detected=[], scan=null;
+let needDraw=false;
+function requestDraw() {
+  if (needDraw) return;
+  needDraw=true;
+  requestAnimationFrame(()=>{
+    needDraw=false;
+    drawMap();
+    drawScan();
+  });
+}
+function clearSelection(message) {
+  selection=null;
+  $('images').replaceChildren();
+  $('result').textContent=message;
+  requestDraw();
+}
+function fillImages() {
+  const {principal,excluded}=selection;
+  const rows=[];
+  for(let k=0;k<3;k++) {
+    rows.push([k===0 ? 'a₀' : 'a₀ + '+(2*k)+'π',format(principal+k*tau),k===0 ? 'Principal in (0, π)' : 'Periodic copy']);
+    if($('other').checked) rows.push([k===0 ? 'a₋' : 'a₋ + '+(2*k)+'π',format(excluded+k*tau),'Excluded sign branch']);
+  }
+  insertRows($('images'),rows);
+}
+function selectHeight(height, source, suppliedParameter=null) {
+  if (!Number.isFinite(height) || height<=0) {
+    clearSelection('Enter a finite, positive height for the open branch 0 < a < π.');
+    return;
+  }
+  const roots=invertHeight(height);
+  selection={height,...roots};
+  $('height').value=String(height);
+  $('parameter').value=String(suppliedParameter ?? roots.principal);
+  fillImages();
+  const roundTrip=gammaMap(roots.principal)-height;
+  let check=' · zeta check available for γ ≤ 40';
+  if (height<=maxHeight) {
+    const z=eta(.5,height);
+    const residual=Math.hypot(z.x,z.y);
+    check=' · |η| = '+format(residual)+(residual<1e-9 ? ' (numerical zero match)' : ' (balance away from zero)');
+  }
+  $('result').textContent=source+' · γ = '+format(height)+' · principal a = '+format(roots.principal)
+    +' · Γ(a) − γ = '+format(roundTrip)+check;
+  requestDraw();
+}
+function fromParameter(a) {
+  const reduced=((a%tau)+tau)%tau;
+  if (!Number.isFinite(a) || Math.abs(Math.sin(reduced/2))<1e-13) {
+    clearSelection('Γ(a) is undefined at a cotangent pole a = 2πk.');
+    return;
+  }
+  const height=gammaMap(a), c=cotangent(a);
+  if (Math.abs(c)<1e-13 || !Number.isFinite(height) || height<=0) {
+    clearSelection('This parameter does not give a positive height on the mapped range.');
+    return;
+  }
+  const branch=c<0 ? 'Forward map from excluded branch' : a>0 && a<Math.PI ? 'Forward map' : 'Forward map from a periodic copy';
+  selectHeight(height,branch,a);
+}
+
+function bisect(lo,hi,zLo,zHi) {
+  if(zLo===0) return lo;
+  if(zHi===0) return hi;
+  for(let i=0;i<48;i++) {
+    const mid=(lo+hi)/2, z=hardyZ(mid);
+    if (z===0 || mid===lo || mid===hi) return mid;
+    if ((z>0)===(zLo>0)) { lo=mid; zLo=z; }
+    else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+function renderDetected() {
+  if (!detected.length) {
+    const cell=makeCell('No sign-change zero recorded yet.');
+    cell.colSpan=3;
+    insertRows($('found'),[[cell]]);
+    return;
+  }
+  insertRows($('found'),detected.map(([height,lo,hi])=>{
+    const cell=document.createElement('td'), button=document.createElement('button');
+    button.textContent=format(height);
+    button.addEventListener('click',()=>selectHeight(height,'Detected zero'));
+    cell.append(button);
+    return [cell,'['+lo.toFixed(3)+', '+hi.toFixed(3)+']',format(invertHeight(height).principal)];
+  }));
+}
+function stopScan(message) {
+  if (scan?.timer) clearInterval(scan.timer);
+  scan=null;
+  $('pause').textContent='Pause';
+  $('pause').disabled=true;
+  $('scanStatus').textContent=message;
+  requestDraw();
+}
+function scanNext() {
+  const last=samples.at(-1);
+  const upper=last[0]+step, z=hardyZ(upper);
+  if (!Number.isFinite(z)) {
+    stopScan('Scan stopped after a non-finite numerical evaluation.');
+    return;
+  }
+  samples.push([upper,z]);
+  if (last[1]*z<=0) {
+    const height=bisect(last[0],upper,last[1],z);
+    const value=eta(.5,height);
+    if (Math.hypot(value.x,value.y)<1e-9 && (detected.length===0 || height-detected.at(-1)[0]>1e-8)) {
+      detected.push([height,last[0],upper]);
+      renderDetected();
+      if (detected.length===1) selectHeight(height,'First detected zero');
+      if (scan.first) {
+        stopScan('First sign-change zero at γ ≈ '+format(height)+' · bracket ['+last[0].toFixed(3)+', '+upper.toFixed(3)+'].');
+        return;
+      }
+    }
+  }
+  if (upper>=maxHeight) {
+    stopScan('Scan complete from γ = 0 to 40 · '+detected.length+' sign-change zeros detected.');
+  } else {
+    $('scanStatus').textContent='Scanning at γ = '+upper.toFixed(3)+' · '+detected.length+' detected so far.';
+    requestDraw();
+  }
+}
+function startScan(first) {
+  if (scan?.timer) clearInterval(scan.timer);
+  samples=[[0,hardyZ(0)]];
+  detected=[];
+  clearSelection('Scanning from height 0 with no target height supplied.');
+  renderDetected();
+  scan={first,timer:setInterval(scanNext,24)};
+  $('pause').textContent='Pause';
+  $('pause').disabled=false;
+  $('scanStatus').textContent='Scanning from γ = 0 in steps of 0.125.';
+  requestDraw();
+}
+
+function plot(id,xMin,xMax,yMin,yMax,xTicks,yTicks,xLabel,yLabel) {
+  const canvas=$(id), w=canvas.clientWidth, h=canvas.clientHeight;
+  const dpr=window.devicePixelRatio || 1;
+  if (canvas.width!==Math.round(w*dpr) || canvas.height!==Math.round(h*dpr)) {
+    canvas.width=Math.round(w*dpr);
+    canvas.height=Math.round(h*dpr);
+  }
+  const c=canvas.getContext('2d');
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  const left=52, right=w-24, top=24, bottom=h-36;
+  const x=value=>left+(value-xMin)/(xMax-xMin)*(right-left);
+  const y=value=>bottom-(value-yMin)/(yMax-yMin)*(bottom-top);
+  c.font='12px system-ui';
+  c.fillStyle=colors.ink;
+  c.textAlign='center';
+  xTicks.forEach(([value,label])=>{
+    stroke(c,[[x(value),top],[x(value),bottom]],colors.line);
+    c.fillText(label,x(value),bottom+17);
+  });
+  c.textAlign='right';
+  yTicks.forEach(([value,label])=>{
+    stroke(c,[[left,y(value)],[right,y(value)]],value===0?'#82949b':colors.line);
+    c.fillText(label,left-7,y(value)+4);
+  });
+  c.textAlign='left';
+  c.fillText(yLabel,left,14);
+  c.textAlign='right';
+  c.fillText(xLabel,right,h-3);
+  c.save();
+  c.beginPath();
+  c.rect(left,top-1,right-left,bottom-top+2);
+  c.clip();
+  return {c,x,y,end:()=>c.restore()};
+}
+function ticks(values) {return values.map(value=>[value,String(value)]);}
+function stroke(c,points,color,width=1) {
+  c.beginPath();
+  points.forEach(([x,y],i)=>i ? c.lineTo(x,y) : c.moveTo(x,y));
+  c.strokeStyle=color;
+  c.lineWidth=width;
+  c.stroke();
+}
+function dot(c,x,y,color,size=5) {
+  c.beginPath();
+  c.arc(x,y,size,0,tau);
+  c.fillStyle=color;
+  c.fill();
+  c.strokeStyle='white';
+  c.lineWidth=1.5;
+  c.stroke();
+}
+function drawMap() {
+  const limit=Math.max(40,(selection?.height ?? 0)*1.18);
+  const levels=[0,limit/4,limit/2,limit*.75,limit].map(value=>[value,Number(value.toPrecision(3)).toString()]);
+  const labels=Array.from({length:7},(_,i)=>[i*Math.PI,i===0 ? '0' : (i===1 ? '' : i)+'π']);
+  const {c,x,y,end}=plot('mapPlot',0,3*tau,-limit*.11,limit,labels,levels,'a (radians)','Γ(a)');
+  for(let k=0;k<6;k++) {
+    if (k%2 && !$('other').checked) continue;
+    const data=Array.from({length:281},(_,j)=>{
+      const theta=(k+.0002+.9996*j/280)*Math.PI;
+      return [x(theta),y(Math.min(limit*1.1,gammaMap(theta)))];
+    });
+    stroke(c,data,k%2 ? colors.ochre : k===0 ? colors.green : colors.blue,k%2?1.4:2.1);
+  }
+  if (selection) {
+    const {height,principal,excluded}=selection;
+    c.setLineDash([5,4]);
+    stroke(c,[[x(0),y(height)],[x(3*tau),y(height)]],colors.ink);
+    c.setLineDash([]);
+    for(let k=0;k<3;k++) {
+      dot(c,x(principal+k*tau),y(height),k===0 ? colors.green : colors.blue);
+      if($('other').checked) dot(c,x(excluded+k*tau),y(height),colors.ochre,4.5);
+    }
+  }
+  end();
+}
+function drawScan() {
+  const limit=Math.max(2.5,...samples.map(([,z])=>Math.abs(z)*1.15));
+  const {c,x,y,end}=plot('scanPlot',0,maxHeight,-limit,limit,ticks([0,10,20,30,40]),
+    ticks([-limit,0,limit].map(v=>+v.toPrecision(3))),'γ','Hardy Z');
+  stroke(c,samples.map(([height,z])=>[x(height),y(z)]),colors.blue,2);
+  if(selection && selection.height<=maxHeight) {
+    c.setLineDash([4,3]);
+    stroke(c,[[x(selection.height),y(-limit)],[x(selection.height),y(limit)]],colors.green);
+    c.setLineDash([]);
+  }
+  detected.forEach(([height])=>dot(c,x(height),y(0),colors.green));
+  end();
+}
+$('heightForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  selectHeight($('height').valueAsNumber,'Inverse map');
+});
+$('parameterForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  fromParameter($('parameter').valueAsNumber);
+});
+$('firstScan').addEventListener('click',()=>startScan(true));
+$('fullScan').addEventListener('click',()=>startScan(false));
+$('pause').addEventListener('click',()=>{
+  if(!scan) return;
+  if(scan.timer) {
+    clearInterval(scan.timer);
+    scan.timer=null;
+    $('pause').textContent='Resume';
+    $('scanStatus').textContent='Paused at γ = '+samples.at(-1)[0].toFixed(3)+'.';
+  } else {
+    scan.timer=setInterval(scanNext,24);
+    $('pause').textContent='Pause';
+  }
+});
+$('other').addEventListener('change',()=>{
+  if(selection) fillImages();
+  requestDraw();
+});
+const observer=new ResizeObserver(requestDraw);
+observer.observe($('mapPlot'));
+observer.observe($('scanPlot'));
+selectHeight(14,'Example height');
+</script>
+</html>
