@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeros by color change on the torus fold</title>
+<style>
+  :root{color-scheme:light;--ink:#172c36;--muted:#516470;--paper:#eff4f4;--line:#d0dddf;--positive:#007276;--negative:#9c2f5f;--gold:#c59025}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  main{max-width:1420px;margin:auto;padding:26px clamp(13px,4vw,50px) 32px}
+  h1{font:600 clamp(2.1rem,4.4vw,3.75rem)/1.04 Georgia,serif;letter-spacing:-.035em;margin:0 0 8px}
+  h2,p{margin:0}h2{font-size:1rem}
+  header p,.note{color:var(--muted)}
+  .box{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;overflow:hidden}
+  .row,label{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}label{gap:6px}
+  .toolbar{margin:15px 0 12px;padding:11px 14px}
+  .status{display:block;margin-top:7px;color:var(--positive);font-size:.86rem;min-height:1.45em}
+  .parameter-scan{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .parameter-scan label{flex-wrap:nowrap;flex:1 1 290px}
+  .parameter-scan input{flex:1;min-width:100px;accent-color:#00665e;direction:rtl}
+  .parameter-scan output{font-size:.86rem;font-variant-numeric:tabular-nums}
+  #parameterSign{font-weight:650}
+  #foldControls{margin-bottom:7px}
+  #foldControls label{flex:0 1 auto}
+  #foldControls input[type=checkbox]{flex:none;min-width:0}
+  .nearest-scan{margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .nearest-scan input{font:inherit;width:7em;padding:5px 7px;border:1px solid #bacacc;border-radius:7px}
+  .nearest-scan output{display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+  .views{display:grid;grid-template-columns:1.05fr 1fr;gap:12px}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:8px 13px;border-bottom:1px solid var(--line);min-height:50px}
+  .content{padding:10px 13px 12px}
+  .note{font-size:.84rem}
+  .content .note+.note{margin-top:6px}
+  canvas{display:block;width:100%;height:370px}
+  #torus{touch-action:none;cursor:grab;height:clamp(320px,36vw,480px)}
+  #torus:active{cursor:grabbing}
+  #heightPlot{height:220px}
+  button,select{font:inherit;color:inherit;background:white;border:1px solid #bacacc;border-radius:7px;padding:5px 9px;cursor:pointer}
+  button:hover{background:#e9f5f3}button:disabled{opacity:.48;cursor:default}
+  button[aria-pressed=true]{background:#e7f0ed;border-color:#638e82}
+  [hidden]{display:none!important}
+  .primary{background:#00665e;color:white;border-color:#00665e}
+  input[type=checkbox]{accent-color:#00665e}
+  :focus-visible{outline:2px solid #2459a2;outline-offset:2px}
+  .dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:4px}
+  .legend{margin-bottom:7px}
+  table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums;font-size:.86rem}
+  th,td{padding:5px 7px;border-bottom:1px solid var(--line)}
+  td button{padding:2px 6px}
+  #foldComparison{margin-top:7px}
+  #foldComparison tr[aria-current=true]{background:#e7f0ed}
+  .figure-note{padding:12px 14px;margin-top:12px}
+  details{margin-top:10px;color:var(--muted);font-size:.85rem}details p{margin-top:6px}
+  @media(max-width:780px){.views{grid-template-columns:1fr}#torus{height:325px}}
+</style>
+<main>
+  <header>
+    <h1>Zeros by color change on the torus fold</h1>
+    <p>Scan the gold critical-line ring and mark the heights where the real completed zeta function changes sign.</p>
+  </header>
+  <section class="box toolbar" aria-label="Scan controls">
+    <div class="row">
+      <button id="scan" class="primary">Scan from height 0</button>
+      <button id="instant">Run full scan now</button>
+      <button id="refinePrimes">Refine 37–41</button>
+      <button id="firstFold" aria-pressed="false">Zero folds</button>
+      <button id="pause" disabled>Pause</button>
+      <label>Scan step <select id="step"><option value="0.0625">1/16</option><option value="0.125">1/8</option><option value="0.03125">1/32</option></select></label>
+      <label><input id="quadrants" type="checkbox" checked> Show ℘′ quadrant colors</label>
+      <label><input id="primes" type="checkbox" checked> Show prime lattice</label>
+    </div>
+    <output class="status" id="status" role="status">Ready to scan from height 0 to 40.</output>
+    <div class="parameter-scan">
+      <div class="row" id="foldControls" hidden>
+        <label>Zero to explore
+          <select id="foldIndex"><option value="0">First zero</option><option value="1">Second zero</option><option value="2">Third zero</option></select>
+        </label>
+        <label><input id="foldSurface" type="checkbox" checked> Color torus surface</label>
+        <label id="foldSideControl">Show
+          <select id="foldSide"><option value="both">Both sides</option><option value="below">Below the zero height</option><option value="above">Above the zero height</option></select>
+        </label>
+      </div>
+      <div class="row">
+        <label>Lattice parameter a <input id="parameter" type="range" step="any" aria-describedby="parameterHint"></label>
+        <button id="snapZero" hidden>Go to zero</button>
+        <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
+      </div>
+      <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
+    </div>
+    <form class="nearest-scan" id="nearestScan">
+      <div class="row">
+        <label>Starting height γ <input id="startHeight" type="number" min="0" max="42" step="any" value="37" required></label>
+        <button type="submit">Find nearest color flip</button>
+        <span class="note">Searches both directions from any height between 0 and 42 using the selected scan step.</span>
+      </div>
+      <output class="note" id="nearestRead" for="startHeight" aria-live="polite" hidden></output>
+    </form>
+  </section>
+  <div class="views">
+    <section class="box" aria-labelledby="torusTitle">
+      <div class="head"><h2 id="torusTitle">Critical-line fold on the torus</h2><button id="reset">Reset view</button></div>
+      <canvas id="torus" tabindex="0" aria-label="Rotatable torus with sign colors along the critical-line fold."></canvas>
+      <div class="content" id="torusLegend">
+        <div class="row note legend">
+          <span><i class="dot" style="background:#c59025"></i>Gold fold x = ½</span>
+          <span><i class="dot" style="background:#007276"></i>Positive ξ</span>
+          <span><i class="dot" style="background:#9c2f5f"></i>Negative ξ</span>
+          <span id="primeKey">◆ Prime sample</span><span>Drag or use arrow keys</span>
+        </div>
+        <div class="row note" id="quadrantKey">
+          <span>Surface quadrants</span>
+          <span><i class="dot" style="background:#e17736"></i>I</span>
+          <span><i class="dot" style="background:#387cd0"></i>II</span>
+          <span><i class="dot" style="background:#994cb1"></i>III</span>
+          <span><i class="dot" style="background:#189876"></i>IV</span>
+        </div>
+      </div>
+    </section>
+    <section class="box" aria-labelledby="scanTitle">
+      <div class="head"><h2 id="scanTitle">Sign changes along the fold</h2><span class="note" id="plotLabel">Normalized ξ(½ + iγ)</span></div>
+      <canvas id="heightPlot" role="img" aria-label="Positive and negative completed-zeta values along the critical line."></canvas>
+      <div class="content" id="scanResults">
+        <p class="note legend" id="primeRead"></p>
+        <table><thead><tr><th>Height γ</th><th>Color-change bracket</th><th>1/8 half</th></tr></thead>
+          <tbody id="results"><tr><td colspan="3">Run the scan to locate sign changes.</td></tr></tbody></table>
+        <p class="note">L and U mark the lower and upper halves of the original 1/8 grid cells. Select a height to highlight its torus marker.</p>
+      </div>
+      <div class="content" id="firstFoldNote" hidden>
+        <p class="note" id="foldExplanation">The full height contour Im Y = Γ(a) takes the sign at its critical-line intersections. The dashed curve is Re Y = ½. Gold marks the refined crossing.</p>
+        <table id="foldComparison">
+          <thead><tr><th>Zero</th><th>Height γ</th><th>a (rad)</th><th>Flip as γ increases</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  <section class="box figure-note">
+    <h2>Which color change marks a zero?</h2>
+    <p class="note">A teal-to-plum or plum-to-teal transition on the gold fold brackets a zero because ξ(½ + iγ) is real and continuous. The scan refines the edge by testing the color at successive midpoints. The four background colors classify ℘′ quadrants, so their boundaries serve a different purpose.</p>
+    <details><summary>Scan method and scope</summary>
+      <p>The signed profile is −Hardy Z, which has the sign of the completed ξ function on the critical line. The browser evaluates polynomial approximations generated from sample values and bisects sign changes. Neither the scan nor the interpolation uses a supplied zero height or the C,D balance test. A finite grid can miss crossings between samples.</p>
+      <p>This prime lattice uses γ<sub>p</sub> = p and a<sub>p</sub> = Γ<sup>−1</sup>(p), where Γ(a) = cot(a/2)[cot(a/2) + 1]. Diamond colors show the signed value at each prime. Height maps to one revolution via v = 2πγ/42. The meridian reflection u → −u fixes the gold equator. The usual scan runs 0–40, and the focused scan covers 37–41. A step of 1/16 splits each 1/8 cell into two halves.</p>
+    </details>
+  </section>
+</main>
+<script>
+'use strict';
+/* ELLIPTIC_MAP */
+/* COLOR_DATA */
+if (typeof colorData === 'undefined' || typeof LT_build !== 'function') {
+  const demo = new URL('../output/torus-color-scan.html', location.href);
+  const link = document.createElement('a');
+  link.href = demo.href;
+  link.textContent = 'Open the built color-scan demo';
+  document.getElementById('status').replaceChildren('Opening the built demo. ',link);
+  location.replace(demo.href);
+} else {
+const $ = id=>document.getElementById(id);
+const turn=2*Math.PI, end=colorData.end, fullEnd=40, primeLow=37, primeHigh=41;
+const colors={positive:'#007276',negative:'#9c2f5f',gold:'#c59025',muted:'#516470'};
+const palette=['#e17736','#387cd0','#994cb1','#189876'];
+const conformalScale=Math.sqrt((LT_R+1)/(LT_R-1));
+let history=[], roots=[], selected=null, timer=null, paused=false, nextIndex=0, step=1/16;
+let scanLow=0, scanHigh=fullEnd, nearestStart=null;
+let azimuth=-.5, tilt=.85, queued=false, projectedRoots=[];
+const surfaceCanvas=document.createElement('canvas');
+let surfaceKey='';
+const format=value=>Number(value.toPrecision(13)).toString();
+
+function valueAt(height) {
+  const interval=Math.min(Math.floor(height),end-1);
+  const t=2*(height-interval)-1, coefficients=colorData.intervals[interval];
+  let b=0, c=0;
+  for(let j=coefficients.length-1;j>=1;j--) {
+    const next=2*t*b-c+coefficients[j];
+    c=b;
+    b=next;
+  }
+  return t*b-c+coefficients[0];
+}
+const signColor=value=>value>=0 ? colors.positive : colors.negative;
+const half=height=>Math.floor(16*height)%2===0 ? 'L' : 'U';
+const angle=height=>turn*height/end;
+const primes=Array.from({length:end-1},(_,i)=>i+2).filter(value=>{
+  for(let divisor=2;divisor*divisor<=value;divisor++) if(value%divisor===0) return false;
+  return true;
+});
+const parameterAt=height=>2*Math.atan2(1,height/(Math.sqrt(height+.25)+.5));
+const parameter=$('parameter');
+const foldNames=['First','Second','Third'];
+const zoomFolds=findZoomFolds();
+let activeFold=zoomFolds[0];
+let firstFold=false, criticalPaths, foldPaths, drawnFoldHeight;
+let parameterHeight=primeLow, parameterSignal=valueAt(primeLow);
+
+function findZoomFolds() {
+  const folds=[];
+  let previous=0, previousColor=signColor(valueAt(0));
+  for(let height=1/16;height<=end && folds.length<3;height+=1/16) {
+    const color=signColor(valueAt(height));
+    if(color!==previousColor) {
+      const zero=refine(previous,height,previousColor);
+      const low=Math.floor((zero-.002)*100)/100, high=Math.ceil((zero+.002)*100)/100;
+      const direction=previousColor===colors.positive ? 'Teal → plum (+ to −)' : 'Plum → teal (− to +)';
+      folds.push({zero,low,high,before:previousColor,after:color,direction});
+    }
+    previous=height;
+    previousColor=color;
+  }
+  return folds;
+}
+
+function selectZoomFold() {
+  const index=Number($('foldIndex').value);
+  activeFold=zoomFolds[index];
+  const {zero,low,high,direction}=activeFold;
+  $('status').textContent=foldNames[index]+' crossing at γ ≈ '+format(zero)+' · '+direction;
+  $('parameterHint').textContent='Move right from γ = '+low.toFixed(2)+' to '+high.toFixed(2)
+    +'. As a decreases, the fold snaps briefly to the refined zero. Drag the torus to rotate it.';
+  Array.from($('foldComparison').tBodies[0].rows).forEach((row,i)=>{
+    row.setAttribute('aria-current',String(i===index));
+  });
+  setParameterRange(low,high);
+  requestDraw();
+}
+
+function setParameterRange(low,high) {
+  parameter.min=String(parameterAt(high));
+  parameter.max=String(parameterAt(low));
+  parameter.value=parameter.max;
+  updateParameter();
+}
+
+function updateParameter() {
+  let a=Number(parameter.value);
+  const cotangent=1/Math.tan(a/2);
+  const {low,high}=firstFold ? activeFold : {low:primeLow,high:primeHigh};
+  parameterHeight=Math.max(low,Math.min(high,cotangent*(cotangent+1)));
+  const atCrossing=firstFold && Math.abs(parameterHeight-activeFold.zero)<0.00015;
+  if(atCrossing) {
+    parameterHeight=activeFold.zero;
+    a=parameterAt(activeFold.zero);
+  }
+  parameterSignal=atCrossing ? 0 : valueAt(parameterHeight);
+  const label=parameterSignal<0 ? 'Plum (negative)' : parameterSignal>0 ? 'Teal (positive)' : 'Gold (zero)';
+  $('parameterValue').textContent='a = '+a.toFixed(8)+' rad · γ = '+parameterHeight.toFixed(8);
+  $('parameterSign').textContent=label;
+  $('parameterSign').style.color=parameterSignal===0 ? '#895d10' : signColor(parameterSignal);
+  parameter.setAttribute('aria-valuetext',$('parameterValue').textContent+' · '+label);
+}
+
+function updateFoldSurfaceView() {
+  const visible=firstFold && $('foldSurface').checked;
+  $('foldSideControl').hidden=!visible;
+  $('torusTitle').textContent=visible ? 'Height-fold regions on the elliptic torus'
+    : firstFold ? 'Moving height fold on the elliptic torus' : 'Critical-line fold on the torus';
+  $('scanTitle').textContent=visible ? 'Matching regions in the complex Y plane' : 'Sign changes along the fold';
+  $('plotLabel').textContent=visible ? 'Y = ℘′(ζ)' : 'Normalized ξ(½ + iγ)';
+  $('foldExplanation').textContent=visible
+    ? 'Gold marks Im Y = Γ(aₙ). The surface colors extend the local critical-line signs to show the regions below and above that height. The slider moves the thinner contour, and the dashed line is Re Y = ½.'
+    : 'The full height contour Im Y = Γ(a) takes the sign at its critical-line intersections. The dashed curve is Re Y = ½. Gold marks the refined crossing.';
+}
+
+function setFirstFold(active) {
+  if(firstFold===active) return;
+  firstFold=active;
+  $('firstFold').setAttribute('aria-pressed',String(active));
+  $('snapZero').hidden=!active;
+  $('foldControls').hidden=!active;
+  $('scanResults').hidden=active;
+  $('firstFoldNote').hidden=!active;
+  $('torusLegend').hidden=active;
+  $('quadrants').disabled=active;
+  $('primes').disabled=active;
+  updateFoldSurfaceView();
+  if(active) {
+    selectZoomFold();
+  } else {
+    $('parameterHint').textContent='Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.';
+    setParameterRange(primeLow,primeHigh);
+  }
+}
+
+function updatePrimeRead() {
+  const visible=$('primes').checked;
+  $('primeKey').hidden=!visible;
+  $('primeRead').hidden=!visible;
+  if (!visible) return;
+  const low=valueAt(37), high=valueAt(41);
+  const same=signColor(low)===signColor(high);
+  $('primeRead').textContent='Prime endpoints: 37 ('+format(parameterAt(37))+' rad), 41 ('
+    +format(parameterAt(41))+' rad) · '+(same?'same '+(low<0?'negative':'positive')+' color':'opposite colors')
+    +'. '+(scanLow===37?'The finer samples reveal what happens between them.':'Select Refine 37–41 to sample between them.');
+}
+
+function refine(lo,hi,initialColor) {
+  if (valueAt(lo)===0) return lo;
+  if (valueAt(hi)===0) return hi;
+  for(let i=0;i<42;i++) {
+    const mid=(lo+hi)/2;
+    if (mid===lo || mid===hi) break;
+    if (signColor(valueAt(mid))===initialColor) lo=mid;
+    else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+function setSelection(root) {
+  selected=root;
+  document.querySelectorAll('#results button').forEach(button=>{
+    button.setAttribute('aria-pressed',String(Number(button.dataset.height)===root.height));
+  });
+  $('status').textContent='Selected γ ≈ '+format(root.height)+' · '+(root.half==='L'?'lower':'upper')+' half of its 1/8 cell.';
+  requestDraw();
+}
+function addRow(root) {
+  const row=$('results').insertRow();
+  const button=document.createElement('button');
+  button.textContent=format(root.height);
+  button.dataset.height=String(root.height);
+  button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>setSelection(root));
+  row.insertCell().append(button);
+  row.insertCell().textContent='['+format(root.low)+', '+format(root.high)+']';
+  row.insertCell().textContent=root.half;
+}
+function stop() {
+  clearInterval(timer);
+  timer=null;
+  paused=false;
+  $('pause').disabled=true;
+  $('pause').textContent='Pause';
+}
+function runBatch() {
+  for(let i=0;i<6 && history.at(-1)[0]<scanHigh;i++) scanNext();
+}
+function start(animated=true,low=0,high=fullEnd) {
+  stop();
+  setFirstFold(false);
+  nearestStart=null;
+  $('nearestRead').hidden=true;
+  scanLow=low;
+  scanHigh=high;
+  step=Number($('step').value);
+  roots=[];
+  selected=null;
+  history=[[low,valueAt(low)]];
+  nextIndex=1;
+  $('results').replaceChildren();
+  $('status').textContent='Scanning the fold from height '+low+' to '+high+'.';
+  updatePrimeRead();
+  if(animated) {
+    $('pause').disabled=false;
+    timer=setInterval(runBatch,30);
+    runBatch();
+  } else {
+    while(history.at(-1)[0]<scanHigh) runBatch();
+  }
+  requestDraw();
+}
+function scanNext() {
+  const [previous,lastValue]=history.at(-1);
+  const height=Math.min(scanLow+nextIndex*step,scanHigh);
+  nextIndex++;
+  const value=valueAt(height);
+  history.push([height,value]);
+  if (signColor(value)!==signColor(lastValue)) {
+    const hit=refine(previous,height,signColor(lastValue));
+    if (!roots.length || hit-roots.at(-1).height>1e-9) {
+      const root={height:hit,low:previous,high:height,half:half(hit),after:signColor(value)};
+      roots.push(root);
+      addRow(root);
+    }
+  }
+  if(height===scanHigh) {
+    stop();
+    if(roots.length && !selected) setSelection(roots[0]);
+    $('status').textContent='Scan complete · '+roots.length+' color changes in '+scanLow+' ≤ γ ≤ '+scanHigh+'.';
+  } else {
+    $('status').textContent='Scanning γ = '+format(height)+' · '+roots.length+' color changes detected.';
+  }
+  requestDraw();
+}
+
+function searchDirection(origin, signal, direction, increment) {
+  const bound=direction<0 ? 0 : end;
+  const samples=[[origin,signal]];
+  for(let i=1;samples.at(-1)[0]!==bound;i++) {
+    const [previous,lastValue]=samples.at(-1);
+    const height=Math.max(0,Math.min(end,origin+direction*i*increment));
+    const value=valueAt(height);
+    samples.push([height,value]);
+    if(signColor(value)!==signColor(lastValue)) {
+      const [low,high,lowValue,highValue]=direction<0
+        ? [height,previous,value,lastValue] : [previous,height,lastValue,value];
+      const hit=refine(low,high,signColor(lowValue));
+      return {samples,root:{height:hit,low,high,half:half(hit),after:signColor(highValue)}};
+    }
+  }
+  return {samples,root:null};
+}
+
+function findNearest(origin) {
+  stop();
+  setFirstFold(false);
+  nearestStart=origin;
+  scanLow=0;
+  scanHigh=end;
+  const signal=valueAt(origin), increment=Number($('step').value);
+  const below=searchDirection(origin,signal,-1,increment);
+  const above=searchDirection(origin,signal,1,increment);
+  history=[...below.samples.reverse(),...above.samples.slice(1)];
+  roots=[below.root,above.root].filter(Boolean);
+  const distance=root=>Math.abs(root.height-origin);
+  selected=null;
+  $('results').replaceChildren();
+  roots.forEach(addRow);
+  const nearest=roots.reduce((best,root)=>!best || distance(root)<distance(best) ? root : best,null);
+  if(nearest) {
+    setSelection(nearest);
+  } else {
+    const cell=$('results').insertRow().insertCell();
+    cell.colSpan=3;
+    cell.textContent='No color flip detected at this scan step.';
+  }
+  const describe=root=>root ? 'γ ≈ '+format(root.height)+' (distance '+format(distance(root))+')' : 'none detected';
+  $('nearestRead').textContent='Below: '+describe(below.root)+' · Above: '+describe(above.root);
+  $('nearestRead').hidden=false;
+  $('status').textContent=nearest ? 'Nearest detected crossing at γ ≈ '+format(nearest.height)
+    : 'No color flip detected from γ = '+format(origin)+'.';
+  updatePrimeRead();
+  requestDraw();
+}
+
+function canvasSize(id) {
+  const canvas=$(id), w=canvas.clientWidth, h=canvas.clientHeight, density=window.devicePixelRatio || 1;
+  const width=Math.round(w*density), height=Math.round(h*density);
+  if(canvas.width!==width || canvas.height!==height) {canvas.width=width;canvas.height=height;}
+  const c=canvas.getContext('2d');
+  c.setTransform(density,0,0,density,0,0);
+  c.clearRect(0,0,w,h);
+  return {c,w,h};
+}
+function stroke(c,points,color,width=1) {
+  if(points.length<2) return;
+  c.beginPath();
+  points.forEach(([x,y],i)=>i ? c.lineTo(x,y):c.moveTo(x,y));
+  c.strokeStyle=color;
+  c.lineWidth=width;
+  c.lineJoin='round';
+  c.lineCap='round';
+  c.stroke();
+}
+function dot(c,[x,y],radius,fill,outline='#fff') {
+  c.beginPath();
+  c.arc(x,y,radius,0,turn);
+  c.fillStyle=fill;
+  c.fill();
+  c.strokeStyle=outline;
+  c.lineWidth=1.6;
+  c.stroke();
+}
+function diamond(c,[x,y],size,fill) {
+  c.beginPath();
+  c.moveTo(x,y-size);
+  c.lineTo(x+size,y);
+  c.lineTo(x,y+size);
+  c.lineTo(x-size,y);
+  c.closePath();
+  c.fillStyle=fill;
+  c.fill();
+  c.strokeStyle='#fff';
+  c.lineWidth=1.2;
+  c.stroke();
+}
+function torusPoint(u,v,r=1) {
+  const radial=LT_R+r*Math.cos(u);
+  return [radial*Math.cos(v),radial*Math.sin(v),r*Math.sin(u)];
+}
+function mappedY(u,v) {
+  const b=Math.atan2(Math.sin(u/2)/conformalScale,Math.cos(u/2))/Math.PI;
+  return LT_Y(v/turn,b);
+}
+const mesh=[];
+for(let i=0;i<48;i++) for(let j=0;j<76;j++) {
+  const u=i*turn/48, U=(i+1)*turn/48, v=j*turn/76, V=(j+1)*turn/76;
+  const corners=[[u,v],[U,v],[U,V],[u,V]];
+  const points=corners.map(([meridian,revolution])=>torusPoint(meridian,revolution));
+  const [x,y]=mappedY((u+U)/2,(v+V)/2);
+  const quadrant=y>=0 ? x>=0 ? 0 : 1 : x<0 ? 2 : 3;
+  mesh.push({corners,points,centerHeight:y,color:palette[quadrant],frontGrid:i%6===0,meridianGrid:j%8===0});
+}
+function ringPath(lo,hi) {
+  const count=Math.max(3,Math.ceil((hi-lo)*6));
+  return Array.from({length:count+1},(_,i)=>torusPoint(0,angle(lo+(hi-lo)*i/count),1.01));
+}
+function coloredIntervals() {
+  if (!history.length) return [];
+  const ends=[history[0][0],...roots.map(root=>root.height),history.at(-1)[0]];
+  return ends.slice(1).map((hi,i)=>[ends[i],hi,i===0 ? signColor(history[0][1]) : roots[i-1].after]);
+}
+
+function fillTile(c,points,color) {
+  if(points.length<3) return;
+  c.beginPath();
+  points.forEach(([x,y],i)=>i ? c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();
+  c.fillStyle=color;
+  c.fill();
+}
+
+function clipFoldSide(points,heights,zero,above) {
+  const region=[];
+  points.forEach((point,i)=>{
+    const previous=(i+points.length-1)%points.length;
+    const inside=(heights[i]>=zero)===above;
+    if(inside!==((heights[previous]>=zero)===above)) {
+      const fraction=(zero-heights[previous])/(heights[i]-heights[previous]);
+      region.push(point.map((value,j)=>points[previous][j]+fraction*(value-points[previous][j])));
+    }
+    if(inside) region.push(point);
+  });
+  return region;
+}
+
+function paintSurface(c,project,showQuadrants,foldSide) {
+  const tiles=mesh.map(tile=>{
+    const points=tile.points.map(project);
+    const depth=points.reduce((sum,point)=>sum+point[2],0)/4;
+    return {tile,points,depth};
+  }).sort((a,b)=>a.depth-b.depth);
+  for(const {tile,points,depth} of tiles) {
+    c.globalAlpha=foldSide ? (depth>0 ? .90 : .48) : (depth>0 ? .67 : .32);
+    if(foldSide) {
+      const {zero,before,after}=activeFold;
+      // Use the tile center where an elliptic pole makes a corner sample undefined.
+      tile.heights ??= tile.corners.map(([u,v])=>{
+        const height=mappedY(u,v)[1];
+        return Number.isFinite(height) ? height : tile.centerHeight;
+      });
+      const neutral='#d6dfe1';
+      fillTile(c,clipFoldSide(points,tile.heights,zero,false),foldSide==='above' ? neutral : before);
+      fillTile(c,clipFoldSide(points,tile.heights,zero,true),foldSide==='below' ? neutral : after);
+    } else {
+      fillTile(c,points,showQuadrants ? tile.color : '#90acbd');
+    }
+    c.globalAlpha=1;
+    if(tile.frontGrid) stroke(c,[points[0],points[3]],'rgba(48,74,84,.20)',.6);
+    if(tile.meridianGrid) stroke(c,[points[0],points[1]],'rgba(48,74,84,.20)',.6);
+  }
+  if(!firstFold) stroke(c,ringPath(0,end).map(project),colors.gold,8);
+}
+function drawTorus() {
+  const {c,w,h}=canvasSize('torus');
+  const size=Math.min(w/6.25,h/5.15);
+  const ca=Math.cos(azimuth),sa=Math.sin(azimuth),ct=Math.cos(tilt),st=Math.sin(tilt);
+  const project=([x,y,z])=>{
+    const shift=x*sa+y*ca;
+    return [w/2+(x*ca-y*sa)*size,h/2-(z*ct+shift*st)*size,-shift*ct+z*st];
+  };
+  const torus=$('torus'), density=window.devicePixelRatio || 1;
+  const showQuadrants=!firstFold && $('quadrants').checked;
+  const foldSide=firstFold && $('foldSurface').checked ? $('foldSide').value : null;
+  const key=[w,h,density,azimuth,tilt,showQuadrants,firstFold,foldSide,foldSide && activeFold.zero].join(':');
+  if(key!==surfaceKey) {
+    surfaceCanvas.width=torus.width;
+    surfaceCanvas.height=torus.height;
+    const backing=surfaceCanvas.getContext('2d');
+    backing.setTransform(density,0,0,density,0,0);
+    paintSurface(backing,project,showQuadrants,foldSide);
+    surfaceKey=key;
+  }
+  if(w && h) c.drawImage(surfaceCanvas,0,0,w,h);
+  if(firstFold) {
+    criticalPaths ??= LT_build(.5,0,15);
+    if(drawnFoldHeight!==parameterHeight) {
+      foldPaths=LT_build(parameterHeight,1,15);
+      drawnFoldHeight=parameterHeight;
+    }
+    c.setLineDash([5,4]);
+    criticalPaths.forEach(path=>stroke(c,path.map(node=>project(node.xyz)),colors.muted,1.5));
+    c.setLineDash([]);
+    const color=parameterSignal===0 ? colors.gold : signColor(parameterSignal);
+    if(foldSide) {
+      activeFold.boundary ??= LT_build(activeFold.zero,1,15);
+      activeFold.boundary.forEach(path=>stroke(c,path.map(node=>project(node.xyz)),colors.gold,5.5));
+      if(parameterSignal!==0) c.setLineDash([5,6]);
+    }
+    if(!foldSide || parameterSignal!==0) {
+      foldPaths.forEach(path=>stroke(c,path.map(node=>project(node.xyz)),color,foldSide ? 2 : 5.5));
+    }
+    c.setLineDash([]);
+    projectedRoots=[];
+    return;
+  }
+  coloredIntervals().forEach(([lo,hi,color])=>stroke(c,ringPath(lo,hi).map(project),color,4.5));
+  if ($('primes').checked) {
+    for (const p of primes) {
+      const point=project(torusPoint(0,angle(p),1.13));
+      diamond(c,point,p===37 || p===41 ? 5.5 : 3.9,signColor(valueAt(p)));
+    }
+  }
+  if(history.length) {
+    const last=history.at(-1);
+    dot(c,project(torusPoint(0,angle(last[0]),1.01)),4.3,signColor(last[1]),'#fff');
+  }
+  projectedRoots=roots.map(root=>{
+    const point=project(torusPoint(0,angle(root.height),1.01));
+    dot(c,point,root===selected ? 8 : 6,'#fff',root===selected ? '#172c36' : colors.gold);
+    c.fillStyle='#172c36';
+    c.font='bold 11px system-ui';
+    c.textAlign='center';
+    c.fillText(root.half,point[0],point[1]+4);
+    return {point,root};
+  });
+  if(scanLow===primeLow) {
+    const point=project(torusPoint(0,angle(parameterHeight)));
+    dot(c,point,9,'#fff','#172c36');
+    dot(c,point,6,signColor(parameterSignal));
+  }
+  if(nearestStart!==null) {
+    const point=project(torusPoint(0,angle(nearestStart),1.15));
+    diamond(c,point,7,'#172c36');
+  }
+}
+
+function drawFoldPlane(c,w,h) {
+  const {zero,before,after}=activeFold;
+  const side=$('foldSide').value;
+  const left=50,right=w-24,top=21,bottom=h-32;
+  const mid=(top+bottom)/2, critical=(left+right)/2+(right-left)*.025;
+  c.globalAlpha=.22;
+  c.fillStyle=side==='below' ? '#d6dfe1' : after;
+  c.fillRect(left,top,right-left,mid-top);
+  c.fillStyle=side==='above' ? '#d6dfe1' : before;
+  c.fillRect(left,mid,right-left,bottom-mid);
+  c.globalAlpha=1;
+  c.strokeStyle='#82949b';
+  c.strokeRect(left,top,right-left,bottom-top);
+  c.setLineDash([5,4]);
+  stroke(c,[[critical,top],[critical,bottom]],colors.muted,1.3);
+  c.setLineDash([]);
+  stroke(c,[[left,mid],[right,mid]],colors.gold,3);
+  dot(c,[critical,mid],5,colors.gold);
+  c.font='12px system-ui';
+  c.fillStyle=colors.muted;
+  c.textAlign='left';
+  c.fillText('Im Y',left,15);
+  c.fillText('Im Y > Γ(aₙ)  ·  smaller a',left+9,top+19);
+  c.fillText('Im Y < Γ(aₙ)  ·  larger a for positive heights',left+9,bottom-12);
+  c.fillText(zero.toFixed(6),left+9,mid-7);
+  c.textAlign='center';
+  c.fillText('Re Y = ½',critical,bottom+19);
+  c.textAlign='right';
+  c.fillText('Re Y',right,bottom+19);
+}
+
+function drawHeight() {
+  const {c,w,h}=canvasSize('heightPlot');
+  const left=36,right=w-24,top=18,bottom=h-31;
+  if(firstFold) {
+    if($('foldSurface').checked) {
+      drawFoldPlane(c,w,h);
+      return;
+    }
+    const {low:foldLow,high:foldHigh,zero,before,after}=activeFold;
+    const x=height=>left+(height-foldLow)/(foldHigh-foldLow)*(right-left);
+    const peak=Math.max(Math.abs(valueAt(foldLow)),Math.abs(valueAt(foldHigh)));
+    const y=value=>(top+bottom)/2-value/(1.15*peak)*(bottom-top)/2;
+    stroke(c,[[left,y(0)],[right,y(0)]],'#82949b');
+    for(const [low,high,color] of [[foldLow,zero,before],[zero,foldHigh,after]]) {
+      const points=Array.from({length:33},(_,i)=>{
+        const height=low+(high-low)*i/32;
+        return [x(height),y(valueAt(height))];
+      });
+      stroke(c,points,color,2.5);
+    }
+    dot(c,[x(zero),y(0)],5,colors.gold);
+    stroke(c,[[x(parameterHeight),top],[x(parameterHeight),bottom]],colors.muted,1);
+    dot(c,[x(parameterHeight),y(parameterSignal)],7,parameterSignal===0 ? colors.gold : signColor(parameterSignal));
+    c.font='12px system-ui';
+    c.fillStyle=colors.muted;
+    c.textAlign='center';
+    for(const height of [foldLow,zero,foldHigh]) c.fillText(height.toFixed(height===zero ? 6 : 2),x(height),h-10);
+    return;
+  }
+  const focus=scanLow===37;
+  const limit=focus ? 3.4 : 3.8;
+  const x=t=>left+(t-scanLow)/((focus ? scanHigh : end)-scanLow)*(right-left);
+  const y=z=>(top+bottom)/2-z/limit*(bottom-top)/2;
+  for (const t of focus ? [37,38,39,40,41] : [0,10,20,30,40]) {
+    stroke(c,[[x(t),top],[x(t),bottom]],'#e3eaec');
+    c.font='12px system-ui';
+    c.fillStyle=colors.muted;
+    c.textAlign='center';
+    c.fillText(String(t),x(t),h-10);
+  }
+  stroke(c,[[left,y(0)],[right,y(0)]],'#82949b');
+  c.fillStyle=colors.muted;
+  c.textAlign='right';
+  c.fillText('0',left-7,y(0)+4);
+  for(const [lo,hi,color] of coloredIntervals()) {
+    c.fillStyle=color;
+    c.globalAlpha=.09;
+    c.fillRect(x(lo),top,x(hi)-x(lo),bottom-top);
+    c.globalAlpha=1;
+    const internal=history.filter(([t])=>lo<t && t<hi);
+    stroke(c,[[lo,valueAt(lo)],...internal,[hi,valueAt(hi)]].map(([t,z])=>[x(t),y(z)]),color,2);
+  }
+  for(const root of roots) dot(c,[x(root.height),y(0)],root===selected ? 6 : 4,'#fff',colors.gold);
+  if ($('primes').checked) {
+    const shown=primes.filter(p=>!focus || (p>=scanLow && p<=scanHigh));
+    if (focus && shown.length>1) {
+      c.setLineDash([4,3]);
+      stroke(c,shown.map(p=>[x(p),y(valueAt(p))]),colors.muted,1);
+      c.setLineDash([]);
+    }
+    for(const p of shown) diamond(c,[x(p),y(valueAt(p))],focus ? 5.5 : 3.8,signColor(valueAt(p)));
+  }
+  if(focus) {
+    const position=x(parameterHeight);
+    stroke(c,[[position,top],[position,bottom]],'#516470',1.3);
+    dot(c,[position,y(parameterSignal)],6,signColor(parameterSignal));
+  }
+  if(nearestStart!==null) {
+    const position=x(nearestStart);
+    stroke(c,[[position,top],[position,bottom]],'#516470',1.3);
+    diamond(c,[position,y(valueAt(nearestStart))],5,'#172c36');
+  }
+}
+function requestDraw() {
+  if(queued) return;
+  queued=true;
+  requestAnimationFrame(()=>{
+    queued=false;
+    drawTorus();
+    drawHeight();
+  });
+}
+$('scan').addEventListener('click',()=>start());
+$('instant').addEventListener('click',()=>start(false));
+$('nearestScan').addEventListener('submit',event=>{
+  event.preventDefault();
+  if($('startHeight').checkValidity()) findNearest($('startHeight').valueAsNumber);
+});
+$('refinePrimes').addEventListener('click',()=>{
+  $('primes').checked=true;
+  start(true,primeLow,primeHigh);
+});
+$('firstFold').addEventListener('click',()=>{
+  stop();
+  setFirstFold(!firstFold);
+  if(!firstFold) {
+    start(false,primeLow,primeHigh);
+    return;
+  }
+  $('nearestRead').hidden=true;
+});
+$('foldIndex').addEventListener('change',selectZoomFold);
+$('foldSurface').addEventListener('change',()=>{
+  updateFoldSurfaceView();
+  requestDraw();
+});
+$('foldSide').addEventListener('change',requestDraw);
+$('snapZero').addEventListener('click',()=>{
+  parameter.value=String(parameterAt(activeFold.zero));
+  updateParameter();
+  requestDraw();
+});
+parameter.addEventListener('input',()=>{
+  updateParameter();
+  if(!firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
+  requestDraw();
+});
+$('primes').addEventListener('change',()=>{updatePrimeRead();requestDraw();});
+$('pause').addEventListener('click',()=>{
+  if(paused) {
+    timer=setInterval(runBatch,30);
+    $('pause').textContent='Pause';
+  } else {
+    clearInterval(timer);
+    timer=null;
+    $('pause').textContent='Resume';
+    $('status').textContent='Paused at height '+format(history.at(-1)[0])+'.';
+  }
+  paused=!paused;
+});
+$('quadrants').addEventListener('change',()=>{
+  $('quadrantKey').hidden=!$('quadrants').checked;
+  requestDraw();
+});
+$('reset').addEventListener('click',()=>{azimuth=-.5;tilt=.85;requestDraw();});
+const torus=$('torus');
+let drag=null;
+function rotate(dx,dy) {
+  azimuth+=dx;
+  tilt=Math.max(-1.5,Math.min(1.5,tilt+dy));
+  requestDraw();
+}
+torus.addEventListener('pointerdown',event=>{
+  if(drag) return;
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+  torus.setPointerCapture(event.pointerId);
+});
+torus.addEventListener('pointermove',event=>{
+  if(drag?.id!==event.pointerId) return;
+  const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+  if (Math.abs(dx)+Math.abs(dy)<2) return;
+  rotate(dx*.012,dy*.012);
+  drag.x=event.clientX;
+  drag.y=event.clientY;
+  drag.moved=true;
+});
+torus.addEventListener('pointerup',event=>{
+  if (drag?.id!==event.pointerId || drag.moved) return;
+  const bounds=torus.getBoundingClientRect();
+  const hit=projectedRoots.find(({point})=>Math.hypot(point[0]-event.clientX+bounds.left,point[1]-event.clientY+bounds.top)<11);
+  if (hit) setSelection(hit.root);
+});
+torus.addEventListener('lostpointercapture',()=>{drag=null;});
+torus.addEventListener('keydown',event=>{
+  const moves={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,.13],ArrowDown:[0,-.13]};
+  if (!moves[event.key]) return;
+  event.preventDefault();
+  rotate(...moves[event.key]);
+});
+const observer=new ResizeObserver(requestDraw);
+observer.observe(torus);
+observer.observe($('heightPlot'));
+updatePrimeRead();
+zoomFolds.forEach(({zero,direction},i)=>{
+  const row=$('foldComparison').tBodies[0].insertRow();
+  for(const value of [foldNames[i],zero.toFixed(10),parameterAt(zero).toFixed(10),direction]) {
+    row.insertCell().textContent=value;
+  }
+});
+setParameterRange(primeLow,primeHigh);
+requestDraw();
+}
+</script>
+</html>

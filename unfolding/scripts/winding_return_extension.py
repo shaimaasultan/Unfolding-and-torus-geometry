@@ -185,3 +185,17 @@ def append_winding_sections(*,story,p,h,eq,table):
     ],[108,105,143,148],vertical_padding=3)
     p(bold('Reading the torus.')+' The cotangent formula places every positive height on the gold fold. The squeeze shows that |ξ| is small, and the color change brackets a zero. At either crossing the ideal well depth (17.19) diverges as |ξ| tends to zero. The colors at 37 and 41 agree because the sign flips twice between them.','small')
     p('In <i>torus-color-scan.html</i>, select a 1/16 step and choose Refine 37–41. Bisection refines each detected bracket without a target zero height. A finite grid can still miss changes between its samples.','small')
+
+    page('17.9 continued. Colored torus folds at the first three zeros')
+    p('For each crossing γ<sub>n</sub>, equation (17.24) gives a<sub>n</sub>. The gold curve on the elliptic torus is the preimage of the horizontal line Im Y=Γ(a<sub>n</sub>) under Y=℘′(ζ). The dashed line marks Re Y=1/2. At their intersections, Y=1/2+iγ<sub>n</sub>.','small')
+    p('Teal and plum indicate the local positive and negative signs of ξ along the critical line. Each sign is extended over the corresponding region of the torus to show the shape of that side of the fold. Moving from larger to smaller a raises γ. The second zero reverses the color order of the first and third.','small')
+    for index,caption in (
+        (1,'Figure 8j. First zero, γ≈14.13472514 and a₁≈0.5896961646 rad. Teal below, plum above (+ to −).'),
+        (2,'Figure 8k. Second zero, γ≈21.02203964 and a₂≈0.4771012477 rad. Plum below, teal above (− to +).'),
+        (3,'Figure 8l. Third zero, γ≈25.01085758 and a₃≈0.4349025520 rad. Teal below, plum above (+ to −).'),
+    ):
+        screenshot=assets/f'zero-fold-surface-{index}.png'
+        w,hh=ImageReader(str(screenshot)).getSize()
+        story.append(Image(str(screenshot),width=500,height=500*hh/w))
+        p(caption,'caption')
+    p('To reproduce the three views in <i>torus-color-scan.html</i>, select Zero folds, choose a zero, leave Color torus surface checked and select Go to zero.','small')

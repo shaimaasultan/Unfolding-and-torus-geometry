@@ -1,6 +1,6 @@
-/* Numerical level contours of Re wp'(a+b tau). MIT, Shaimaa Said Soltan. */
+/* Numerical level contours of wp'(a+b tau). MIT, Shaimaa Said Soltan. */
 var LT_N=160,LT_tau=Math.pow(2,-.25),LT_R=Math.sqrt(1+Math.sqrt(2));
-var LT_grid=null,LT_busy=false,LT_paths=[];
+var LT_grid=[],LT_busy=false,LT_paths=[];
 function LT_Y(a,b){
  a-=Math.floor(a+.5);b-=Math.floor(b+.5);
  var x=Math.PI*a,y=Math.PI*LT_tau*b;
@@ -22,18 +22,18 @@ function LT_point(a,b){
  var v=2*Math.PI*a;
  return [(LT_R+Math.cos(u))*Math.cos(v),(LT_R+Math.cos(u))*Math.sin(v),Math.sin(u)];
 }
-function LT_build(level){
- var N=LT_N,off=.371,N1=N+1,grid=LT_grid;
- if(!grid){grid=[];for(var i=0;i<=N;i++)for(var j=0;j<=N;j++)grid[i*N1+j]=LT_Y((i+off)/N,(j+off)/N)[0];LT_grid=grid;}
+function LT_build(level,component=0,iterations=43){
+ var N=LT_N,off=.371,N1=N+1,grid=LT_grid[component];
+ if(!grid){grid=[];for(var i=0;i<=N;i++)for(var j=0;j<=N;j++)grid[i*N1+j]=LT_Y((i+off)/N,(j+off)/N)[component];LT_grid[component]=grid;}
  // A minute displacement resolves exact grid-vertex coincidences at x=0.
  var target=Math.abs(level)<1e-12?1e-10:level, nodes={},edges=[],adj={};
  function cross(i,j,axis){
   var key=axis+':'+(i%N)+':'+(j%N);
   if(nodes[key])return key;
   var a=(i+off)/N,b=(j+off)/N,da=axis==='h'?1/N:0,db=axis==='v'?1/N:0;
-  var lo=0,hi=1,fl=LT_Y(a,b)[0]-target;
-  for(var k=0;k<43;k++){
-   var mid=(lo+hi)/2,fm=LT_Y(a+da*mid,b+db*mid)[0]-target;
+  var lo=0,hi=1,fl=LT_Y(a,b)[component]-target;
+  for(var k=0;k<iterations;k++){
+   var mid=(lo+hi)/2,fm=LT_Y(a+da*mid,b+db*mid)[component]-target;
    if((fl>0)===(fm>0)){lo=mid;fl=fm;}else hi=mid;
   }
   var t=(lo+hi)/2,aa=a+da*t,bb=b+db*t,Y=LT_Y(aa,bb);
@@ -51,7 +51,7 @@ function LT_build(level){
   if((f[3]>0)!==(f[0]>0))hits.push(cross(i,j,'v'));
   if(hits.length===2)join(hits[0],hits[1]);
   else if(hits.length===4){
-   var center=LT_Y((i+off+.5)/N,(j+off+.5)/N)[0]-target;
+   var center=LT_Y((i+off+.5)/N,(j+off+.5)/N)[component]-target;
    if((center>0)===(f[0]>0)){join(hits[0],hits[1]);join(hits[2],hits[3]);}
    else{join(hits[0],hits[3]);join(hits[1],hits[2]);}
   }
