@@ -8,14 +8,14 @@ This project explores a complex-plane transformation as circular motion with a t
 
 - [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
 
-- [Read the expanded 101-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.10–17.14 connect the live signed squeeze to the fixed fold, odd remainder projection, and shifted sampling lattice used with Theorems 10–14.
+- [Read the expanded 102-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.10–17.14 connect the live signed squeeze to the fixed fold, odd remainder projection, and shifted sampling lattice used with Theorems 10–14.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the standalone HTML torus model](unfolding/html/torus-loop.html) and open it in a browser to explore the original Z trajectory and critical-line crossings.
 - [Download the lattice and zeta balance demo](unfolding/html/torus-lattice-balance.html) and open it in a browser to animate the breathing torus, inspect the cosine and sine sums, and scan for the first critical-line zero from height 0.
 - [Download the side-by-side fold well and zeta balance demo](unfolding/html/torus-fold-well-balance.html) and open it in a browser to compare the well and balance at height 14 and at the zero found by the scan.
 - [Download the Theorem 11 HTML demo](unfolding/html/theorem-11-lattice-map.html) to explore both directions of the lattice map, scan from height 0, and compare the periodic roots. The [Python companion](unfolding/scripts/theorem11_lattice_map.py) uses mpmath and supports the same operations.
-- [Download the prime lattice color-scan demo](unfolding/html/torus-color-scan.html) and open it in a browser. Choose Refine 37–41 with a 1/16 scan step to see the two sign changes between prime heights of the same color. Choose **Zero folds** to compare the first three colored torus surfaces and their sign flips. Choose **Live signed squeeze** to scan from height 0, then select a detected height to inspect its pinch with the a slider.
+- [Download the prime lattice color-scan demo](unfolding/html/torus-color-scan.html) and open it in a browser. Choose Refine 37–41 with a 1/16 scan step to see the two sign changes between prime heights of the same color. Choose **Zero folds** to compare the first three colored torus surfaces and their sign flips. Choose **Live signed squeeze** to scan from height 0, then select a detected height to inspect its pinch with the a slider. Choose **Centered lattice** to compare reflected samples and see when the lattice hides an odd harmonic.
 - [Download the complete video with paper pages](unfolding/videos/unfolding-complete-with-paper-pages.mp4).
 
 GitHub may offer a download instead of an inline preview for larger video files. All videos are silent MP4 files at 24 frames per second.

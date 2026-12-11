@@ -321,3 +321,15 @@ def append_winding_sections(*,story,p,h,eq,table):
     p('With λ<sub>a</sub>&gt;0, cancellation throughout an interval of positive length forces D=A/λ<sub>a</sub>. Once the amplitudes match, the identity holds throughout the common domain of the harmonic model. A claim about a unique window requires a separate condition selecting that window. On the centered lattice the sine in (17.39) has phase λ<sub>a</sub>n/(4a), while the odd projection itself in (17.38) has phase λ<sub>a</sub>n/(2a).')
     p('The torus fold identifies the reflection midpoint. The live sign scan locates the pinch heights. The harmonic sampling test addresses a separate question: whether an odd remainder with the assumed frequency is visible at the sampled points.','small')
     p('Source. Shaimaa Said Soltan, <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80"><i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i></a>, Theorems 10–14, pp. 79–87, and §12.3.1, p. 90. The setup of Theorem 14 gives the 2a denominator. Its statement (B) and later proof use n/a. Equations (17.38)–(17.39) use the setup’s lattice.','small')
+
+    page('17.14 continued. Reflected samples and a hidden odd harmonic')
+    p('Both views use the first zero’s parameter a₁≈0.58969616 and the same reflected pair m=−1,+1. The gold point marks x=1/2, and the two colored points on that torus slice represent the unwrapped samples x≈−0.347894 and x≈1.347894. The two samples have equal cotangent-core values. The screenshots change only the frequency of the illustrated odd harmonic, whose amplitude is 1.','small')
+    for mode, caption in (
+        ('pi','Figure 8n. At λ=π, the reflected nodes sample opposite values, approximately −0.459875 and +0.459875, so the odd harmonic is visible on this lattice.'),
+        ('alias','Figure 8o. At λ=2πa₁, the odd curve still oscillates between nodes. Every lattice dot lies on its zero line because the sampled phase is mπ.'),
+    ):
+        screenshot=assets/f'centered-lattice-{mode}.png'
+        w,hh=ImageReader(str(screenshot)).getSize()
+        story.append(Image(str(screenshot),width=500,height=500*hh/w))
+        p(caption,'caption')
+    p('To reproduce the comparison in <i>torus-color-scan.html</i>, select Centered lattice, choose the first detected height and sample pair 1, then change the Odd model setting.','small')
