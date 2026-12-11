@@ -106,6 +106,12 @@
         <button id="cotExample" hidden>Show a = π/6</button>
         <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
       </div>
+      <div class="row" id="cotZeroControls" hidden>
+        <button data-zero="0" aria-pressed="false">First zero</button>
+        <button data-zero="1" aria-pressed="false">Second zero</button>
+        <button data-zero="2" aria-pressed="false">Third zero</button>
+        <span class="note">Reference heights from a live scan starting at 0.</span>
+      </div>
       <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
     </div>
     <div id="lockingControls" hidden>
@@ -315,6 +321,7 @@ const zoomFolds=findZoomFolds();
 let activeFold=zoomFolds[0];
 let firstFold=false, criticalPaths, foldPaths, drawnFoldHeight;
 let cotFoldMode=false;
+let cotZeroReferences;
 let parameterHeight=primeLow, parameterSignal=valueAt(primeLow);
 let parameterRange={low:primeLow,high:primeHigh};
 
@@ -367,6 +374,11 @@ function updateParameter() {
     $('parameterSign').textContent='Re Y = ½';
     $('parameterSign').style.color=colors.positive;
     parameter.setAttribute('aria-valuetext',$('parameterValue').textContent);
+    for(const button of $('cotZeroControls').querySelectorAll('button')) {
+      const reference=cotZeroReferences?.[Number(button.dataset.zero)];
+      const atReference=reference && Math.abs(parameterHeight-reference.height)<1e-8;
+      button.setAttribute('aria-pressed',String(Boolean(atReference)));
+    }
     return;
   }
   const crossing=liveMode ? roots.find(root=>Math.abs(parameterHeight-root.height)<.008)?.height
@@ -472,7 +484,7 @@ function setCotFoldMode(active) {
   if(cotFoldMode===active) return;
   cotFoldMode=active;
   $('cotFold').setAttribute('aria-pressed',String(active));
-  for(const id of ['cotFoldNote','cotExample','cotGraphPanel']) $(id).hidden=!active;
+  for(const id of ['cotFoldNote','cotExample','cotGraphPanel','cotZeroControls']) $(id).hidden=!active;
   for(const id of ['nearestScan','scanResults','torusLegend']) $(id).hidden=active;
   $('nearestRead').hidden=true;
   for(const id of ['quadrants','primes','step']) $(id).disabled=active;
@@ -664,10 +676,10 @@ function findNearest(origin) {
   requestDraw();
 }
 
-function findLatticeZeros() {
+function findLiveZeros(count,upperHeight) {
   const zeros=[];
   let low=0, lowColor=signColor(liveValueAt(0));
-  for(let high=.25;high<=39 && zeros.length<6;high+=.25) {
+  for(let high=.25;high<=upperHeight && zeros.length<count;high+=.25) {
     const highColor=signColor(liveValueAt(high));
     if(highColor!==lowColor) {
       const height=refine(low,high,lowColor,liveValueAt);
@@ -735,7 +747,7 @@ function setLatticeMode(active) {
   $('reset').textContent=active ? 'Face selected slice' : 'Reset view';
   if(active) {
     if(!latticeZeros) {
-      latticeZeros=findLatticeZeros();
+      latticeZeros=findLiveZeros(6,39);
       latticeZeros.forEach(({height},i)=>{
         const option=new Option((i+1)+' · γ ≈ '+height.toFixed(6),String(i));
         $('latticeZero').add(option);
@@ -1468,6 +1480,19 @@ $('cotFold').addEventListener('click',()=>{
 });
 $('cotExample').addEventListener('click',()=>{
   parameter.value=String(Math.PI/6);
+  updateParameter();
+  requestDraw();
+});
+$('cotZeroControls').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-zero]');
+  if(!button) return;
+  cotZeroReferences ??= findLiveZeros(3,liveEnd);
+  const zero=cotZeroReferences[Number(button.dataset.zero)];
+  if(!zero) {
+    $('status').textContent='The live scan did not detect that zero.';
+    return;
+  }
+  parameter.value=String(zero.a);
   updateParameter();
   requestDraw();
 });
