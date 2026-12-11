@@ -39,6 +39,7 @@
   #torus{touch-action:none;cursor:grab;height:clamp(320px,36vw,480px)}
   #torus:active{cursor:grabbing}
   #heightPlot{height:220px}
+  #cotGraph{height:185px;border-top:1px solid var(--line)}
   #lockingPlot{height:165px}
   #polynomialPlot{height:220px}
   #polynomialView{border-top:1px solid var(--line)}
@@ -76,6 +77,7 @@
       <button id="instant">Run full scan now</button>
       <button id="refinePrimes">Refine 37–41</button>
       <button id="firstFold" aria-pressed="false">Zero folds</button>
+      <button id="cotFold" aria-pressed="false">Cotangent fold</button>
       <button id="liveSqueeze" aria-pressed="false">Live signed squeeze</button>
       <button id="lockSqueeze" aria-pressed="false">Lock &amp; squeeze</button>
       <button id="polynomial" aria-pressed="false">Polynomial view</button>
@@ -101,6 +103,7 @@
         <button id="snapZero" hidden>Go to zero</button>
         <button id="liveOverview" hidden>Full slider range</button>
         <button id="playPolynomial" hidden>Play Z</button>
+        <button id="cotExample" hidden>Show a = π/6</button>
         <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
       </div>
       <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
@@ -173,6 +176,18 @@
     <section class="box" aria-labelledby="scanTitle">
       <div class="head"><h2 id="scanTitle">Sign changes along the fold</h2><span class="note" id="plotLabel">Normalized ξ(½ + iγ)</span></div>
       <canvas id="heightPlot" role="img" aria-label="Positive and negative completed-zeta values along the critical line."></canvas>
+      <div id="cotFoldNote" class="content note" hidden>
+        <p><i class="dot" style="background:#007276"></i>Fixed Re Y = ½ · <i class="dot" style="background:#9c2f5f"></i>Moving Im Y = Γ(a) · <i class="dot" style="background:#c59025"></i>Intersections</p>
+        <p>The two lines meet at Y = ½ + iΓ(a), where Γ(a) = cot²(a/2) + cot(a/2). That point has three lifts on the elliptic torus in this height range. Every height in the slider range has intersections.</p>
+      </div>
+      <section id="cotGraphPanel" hidden aria-labelledby="cotGraphTitle">
+        <div class="head"><h2 id="cotGraphTitle">Cotangent height across periods</h2></div>
+        <canvas id="cotGraph" role="img" aria-label="Periodic cotangent height graph with the current height and its angle solutions."></canvas>
+        <div class="content note">
+          <p id="cotGraphRead"></p>
+          <p>The gold dot is the slider’s principal angle. Outlined dots show other angles with the same height, so they give the same torus intersections.</p>
+        </div>
+      </section>
       <section id="polynomialView" aria-labelledby="polynomialTitle" hidden>
         <div class="head"><h2 id="polynomialTitle">Z inside the torus</h2><span class="note">Rotating cross-section</span></div>
         <canvas id="polynomialPlot" role="img" aria-label="Meridian disk with the moving Z point and its gold-ring reference."></canvas>
@@ -366,6 +381,7 @@ const foldNames=['First','Second','Third'];
 const zoomFolds=findZoomFolds();
 let activeFold=zoomFolds[0];
 let firstFold=false, criticalPaths, foldPaths, drawnFoldHeight;
+let cotFoldMode=false;
 let parameterHeight=primeLow, parameterSignal=valueAt(primeLow);
 let parameterRange={low:primeLow,high:primeHigh};
 
@@ -413,6 +429,13 @@ function updateParameter() {
   const cotangent=1/Math.tan(a/2);
   const {low,high}=parameterRange;
   parameterHeight=Math.max(low,Math.min(high,cotangent*(cotangent+1)));
+  if(cotFoldMode) {
+    $('parameterValue').textContent='a = '+a.toFixed(8)+' rad · γ = '+parameterHeight.toFixed(8);
+    $('parameterSign').textContent='Re Y = ½';
+    $('parameterSign').style.color=colors.positive;
+    parameter.setAttribute('aria-valuetext',$('parameterValue').textContent);
+    return;
+  }
   const crossing=liveMode ? roots.find(root=>Math.abs(parameterHeight-root.height)<.008)?.height
     : firstFold && Math.abs(parameterHeight-activeFold.zero)<.00015 ? activeFold.zero : undefined;
   if(crossing!==undefined) {
@@ -512,6 +535,25 @@ function setFirstFold(active) {
   }
 }
 
+function setCotFoldMode(active) {
+  if(cotFoldMode===active) return;
+  cotFoldMode=active;
+  $('cotFold').setAttribute('aria-pressed',String(active));
+  for(const id of ['cotFoldNote','cotExample','cotGraphPanel']) $(id).hidden=!active;
+  for(const id of ['nearestScan','scanResults','torusLegend']) $(id).hidden=active;
+  $('nearestRead').hidden=true;
+  for(const id of ['quadrants','primes','step']) $(id).disabled=active;
+  $('torusTitle').textContent=active ? 'Intersecting folds on the elliptic torus' : 'Critical-line fold on the torus';
+  $('scanTitle').textContent=active ? 'Intersecting lines in the complex Y plane' : 'Sign changes along the fold';
+  $('plotLabel').textContent=active ? 'Y = ℘′(z)' : 'Normalized ξ(½ + iγ)';
+  $('parameterHint').textContent=active
+    ? 'Drag right to decrease a and raise the plum contour. Gold points mark the intersections. Drag the torus to rotate it.'
+    : 'Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.';
+  $('heightPlot').setAttribute('aria-label',active ? 'The fixed critical line and moving cotangent height line.' : 'Positive and negative completed-zeta values along the critical line.');
+  setParameterRange(active ? 0 : primeLow,active ? end : primeHigh);
+  requestDraw();
+}
+
 function updatePrimeRead() {
   const visible=!liveMode && $('primes').checked;
   $('primeKey').hidden=!visible;
@@ -576,6 +618,7 @@ function runBatch() {
 }
 function start(animated=true,low=0,high=fullEnd,live=false) {
   stop();
+  setCotFoldMode(false);
   setLatticeMode(false);
   setFirstFold(false);
   setLiveMode(live);
@@ -892,7 +935,79 @@ function paintSurface(c,project,showQuadrants,foldSide) {
     if(tile.frontGrid) stroke(c,[points[0],points[3]],'rgba(48,74,84,.20)',.6);
     if(tile.meridianGrid) stroke(c,[points[0],points[1]],'rgba(48,74,84,.20)',.6);
   }
-  if(!firstFold) stroke(c,ringPath(0,end).map(project),colors.gold,8);
+  if(!firstFold && !cotFoldMode) stroke(c,ringPath(0,end).map(project),colors.gold,8);
+}
+
+function cotIntersections(paths,height) {
+  const hits=[];
+  const delta=1e-6, periodDiff=d=>d-Math.round(d);
+  for(const path of paths) for(let i=1;i<path.length;i++) {
+    const p=path[i-1], q=path[i];
+    const lower=Math.min(p.Y[1],q.Y[1]), upper=Math.max(p.Y[1],q.Y[1]);
+    if(height<lower || height>upper || upper===lower) continue;
+    const t=(height-p.Y[1])/(q.Y[1]-p.Y[1]);
+    let a=p.a+t*periodDiff(q.a-p.a), b=p.b+t*periodDiff(q.b-p.b);
+    let [x,y]=LT_Y(a,b);
+    for(let j=0;j<8 && Math.hypot(x-.5,y-height)>1e-9;j++) {
+      const [xp,yp]=LT_Y(a+delta,b), [xm,ym]=LT_Y(a-delta,b);
+      const dx=(xp-xm)/(2*delta), dy=(yp-ym)/(2*delta);
+      const determinant=LT_tau*(dx*dx+dy*dy);
+      if(!Number.isFinite(determinant) || determinant<1e-10) break;
+      a-=LT_tau*(dx*(x-.5)+dy*(y-height))/determinant;
+      b-=(-dy*(x-.5)+dx*(y-height))/determinant;
+      [x,y]=LT_Y(a,b);
+    }
+    if(Math.hypot(x-.5,y-height)<1e-7 && !hits.some(p=>Math.hypot(periodDiff(p.a-a),periodDiff(p.b-b))<1e-6)) {
+      hits.push({a,b,xyz:LT_point(a,b)});
+    }
+  }
+  return hits;
+}
+
+function drawCotFolds(c,project) {
+  criticalPaths ??= LT_build(.5,0,18);
+  if(drawnFoldHeight!==parameterHeight) {
+    foldPaths=LT_build(parameterHeight,1,18);
+    drawnFoldHeight=parameterHeight;
+  }
+  for(const path of criticalPaths) stroke(c,path.map(node=>project(node.xyz)),colors.positive,3);
+  for(const path of foldPaths) stroke(c,path.map(node=>project(node.xyz)),colors.negative,3.5);
+  const hits=cotIntersections(criticalPaths,parameterHeight);
+  for(const hit of hits) dot(c,project(hit.xyz),6,colors.gold,'#fff');
+  const status=hits.length+' torus intersections  ·  Y = ½ + '+parameterHeight.toFixed(6)+'i';
+  if($('status').textContent!==status) $('status').textContent=status;
+}
+
+function drawCotGraph() {
+  const {c,w,h}=canvasSize('cotGraph');
+  const left=39,right=w-18,top=15,bottom=h-27;
+  const x=a=>left+(right-left)*a/(2*turn);
+  const y=height=>bottom-(height+2)*(bottom-top)/(end+4);
+  stroke(c,[[left,y(0)],[right,y(0)]],'#82949b');
+  c.save();
+  c.beginPath();
+  c.rect(left,top,right-left,bottom-top);
+  c.clip();
+  for(let period=0;period<2;period++) {
+    const curve=[];
+    for(let i=1;i<360;i++) {
+      const a=turn*(period+i/360), cot=1/Math.tan(a/2);
+      curve.push([x(a),y(Math.min(end+8,cot*(cot+1)))]);
+    }
+    stroke(c,curve,colors.positive,2.3);
+  }
+  stroke(c,[[left,y(parameterHeight)],[right,y(parameterHeight)]],colors.negative,1.6);
+  const principal=parameterAt(parameterHeight), cot=(-1-Math.sqrt(1+4*parameterHeight))/2;
+  const alternate=2*Math.atan2(1,cot);
+  for(const a of [principal+turn,alternate,alternate+turn]) dot(c,[x(a),y(parameterHeight)],4,'#fff',colors.gold);
+  dot(c,[x(principal),y(parameterHeight)],5.4,colors.gold);
+  c.restore();
+  c.font='12px system-ui';
+  c.fillStyle=colors.muted;
+  c.fillText('γ',left-15,top+4);
+  c.textAlign='center';
+  for(const [i,label] of ['0','π','2π','3π','4π'].entries()) c.fillText(label,x(i*Math.PI),h-8);
+  $('cotGraphRead').textContent='Angles in one period: '+principal.toFixed(6)+' rad and '+alternate.toFixed(6)+' rad. Both repeat every 2π.';
 }
 
 function drawLockingSlice(c,project) {
@@ -1039,9 +1154,9 @@ function drawTorus() {
     return [w/2+(x*ca-y*sa)*size,h/2-(z*ct+shift*st)*size,-shift*ct+z*st];
   };
   const torus=$('torus'), density=window.devicePixelRatio || 1;
-  const showQuadrants=!firstFold && !liveMode && !latticeMode && $('quadrants').checked;
+  const showQuadrants=!cotFoldMode && !firstFold && !liveMode && !latticeMode && $('quadrants').checked;
   const foldSide=firstFold && $('foldSurface').checked ? $('foldSide').value : null;
-  const key=[w,h,density,azimuth,tilt,showQuadrants,firstFold,foldSide,foldSide && activeFold.zero].join(':');
+  const key=[w,h,density,azimuth,tilt,showQuadrants,firstFold,cotFoldMode,foldSide,foldSide && activeFold.zero].join(':');
   if(key!==surfaceKey) {
     surfaceCanvas.width=torus.width;
     surfaceCanvas.height=torus.height;
@@ -1051,6 +1166,11 @@ function drawTorus() {
     surfaceKey=key;
   }
   if(w && h) c.drawImage(surfaceCanvas,0,0,w,h);
+  if(cotFoldMode) {
+    projectedRoots=[];
+    drawCotFolds(c,project);
+    return;
+  }
   if(latticeMode) {
     drawLatticeTorus(c,project);
     projectedRoots=[];
@@ -1201,6 +1321,25 @@ function drawFoldPlane(c,w,h) {
 
 function drawHeight() {
   const {c,w,h}=canvasSize('heightPlot');
+  if(cotFoldMode) {
+    const left=47,right=w-26,top=22,bottom=h-27;
+    const x=value=>(left+right)/2+value*(right-left)/8;
+    const y=value=>bottom-(value+4)*(bottom-top)/(end+8);
+    c.strokeStyle='#d1dbdf';
+    c.strokeRect(left,top,right-left,bottom-top);
+    stroke(c,[[left,y(0)],[right,y(0)]],'#a1afb5');
+    stroke(c,[[x(0),top],[x(0),bottom]],'#a1afb5');
+    stroke(c,[[x(.5),top],[x(.5),bottom]],colors.positive,2.5);
+    stroke(c,[[left,y(parameterHeight)],[right,y(parameterHeight)]],colors.negative,2.5);
+    dot(c,[x(.5),y(parameterHeight)],6,colors.gold);
+    c.font='12px system-ui';
+    c.fillStyle=colors.muted;
+    c.fillText('Im Y',left,15);
+    c.fillText('Re Y',right-27,bottom+17);
+    c.fillText('½',x(.5)-4,bottom+17);
+    c.fillText('γ = '+parameterHeight.toFixed(4),left+6,y(parameterHeight)-7);
+    return;
+  }
   if(latticeMode) {
     drawLatticeAxis(c,w,h);
     return;
@@ -1346,6 +1485,7 @@ function requestDraw() {
     queued=false;
     drawTorus();
     drawHeight();
+    if(cotFoldMode) drawCotGraph();
     if(lockingMode) drawLockingProfile();
     if(polynomialMode) drawPolynomialSection();
   });
@@ -1371,6 +1511,7 @@ $('refinePrimes').addEventListener('click',()=>{
 });
 $('firstFold').addEventListener('click',()=>{
   stop();
+  setCotFoldMode(false);
   setLatticeMode(false);
   setLiveMode(false);
   setFirstFold(!firstFold);
@@ -1380,12 +1521,30 @@ $('firstFold').addEventListener('click',()=>{
   }
   $('nearestRead').hidden=true;
 });
+$('cotFold').addEventListener('click',()=>{
+  if(cotFoldMode) {
+    start(false);
+    return;
+  }
+  stop();
+  setLatticeMode(false);
+  setFirstFold(false);
+  setLiveMode(false);
+  setCotFoldMode(true);
+  $('cotExample').click();
+});
+$('cotExample').addEventListener('click',()=>{
+  parameter.value=String(Math.PI/6);
+  updateParameter();
+  requestDraw();
+});
 $('latticeView').addEventListener('click',()=>{
   if(latticeMode) {
     start(false);
     return;
   }
   stop();
+  setCotFoldMode(false);
   setFirstFold(false);
   setLiveMode(false);
   setLatticeMode(true);
@@ -1445,7 +1604,7 @@ parameter.addEventListener('input',()=>{
   if(polynomialMode) stopPolynomial();
   liveFollow=false;
   updateParameter();
-  if(!liveMode && !firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
+  if(!cotFoldMode && !liveMode && !firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
   requestDraw();
 });
 $('primes').addEventListener('change',()=>{updatePrimeRead();requestDraw();});
@@ -1507,6 +1666,7 @@ torus.addEventListener('keydown',event=>{
 const observer=new ResizeObserver(requestDraw);
 observer.observe(torus);
 observer.observe($('heightPlot'));
+observer.observe($('cotGraph'));
 observer.observe($('lockingPlot'));
 observer.observe($('polynomialPlot'));
 updatePrimeRead();
