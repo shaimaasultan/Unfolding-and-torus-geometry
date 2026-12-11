@@ -40,6 +40,9 @@
   #torus:active{cursor:grabbing}
   #heightPlot{height:220px}
   #lockingPlot{height:165px}
+  #polynomialPlot{height:220px}
+  #polynomialView{border-top:1px solid var(--line)}
+  #polynomialRead{font-variant-numeric:tabular-nums;margin-top:6px}
   #lockingControls,#lockingProfile{border-top:1px solid var(--line)}
   #lockingControls{margin-top:9px;padding-top:9px}
   #lockingControls input{width:clamp(90px,16vw,170px);accent-color:#285bbb}
@@ -75,6 +78,7 @@
       <button id="firstFold" aria-pressed="false">Zero folds</button>
       <button id="liveSqueeze" aria-pressed="false">Live signed squeeze</button>
       <button id="lockSqueeze" aria-pressed="false">Lock &amp; squeeze</button>
+      <button id="polynomial" aria-pressed="false">Polynomial view</button>
       <button id="latticeView" aria-pressed="false">Centered lattice</button>
       <button id="pause" disabled>Pause</button>
       <label>Scan step <select id="step"><option value="0.0625">1/16</option><option value="0.125">1/8</option><option value="0.03125">1/32</option></select></label>
@@ -96,6 +100,7 @@
         <label>Lattice parameter a <input id="parameter" type="range" step="any" aria-describedby="parameterHint"></label>
         <button id="snapZero" hidden>Go to zero</button>
         <button id="liveOverview" hidden>Full slider range</button>
+        <button id="playPolynomial" hidden>Play Z</button>
         <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
       </div>
       <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
@@ -168,6 +173,15 @@
     <section class="box" aria-labelledby="scanTitle">
       <div class="head"><h2 id="scanTitle">Sign changes along the fold</h2><span class="note" id="plotLabel">Normalized ξ(½ + iγ)</span></div>
       <canvas id="heightPlot" role="img" aria-label="Positive and negative completed-zeta values along the critical line."></canvas>
+      <section id="polynomialView" aria-labelledby="polynomialTitle" hidden>
+        <div class="head"><h2 id="polynomialTitle">Z inside the torus</h2><span class="note">Rotating cross-section</span></div>
+        <canvas id="polynomialPlot" role="img" aria-label="Meridian disk with the moving Z point and its gold-ring reference."></canvas>
+        <div class="content note">
+          <p>L<sub>Y</sub>(X,W) = (X² + Y² + W² + R² − 1)² − 4R²(X² + Y²)</p>
+          <p id="polynomialRead"></p>
+          <p>The outer gold ring is X² + Y² = (R + 1)², W = 0. The complex input ½ + iγ sets the angle around that ring. The moving spatial point Z stays inside the tube, where L<sub>Y</sub> &lt; 0. The disk and trail take their colors from the live ξ sign. At a flip, Z crosses the gold guide inside the tube.</p>
+        </div>
+      </section>
       <section id="lockingProfile" aria-labelledby="lockingTitle" hidden>
         <div class="head"><h2 id="lockingTitle">Theorem 10 lock across the fold</h2><span class="note">Φ(a, x) at the selected γ</span></div>
         <canvas id="lockingPlot" role="img" aria-label="The signed kernel residual across the midpoint x = one half."></canvas>
@@ -228,6 +242,7 @@ let history=[], roots=[], selected=null, timer=null, paused=false, nextIndex=0, 
 let scanLow=0, scanHigh=fullEnd, nearestStart=null;
 let liveMode=false, liveFollow=false, liveZoom=null, thetaWeights;
 let lockingMode=false;
+let polynomialMode=false, polynomialFrame=0;
 let latticeMode=false, latticeZeros;
 let azimuth=-.5, tilt=.85, queued=false, projectedRoots=[];
 const surfaceCanvas=document.createElement('canvas');
@@ -351,6 +366,7 @@ function setLiveMode(active) {
   liveFollow=active;
   liveZoom=null;
   if(!active) setLockingMode(false);
+  if(!active) setPolynomialMode(false);
   $('liveSqueeze').setAttribute('aria-pressed',String(active));
   $('liveOverview').hidden=true;
   $('nearestScan').hidden=active;
@@ -377,6 +393,17 @@ function setLockingMode(active) {
   $('liveSqueeze').setAttribute('aria-pressed',String(liveMode && !active));
   for(const id of ['lockingControls','lockingProfile','lockingKey']) $(id).hidden=!active;
   if(liveMode) $('torusTitle').textContent=active ? 'Midpoint lock and signed squeeze' : 'Signed squeeze on the torus fold';
+  requestDraw();
+}
+
+function setPolynomialMode(active) {
+  polynomialMode=active;
+  if(!active) stopPolynomial();
+  $('polynomial').setAttribute('aria-pressed',String(active));
+  $('liveSqueeze').setAttribute('aria-pressed',String(liveMode && !active && !lockingMode));
+  $('polynomialView').hidden=!active;
+  $('playPolynomial').hidden=!active;
+  if(liveMode) $('torusTitle').textContent=active ? 'Gold ring and interior Z path' : 'Signed squeeze on the torus fold';
   requestDraw();
 }
 
@@ -442,6 +469,7 @@ function refine(lo,hi,initialColor,evaluate=valueAt) {
   return (lo+hi)/2;
 }
 function setSelection(root) {
+  if(polynomialMode) stopPolynomial();
   selected=root;
   document.querySelectorAll('#results button').forEach(button=>{
     button.setAttribute('aria-pressed',String(Number(button.dataset.height)===root.height));
@@ -843,6 +871,96 @@ function drawLiveSqueeze(c,project) {
   stroke(c,active,'#172c36',3.4);
   if(lockingMode) drawLockingSlice(c,project);
   dot(c,active.at(-1),6,parameterSignal===0 ? colors.gold : signColor(parameterSignal),'#172c36');
+  if(polynomialMode) drawInteriorTrail(c,project,samples);
+}
+
+const interiorRadius=.64;
+
+function interiorPoint(height,signal) {
+  return torusPoint(squeezeWidth(signal),angle(height),interiorRadius);
+}
+
+function torusPolynomial([x,y,w]) {
+  const radialSquared=x*x+y*y;
+  return (radialSquared+w*w+LT_R*LT_R-1)**2-4*LT_R*LT_R*radialSquared;
+}
+
+function drawInteriorTrail(c,project,samples) {
+  let previous;
+  for(const [height,signal] of samples) {
+    const point=project(interiorPoint(height,signal));
+    if(previous) stroke(c,[previous.point,point],signColor(previous.signal+signal),3);
+    previous={point,signal};
+  }
+  const marker=project(interiorPoint(parameterHeight,parameterSignal));
+  const gold=project(torusPoint(0,angle(parameterHeight)));
+  stroke(c,[marker,gold],colors.gold,1.7);
+  dot(c,marker,7,parameterSignal===0 ? colors.gold : signColor(parameterSignal),'#172c36');
+  c.font='bold 14px system-ui';
+  c.fillStyle='#172c36';
+  c.fillText('Z',marker[0]+9,marker[1]-7);
+}
+
+function drawPolynomialSection() {
+  const {c,w,h}=canvasSize('polynomialPlot');
+  const size=Math.min(w*.34,h*.42), center=[w/2,h/2];
+  const position=(q,z)=>[center[0]+size*q,center[1]-size*z];
+  const u=squeezeWidth(parameterSignal);
+  const gold=position(1,0), marker=position(interiorRadius*Math.cos(u),interiorRadius*Math.sin(u));
+  const fill=parameterSignal===0 ? colors.gold : signColor(parameterSignal);
+  c.beginPath();
+  c.arc(...center,size,0,turn);
+  c.fillStyle=fill;
+  c.globalAlpha=.18;
+  c.fill();
+  c.globalAlpha=1;
+  c.strokeStyle=fill;
+  c.lineWidth=2;
+  c.stroke();
+  stroke(c,[center,gold],colors.gold,2);
+  dot(c,gold,4,colors.gold);
+  dot(c,marker,7,fill,'#172c36');
+  c.fillStyle='#172c36';
+  c.font='bold 14px system-ui';
+  c.fillText('Z',marker[0]-17,marker[1]-8);
+  const point=interiorPoint(parameterHeight,parameterSignal);
+  $('polynomialRead').textContent='Z = ('+point.map(v=>v.toFixed(3)).join(', ')+') · Lᵧ(Z) = '
+    +torusPolynomial(point).toFixed(3)+' · '+$('parameterSign').textContent;
+}
+
+function stopPolynomial() {
+  cancelAnimationFrame(polynomialFrame);
+  polynomialFrame=0;
+  $('playPolynomial').textContent='Play Z';
+}
+
+function playPolynomial() {
+  if(polynomialFrame) {
+    stopPolynomial();
+    return;
+  }
+  stop();
+  liveFollow=false;
+  let height=parameterHeight>=parameterRange.high ? parameterRange.low : parameterHeight;
+  let previousTime, holdUntil=0;
+  const speed=(parameterRange.high-parameterRange.low)/12;
+  $('playPolynomial').textContent='Pause Z';
+  function advance(time) {
+    const elapsed=previousTime===undefined ? 0 : Math.min(time-previousTime,50);
+    previousTime=time;
+    if(time>=holdUntil) {
+      const next=Math.min(height+speed*elapsed/1000,parameterRange.high);
+      const crossing=roots.find(root=>height<root.height && root.height<=next);
+      height=crossing ? crossing.height : next;
+      if(crossing) holdUntil=time+650;
+      parameter.value=String(parameterAt(height));
+      updateParameter();
+      requestDraw();
+    }
+    if(height>=parameterRange.high) stopPolynomial();
+    else polynomialFrame=requestAnimationFrame(advance);
+  }
+  polynomialFrame=requestAnimationFrame(advance);
 }
 
 function drawTorus() {
@@ -1162,9 +1280,19 @@ function requestDraw() {
     drawTorus();
     drawHeight();
     if(lockingMode) drawLockingProfile();
+    if(polynomialMode) drawPolynomialSection();
   });
 }
-$('scan').addEventListener('click',()=>liveMode ? start(true,0,liveEnd,true) : start());
+$('scan').addEventListener('click',()=>{
+  stopPolynomial();
+  if(polynomialMode) {
+    start(false,0,liveEnd,true);
+    parameter.value=parameter.max;
+    updateParameter();
+    playPolynomial();
+  } else if(liveMode) start(true,0,liveEnd,true);
+  else start();
+});
 $('instant').addEventListener('click',()=>start(false));
 $('nearestScan').addEventListener('submit',event=>{
   event.preventDefault();
@@ -1202,16 +1330,31 @@ $('latticeZero').addEventListener('change',()=>{
 $('latticePair').addEventListener('input',updateLatticeView);
 $('latticeFrequency').addEventListener('change',updateLatticeView);
 $('liveSqueeze').addEventListener('click',()=>{
-  if(lockingMode) setLockingMode(false);
+  if(polynomialMode) setPolynomialMode(false);
+  else if(lockingMode) setLockingMode(false);
   else if(liveMode) start(false);
   else start(true,0,liveEnd,true);
 });
 $('lockSqueeze').addEventListener('click',()=>{
   if(!liveMode) start(true,0,liveEnd,true);
+  if(polynomialMode) setPolynomialMode(false);
   setLockingMode(!lockingMode);
 });
+$('polynomial').addEventListener('click',()=>{
+  if(polynomialMode) {
+    setPolynomialMode(false);
+    return;
+  }
+  if(lockingMode) setLockingMode(false);
+  start(false,0,liveEnd,true);
+  parameter.value=parameter.max;
+  updateParameter();
+  setPolynomialMode(true);
+});
+$('playPolynomial').addEventListener('click',playPolynomial);
 $('lockingX').addEventListener('input',requestDraw);
 $('liveOverview').addEventListener('click',()=>{
+  if(polynomialMode) stopPolynomial();
   const height=parameterHeight;
   liveZoom=null;
   setParameterRange(0,liveEnd);
@@ -1232,6 +1375,7 @@ $('snapZero').addEventListener('click',()=>{
   requestDraw();
 });
 parameter.addEventListener('input',()=>{
+  if(polynomialMode) stopPolynomial();
   liveFollow=false;
   updateParameter();
   if(!liveMode && !firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
@@ -1297,6 +1441,7 @@ const observer=new ResizeObserver(requestDraw);
 observer.observe(torus);
 observer.observe($('heightPlot'));
 observer.observe($('lockingPlot'));
+observer.observe($('polynomialPlot'));
 updatePrimeRead();
 zoomFolds.forEach(({zero,direction},i)=>{
   const row=$('foldComparison').tBodies[0].insertRow();

@@ -355,3 +355,24 @@ def append_winding_sections(*,story,p,h,eq,table):
         story.append(Image(str(screenshot),width=500,height=500*hh/w))
         p(caption,'caption')
     p('To reproduce the sequence, open <i>torus-color-scan.html</i>, select <b>Lock &amp; squeeze</b>, and choose a detected height. Move the a slider on either side of it. The blue x slider probes the transverse residual at the same height.','small')
+
+    page('17.16. The moving Z point inside the polynomial torus')
+    p('The polynomial view extends the sign display from the surface into the tube. Write Z=(X,Y,W) for the moving spatial point and use tube radius 1 and major radius R=√(1+√2), as in the demo. At a fixed Cartesian Y, the torus polynomial is')
+    eq('L<sub>Y</sub>(X,W)=(X²+Y²+W²+R²−1)²−4R²(X²+Y²). &nbsp; (17.40)')
+    p('With d=√(X²+Y²), this factors as [(d−R)²+W²−1][(d+R)²+W²−1]. The second factor is positive since R&gt;1. Thus L<sub>Y</sub>&lt;0 inside the tube and L<sub>Y</sub>=0 on its surface. The outer gold ring is the circle d=R+1, W=0. Each rotating meridian disk displays its radial guide from the tube center to that ring.')
+    p('The complex input stays on the critical line at s=1/2+iγ, with γ=Γ(a) as in Section 17.15. Let q(γ) be the scaled live evaluation of ξ(s), with the same sign as ξ. The display uses v=2πγ/42, r=0.64 and u=0.78 tanh(q/0.085), and places the point at')
+    eq('Z(γ)=((R+r cos u)cos v, (R+r cos u)sin v, r sin u). &nbsp; (17.41)')
+    p('The distance from Z to the tube center in the rotating section is always r, so Z stays in the region L<sub>Y</sub>&lt;0. Since |u|&lt;π/2, the sign of W follows the live sign of ξ. At a detected zero, u=0 in the display and Z lies on the gold guide inside the tube. The quartic gives the inside test, while the live sign sets the direction of motion across the guide.','small')
+    for index, caption in (
+        (1,'Figure 8s. First zero, γ₁≈14.1347251417. From left to right, Z moves from the teal side onto the gold guide and then to the plum side. The top row shows the torus, the middle row shows the live sign, and the bottom row shows the rotating meridian disk.'),
+        (2,'Figure 8t. Second zero, γ₂≈21.0220396388. Z crosses from plum through gold to teal. The quartic remains negative throughout the crossing.'),
+        (3,'Figure 8u. Third zero, γ₃≈25.0108575801. The direction returns to teal through gold to plum. Z meets the guide inside the tube at the same height where the surface ribbon pinches.'),
+    ):
+        if index==2:
+            page('17.16 continued. Interior crossings at the second and third zeros')
+            p('Each sequence holds the view fixed while γ increases from 0.25 below the refined crossing to 0.25 above it. Select Polynomial view and Play Z in the HTML demo to watch the scan from height 0.','small')
+        screenshot=assets/f'polynomial-torus-crossing-{index}.png'
+        w,hh=ImageReader(str(screenshot)).getSize()
+        width=500 if index==1 else 465
+        story.append(Image(str(screenshot),width=width,height=width*hh/w))
+        p(caption,'caption')
