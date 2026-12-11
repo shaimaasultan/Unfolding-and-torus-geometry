@@ -333,3 +333,25 @@ def append_winding_sections(*,story,p,h,eq,table):
         story.append(Image(str(screenshot),width=500,height=500*hh/w))
         p(caption,'caption')
     p('To reproduce the comparison in <i>torus-color-scan.html</i>, select Centered lattice, choose the first detected height and sample pair 1, then change the Odd model setting.','small')
+
+    page('17.15. Theorem 10 locking and the golden squeeze')
+    p('The two crossings meet at the same torus point. Theorem 10 locks the blue transverse slice to the gold ring at x=1/2. The live sign scan then moves along that ring and identifies the heights where the colored band pinches to zero width.')
+    p(bold('Across the fold.')+' At fixed a, the kernel residual in (17.36) is Φ=(S−A)(S+A−1), where A=cot(ax), B=cot(a(1−x)) and S=√(AB). For 0&lt;a≤π/2, the factor S+A−1 is positive and S−A has the sign of B−A. Thus Φ is negative for x&lt;1/2, zero at x=1/2 and positive for x&gt;1/2. The blue curve in the bottom row of each figure crosses zero at the gold midpoint at all three sampled heights.')
+    p(bold('Along the fold.')+' The a slider sets γ=Γ(a)=cot²(a/2)+cot(a/2). The displayed locking range is γ≥2. On the gold ring, ξ(1/2+iγ) is real by the reflection and conjugation identities in Section 17.11. The demo computes its sign with the live theta-kernel integral from Section 17.10. The signed display width shrinks to zero at a detected crossing and reopens on the other side. Teal means positive and plum means negative.')
+    p('The midpoint lock is present between zeros as well. The zero of ζ occurs at the shared point only when the live band pinches there, at ρ<sub>n</sub>=1/2+iΓ(a<sub>n</sub>). The scan starts from γ=0 and refines brackets with opposite signs using fresh evaluations. The three screenshot sequences use the refined heights and offsets of ±0.25 in γ.','small')
+    screenshot=assets/'midpoint-lock-squeeze-1.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=500,height=500*hh/w))
+    p('Figure 8p. First zero, γ₁≈14.1347251417 and a₁≈0.5896961646. As height increases, the torus ribbon goes from teal to a gold pinch to plum. The middle plot shows the live sign crossing along the ring. The bottom plot shows the kernel lock across the ring.','caption')
+
+    page('17.15 continued. The second and third golden pinches')
+    p('In each sequence the blue dashed slice marks the active height. Its intersection with the gold ring is the locked midpoint. The outlined point marks the active band edge. At the detected zero the two points coincide.','small')
+    for index, caption in (
+        (2,'Figure 8q. Second zero, γ₂≈21.0220396388 and a₂≈0.4771012477. The flip reverses direction: plum → gold pinch → teal as γ increases. The transverse kernel still crosses from negative to positive through x=1/2.'),
+        (3,'Figure 8r. Third zero, γ₃≈25.0108575801 and a₃≈0.4349025520. As at the first zero, the flip is teal → gold pinch → plum. The lower plot retains the same midpoint lock.'),
+    ):
+        screenshot=assets/f'midpoint-lock-squeeze-{index}.png'
+        w,hh=ImageReader(str(screenshot)).getSize()
+        story.append(Image(str(screenshot),width=500,height=500*hh/w))
+        p(caption,'caption')
+    p('To reproduce the sequence, open <i>torus-color-scan.html</i>, select <b>Lock &amp; squeeze</b>, and choose a detected height. Move the a slider on either side of it. The blue x slider probes the transverse residual at the same height.','small')

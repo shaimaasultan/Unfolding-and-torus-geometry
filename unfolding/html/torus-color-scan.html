@@ -39,6 +39,11 @@
   #torus{touch-action:none;cursor:grab;height:clamp(320px,36vw,480px)}
   #torus:active{cursor:grabbing}
   #heightPlot{height:220px}
+  #lockingPlot{height:165px}
+  #lockingControls,#lockingProfile{border-top:1px solid var(--line)}
+  #lockingControls{margin-top:9px;padding-top:9px}
+  #lockingControls input{width:clamp(90px,16vw,170px);accent-color:#285bbb}
+  #lockingRead{font-variant-numeric:tabular-nums}
   button,select{font:inherit;color:inherit;background:white;border:1px solid #bacacc;border-radius:7px;padding:5px 9px;cursor:pointer}
   button:hover{background:#e9f5f3}button:disabled{opacity:.48;cursor:default}
   button[aria-pressed=true]{background:#e7f0ed;border-color:#638e82}
@@ -69,6 +74,7 @@
       <button id="refinePrimes">Refine 37–41</button>
       <button id="firstFold" aria-pressed="false">Zero folds</button>
       <button id="liveSqueeze" aria-pressed="false">Live signed squeeze</button>
+      <button id="lockSqueeze" aria-pressed="false">Lock &amp; squeeze</button>
       <button id="latticeView" aria-pressed="false">Centered lattice</button>
       <button id="pause" disabled>Pause</button>
       <label>Scan step <select id="step"><option value="0.0625">1/16</option><option value="0.125">1/8</option><option value="0.03125">1/32</option></select></label>
@@ -93,6 +99,12 @@
         <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
       </div>
       <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
+    </div>
+    <div id="lockingControls" hidden>
+      <div class="row">
+        <label>Across the fold, x <input id="lockingX" type="range" min="0.1" max="0.9" step="0.01" value="0.5"></label>
+        <output id="lockingRead" for="lockingX"></output>
+      </div>
     </div>
     <div id="latticeControls" hidden>
       <div class="row">
@@ -141,6 +153,7 @@
           <span><i class="dot" style="background:#007276"></i>Teal (+), above the fold</span>
           <span><i class="dot" style="background:#9c2f5f"></i>Plum (−), below the fold</span>
           <span><i class="dot" style="background:#c59025"></i>Zero-width pinch</span>
+          <span id="lockingKey" hidden><i class="dot" style="background:#285bbb"></i>Kernel slice at the selected height</span>
         </div>
       </div>
       <div class="content note" id="latticeLegend" hidden>
@@ -155,6 +168,14 @@
     <section class="box" aria-labelledby="scanTitle">
       <div class="head"><h2 id="scanTitle">Sign changes along the fold</h2><span class="note" id="plotLabel">Normalized ξ(½ + iγ)</span></div>
       <canvas id="heightPlot" role="img" aria-label="Positive and negative completed-zeta values along the critical line."></canvas>
+      <section id="lockingProfile" aria-labelledby="lockingTitle" hidden>
+        <div class="head"><h2 id="lockingTitle">Theorem 10 lock across the fold</h2><span class="note">Φ(a, x) at the selected γ</span></div>
+        <canvas id="lockingPlot" role="img" aria-label="The signed kernel residual across the midpoint x = one half."></canvas>
+        <div class="content note">
+          <p>The blue slice crosses the gold ring at x = ½, where Φ(a, x) = (S − A)(S + A − 1) vanishes. Here A = cot(ax), B = cot(a(1 − x)), and S = √(AB).</p>
+          <p>Move the a slider to change γ = cot²(a/2) + cot(a/2). At a detected zero, the live ξ band pinches at the same point where the blue slice meets the gold ring. At nearby heights the band has nonzero width.</p>
+        </div>
+      </section>
       <div class="content" id="scanResults">
         <p class="note legend" id="primeRead"></p>
         <table><thead><tr><th>Height γ</th><th>Color-change bracket</th><th id="resultDetail">1/8 half</th></tr></thead>
@@ -273,6 +294,7 @@ const conformalScale=Math.sqrt((LT_R+1)/(LT_R-1));
 let history=[], roots=[], selected=null, timer=null, paused=false, nextIndex=0, step=1/16;
 let scanLow=0, scanHigh=fullEnd, nearestStart=null;
 let liveMode=false, liveFollow=false, liveZoom=null, thetaWeights;
+let lockingMode=false;
 let latticeMode=false, latticeZeros;
 let azimuth=-.5, tilt=.85, queued=false, projectedRoots=[];
 const surfaceCanvas=document.createElement('canvas');
@@ -395,6 +417,7 @@ function setLiveMode(active) {
   liveMode=active;
   liveFollow=active;
   liveZoom=null;
+  if(!active) setLockingMode(false);
   $('liveSqueeze').setAttribute('aria-pressed',String(active));
   $('liveOverview').hidden=true;
   $('nearestScan').hidden=active;
@@ -414,6 +437,21 @@ function setLiveMode(active) {
     ? 'Move right to raise γ. The gold ring is the fold at x = ½. The band pinches there when the live sign crosses zero.'
     : 'Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.';
   setParameterRange(active ? 0 : primeLow,active ? liveEnd : primeHigh);
+}
+function setLockingMode(active) {
+  lockingMode=active;
+  $('lockSqueeze').setAttribute('aria-pressed',String(active));
+  $('liveSqueeze').setAttribute('aria-pressed',String(liveMode && !active));
+  for(const id of ['lockingControls','lockingProfile','lockingKey']) $(id).hidden=!active;
+  if(liveMode) $('torusTitle').textContent=active ? 'Midpoint lock and signed squeeze' : 'Signed squeeze on the torus fold';
+  requestDraw();
+}
+
+function kernelLock(a,x) {
+  const left=1/Math.tan(a*x), right=1/Math.tan(a*(1-x));
+  const mean=Math.sqrt(left*right);
+  // Rationalize mean − left to preserve the sign near the midpoint.
+  return left*(right-left)*(mean+left-1)/(mean+left);
 }
 function updateFoldSurfaceView() {
   const visible=firstFold && $('foldSurface').checked;
@@ -829,6 +867,18 @@ function paintSurface(c,project,showQuadrants,foldSide) {
   if(!firstFold) stroke(c,ringPath(0,end).map(project),colors.gold,8);
 }
 
+function drawLockingSlice(c,project) {
+  if(parameterHeight<2) return;
+  const at=x=>project(torusPoint(Math.PI*(x-.5),angle(parameterHeight),1.039));
+  const path=Array.from({length:41},(_,i)=>at(.1+i*.02));
+  c.setLineDash([5,4]);
+  stroke(c,path,'#285bbb',2.6);
+  c.setLineDash([]);
+  dot(c,at(.5),4.8,colors.gold,'#285bbb');
+  const probe=$('lockingX').valueAsNumber;
+  if(probe!==.5) dot(c,at(probe),5,'#285bbb','#fff');
+}
+
 function drawLiveSqueeze(c,project) {
   const samples=[...history,...roots.map(root=>[root.height,0])].sort((a,b)=>a[0]-b[0]);
   const meridianSteps=6;
@@ -858,6 +908,7 @@ function drawLiveSqueeze(c,project) {
   });
   const active=crossSection(parameterHeight,parameterSignal);
   stroke(c,active,'#172c36',3.4);
+  if(lockingMode) drawLockingSlice(c,project);
   dot(c,active.at(-1),6,parameterSignal===0 ? colors.gold : signColor(parameterSignal),'#172c36');
 }
 
@@ -1134,6 +1185,42 @@ function drawHeight() {
     diamond(c,[position,y(valueAt(nearestStart))],5,'#172c36');
   }
 }
+function drawLockingProfile() {
+  const {c,w,h}=canvasSize('lockingPlot'), control=$('lockingX');
+  const available=parameterHeight>=2;
+  control.disabled=!available;
+  $('lockingKey').hidden=!available;
+  c.font='12px system-ui';
+  c.fillStyle='#516470';
+  if(!available) {
+    $('lockingRead').textContent='Midpoint lock shown for γ ≥ 2 (0 < a ≤ π/2).';
+    c.fillText('The live squeeze scan starts at γ = 0.',16,30);
+    return;
+  }
+  const a=parameterAt(parameterHeight), probe=control.valueAsNumber;
+  const value=kernelLock(a,probe);
+  $('lockingRead').textContent='x = '+probe.toFixed(2)+' · Φ(a, x) = '+(value===0 ? '0' : value.toPrecision(4));
+  control.setAttribute('aria-valuetext',$('lockingRead').textContent);
+  const samples=Array.from({length:81},(_,i)=>{
+    const x=.1+i*.01;
+    return [x,kernelLock(a,x)];
+  });
+  const limit=Math.max(...samples.map(([,v])=>Math.abs(v)));
+  const left=32, right=w-32, top=12, bottom=h-27, mid=(top+bottom)/2;
+  const xPos=x=>left+(right-left)*(x-.1)/.8;
+  const yPos=v=>mid-(mid-top)*v/limit;
+  stroke(c,[[left,mid],[right,mid]],'#82939c');
+  stroke(c,[[xPos(.5),top],[xPos(.5),bottom]],'#b78322',1.5);
+  stroke(c,samples.map(([x,v])=>[xPos(x),yPos(v)]),'#285bbb',2.5);
+  dot(c,[xPos(.5),mid],4.8,colors.gold,'#285bbb');
+  if(probe!==.5) dot(c,[xPos(probe),yPos(value)],5,'#285bbb','#fff');
+  c.fillStyle='#516470';
+  c.textAlign='center';
+  for(const [x,label] of [[.1,'0.10'],[.5,'x = ½'],[.9,'0.90']]) c.fillText(label,xPos(x),h-7);
+  c.textAlign='left';
+  c.fillText('0',left-17,mid+4);
+}
+
 function requestDraw() {
   if(queued) return;
   queued=true;
@@ -1141,6 +1228,7 @@ function requestDraw() {
     queued=false;
     drawTorus();
     drawHeight();
+    if(lockingMode) drawLockingProfile();
   });
 }
 $('scan').addEventListener('click',()=>liveMode ? start(true,0,liveEnd,true) : start());
@@ -1181,9 +1269,15 @@ $('latticeZero').addEventListener('change',()=>{
 $('latticePair').addEventListener('input',updateLatticeView);
 $('latticeFrequency').addEventListener('change',updateLatticeView);
 $('liveSqueeze').addEventListener('click',()=>{
-  if(liveMode) start(false);
+  if(lockingMode) setLockingMode(false);
+  else if(liveMode) start(false);
   else start(true,0,liveEnd,true);
 });
+$('lockSqueeze').addEventListener('click',()=>{
+  if(!liveMode) start(true,0,liveEnd,true);
+  setLockingMode(!lockingMode);
+});
+$('lockingX').addEventListener('input',requestDraw);
 $('liveOverview').addEventListener('click',()=>{
   const height=parameterHeight;
   liveZoom=null;
@@ -1269,6 +1363,7 @@ torus.addEventListener('keydown',event=>{
 const observer=new ResizeObserver(requestDraw);
 observer.observe(torus);
 observer.observe($('heightPlot'));
+observer.observe($('lockingPlot'));
 updatePrimeRead();
 zoomFolds.forEach(({zero,direction},i)=>{
   const row=$('foldComparison').tBodies[0].insertRow();
