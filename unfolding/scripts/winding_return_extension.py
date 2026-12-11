@@ -199,3 +199,60 @@ def append_winding_sections(*,story,p,h,eq,table):
         story.append(Image(str(screenshot),width=500,height=500*hh/w))
         p(caption,'caption')
     p('To reproduce the three views in <i>torus-color-scan.html</i>, select Zero folds, choose a zero, leave Color torus surface checked and select Go to zero.','small')
+
+    page('17.9 continued. The first six lattice angles as fractions of a full period')
+    p('The lattice parameter a is an angle in radians. The height formula uses the half-angle a/2 inside the cotangent. Since cotangent has period π, the fraction f of one cotangent period is (a/2)/π=a/(2π).')
+    eq('f=a/(2π), &nbsp; Γ(2πf)=cot<super>2</super>(πf)+cot(πf), &nbsp; 0&lt;f&lt;1/2.')
+    p('For each of the first six positive zero heights γ<sub>n</sub>, use (17.24) to find a<sub>n</sub> on the principal branch. The last column scales this angle by 2/π≈0.6366197724, so 2a/π=4f.')
+    table([
+        ['Zero', 'Height γₙ', 'aₙ (radians)', 'Full-period fraction aₙ/(2π)', 'Scaled angle 2aₙ/π'],
+        ['1', '14.1347251417', '0.5896961646', '0.0938530595', '0.3754122381'],
+        ['2', '21.0220396388', '0.4771012477', '0.0759330219', '0.3037320877'],
+        ['3', '25.0108575801', '0.4349025520', '0.0692168909', '0.2768675637'],
+        ['4', '30.4248761259', '0.3918520752', '0.0623651947', '0.2494607789'],
+        ['5', '32.9350615877', '0.3756988970', '0.0597943366', '0.2391773463'],
+        ['6', '37.5861781588', '0.3502864527', '0.0557498204', '0.2229992818'],
+    ],[45,110,105,139,105])
+    p(bold('Periodic copies of the same height.')+' The cotangent has period π, so adding 2kπ to a adds kπ to its half-angle and preserves its height. At a zero height, (17.22) takes the form')
+    eq('Γ(a<sub>n</sub>+2kπ)=Γ(a<sub>n</sub>)=γ<sub>n</sub>, &nbsp; k an integer.')
+    p('Each zero has its own offset a<sub>n</sub>, with spacing 2π between angular copies or spacing 1 in the normalized coordinate f. Every copy in that family gives the same zero height. The periodic identity holds for every positive height, so the sign flip along the principal branch identifies the zero families in the scan.')
+
+    p(bold('Closest integer returns.')+' Taking q steps of size a<sub>n</sub> advances qf<sub>n</sub> turns. For 1≤q≤30, compare the minimum gap |qf<sub>n</sub>−k| for k=1 and for any positive integer k. In the 2a<sub>n</sub>/π scale, the same return compares q(2a<sub>n</sub>/π) with 4k. The table gives the best gap in turns.','small')
+    table([
+        ['Zero', '2aₙ/π', 'One turn q', 'Prime?', 'Best q', 'Turns k', 'Gap |qfₙ − k|', 'Best q prime?'],
+        ['1', '0.3754122381', '11', 'Yes', '21', '2', '0.0290857502', 'No'],
+        ['2', '0.3037320877', '13', 'Yes', '13', '1', '0.0128707150', 'Yes'],
+        ['3', '0.2768675637', '14', 'No', '29', '2', '0.0072898365', 'Yes'],
+        ['4', '0.2494607789', '16', 'No', '16', '1', '0.0021568844', 'No'],
+        ['5', '0.2391773463', '17', 'Yes', '17', '1', '0.0165037218', 'Yes'],
+        ['6', '0.2229992818', '18', 'No', '18', '1', '0.0034967680', 'No'],
+    ],[32,84,68,50,49,49,94,78],vertical_padding=3)
+    p('Three of the six best counts are prime, and all six best pairs (q,k) are coprime. The smallest gap occurs at the fourth zero with the composite count q=16. Every measured gap is nonzero in this finite search.','small')
+
+    page('17.10. Live signed squeeze and zero heights on the torus')
+    p('The well of Section 17.7 deepens as |ξ| decreases. Its depth carries the magnitude, while a signed band can also show which side of zero the value lies on. The Live signed squeeze mode in <i>torus-color-scan.html</i> computes the sign as it scans. The inputs are the height interval, the sampling step, and the theta-kernel formula. The live mode uses no saved Hardy Z samples, precomputed sign coefficients, or supplied zero heights.')
+    p(bold('Live sign from the theta kernel.')+' Put Ξ(γ)=ξ(1/2+iγ) and p<sub>n</sub>(t)=πn<super>2</super>exp(2t). The Fourier cosine representation on the critical line is')
+    eq('Ξ(γ)=∫<sub>0</sub><super>∞</super> K(t) cos(γt) dt. &nbsp; (17.26)')
+    eq('K(t)=exp(t/2) ∑<sub>n≥1</sub> [8p<sub>n</sub>(t)<super>2</super>−12p<sub>n</sub>(t)] exp[−p<sub>n</sub>(t)]. &nbsp; (17.27)')
+    p('The browser truncates t to [0,2] and retains n=1 through 8. On this interval it generates the kernel values at runtime and applies the composite trapezoid rule with 256 subintervals and compensated summation. At each sampled height it evaluates cos(γt) anew. It uses a positive scaling to make the shrinking signal visible over the displayed heights.')
+    eq('G(γ)=Ξ(γ)/[exp(−πγ/4)(1+γ)<super>7/4</super>]. &nbsp; (17.28)')
+    p(bold('Scan and refine.')+' Start at γ=0 and step toward γ=26. When adjacent computed signs differ, keep the half of the bracket with opposite endpoint signs and repeat. With exact signs, continuity ensures a zero inside the bracket. The browser uses numerical quadrature and finite precision. The table gives the brackets at step 1/16 and the refined crossings to ten decimal places.')
+    table([
+        ['Crossing', 'Height bracket', 'Refined γ', 'a (rad)', 'Color as γ rises'],
+        ['First', '[14.125, 14.1875]', '14.1347251417', '0.5896961646', 'Teal to plum'],
+        ['Second', '[21, 21.0625]', '21.0220396388', '0.4771012477', 'Plum to teal'],
+        ['Third', '[25, 25.0625]', '25.0108575801', '0.4349025520', 'Teal to plum'],
+    ],[70,118,107,102,107],vertical_padding=5)
+    p('As a numerical cross-check, separate 64- and 88-point Gauss-Legendre quadratures of the runtime kernel located the same three crossings and sign directions. An Edge test also recovered them with access to the stored Hardy Z coefficients disabled.','small')
+    p('Source for the cosine representation. Hisashi Kobayashi, <i>Fourier Transform Representation of the Function ξ(s)</i> (2015), equations (6) through (12), with t used here for the integration variable. <a href="https://hp.hisashikobayashi.com/wp-content/uploads/2015/12/Riemann-Hypothesis-No.4-shortened.pdf#page=2" color="#267d80">Read the derivation</a>.','small')
+
+    page('17.10 continued. From a sign change to a pinch on the torus')
+    p('The slider uses γ=Γ(a) from (17.23). The display maps that height to the revolution angle v=2πγ/42. At this v the gold fold is the meridian position u=0. The band spans from u=0 to the signed meridian angle')
+    eq('u<sub>band</sub>(γ)=0.78 tanh[G(γ)/0.085]. &nbsp; (17.29)')
+    p('The absolute angle |u<sub>band</sub>| controls the width. Positive u extends the teal band above the equator, and negative u extends the plum band below it. At a sign-changing zero the width collapses to the gold fold and reopens on the opposite side. The pinch locates the height γ, with corresponding critical-line input s=1/2+iγ. Clicking a detected height zooms the a slider around that crossing.')
+    p(bold('Reading a height from a pinch.')+' On the displayed turn, a pinch at revolution angle v<sub>n</sub> gives γ<sub>n</sub>=42v<sub>n</sub>/(2π). For example, the second pinch is about 0.50052475 turns from the start, giving γ₂≈21.02203964 and a₂≈0.47710125 rad. Near a simple zero, G(γ)≈G′(γ<sub>n</sub>)(γ−γ<sub>n</sub>), so the band width shrinks approximately in proportion to the distance in height from the zero. The sign of G′ sets the order of the colors. The well in (17.19) deepens at the same height because its depth depends on −log|ξ|.','small')
+    screenshot=assets/'live-signed-squeeze-second-zero.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=500,height=500*hh/w))
+    p('Figure 8m. Live scan with the second crossing selected. The plum band approaches the gold pinch and the teal band opens on the opposite side. The right panel shows the local sign reversal and the three brackets detected by the scan.', 'caption')
+    p('The torus fixes the position and orientation of the display. The integral supplies the signed quantity that drives the band. The gold point is snapped to the refined numerical crossing for display. A finite sign scan can miss crossings between samples and can miss zeros where the sign stays the same. This method examines zeros along the chosen critical line.','small')

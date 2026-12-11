@@ -64,6 +64,7 @@
       <button id="instant">Run full scan now</button>
       <button id="refinePrimes">Refine 37–41</button>
       <button id="firstFold" aria-pressed="false">Zero folds</button>
+      <button id="liveSqueeze" aria-pressed="false">Live signed squeeze</button>
       <button id="pause" disabled>Pause</button>
       <label>Scan step <select id="step"><option value="0.0625">1/16</option><option value="0.125">1/8</option><option value="0.03125">1/32</option></select></label>
       <label><input id="quadrants" type="checkbox" checked> Show ℘′ quadrant colors</label>
@@ -83,6 +84,7 @@
       <div class="row">
         <label>Lattice parameter a <input id="parameter" type="range" step="any" aria-describedby="parameterHint"></label>
         <button id="snapZero" hidden>Go to zero</button>
+        <button id="liveOverview" hidden>Full slider range</button>
         <output for="parameter"><span id="parameterValue"></span> · <span id="parameterSign"></span></output>
       </div>
       <p class="note" id="parameterHint">Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.</p>
@@ -115,15 +117,22 @@
           <span><i class="dot" style="background:#189876"></i>IV</span>
         </div>
       </div>
+      <div class="content note" id="squeezeLegend" hidden>
+        <div class="row">
+          <span><i class="dot" style="background:#007276"></i>Teal (+), above the fold</span>
+          <span><i class="dot" style="background:#9c2f5f"></i>Plum (−), below the fold</span>
+          <span><i class="dot" style="background:#c59025"></i>Zero-width pinch</span>
+        </div>
+      </div>
     </section>
     <section class="box" aria-labelledby="scanTitle">
       <div class="head"><h2 id="scanTitle">Sign changes along the fold</h2><span class="note" id="plotLabel">Normalized ξ(½ + iγ)</span></div>
       <canvas id="heightPlot" role="img" aria-label="Positive and negative completed-zeta values along the critical line."></canvas>
       <div class="content" id="scanResults">
         <p class="note legend" id="primeRead"></p>
-        <table><thead><tr><th>Height γ</th><th>Color-change bracket</th><th>1/8 half</th></tr></thead>
+        <table><thead><tr><th>Height γ</th><th>Color-change bracket</th><th id="resultDetail">1/8 half</th></tr></thead>
           <tbody id="results"><tr><td colspan="3">Run the scan to locate sign changes.</td></tr></tbody></table>
-        <p class="note">L and U mark the lower and upper halves of the original 1/8 grid cells. Select a height to highlight its torus marker.</p>
+        <p class="note" id="scanHelp">L and U mark the lower and upper halves of the original 1/8 grid cells. Select a height to highlight its torus marker.</p>
       </div>
       <div class="content" id="firstFoldNote" hidden>
         <p class="note" id="foldExplanation">The full height contour Im Y = Γ(a) takes the sign at its critical-line intersections. The dashed curve is Re Y = ½. Gold marks the refined crossing.</p>
@@ -140,6 +149,7 @@
     <details><summary>Scan method and scope</summary>
       <p>The signed profile is −Hardy Z, which has the sign of the completed ξ function on the critical line. The browser evaluates polynomial approximations generated from sample values and bisects sign changes. Neither the scan nor the interpolation uses a supplied zero height or the C,D balance test. A finite grid can miss crossings between samples.</p>
       <p>This prime lattice uses γ<sub>p</sub> = p and a<sub>p</sub> = Γ<sup>−1</sup>(p), where Γ(a) = cot(a/2)[cot(a/2) + 1]. Diamond colors show the signed value at each prime. Height maps to one revolution via v = 2πγ/42. The meridian reflection u → −u fixes the gold equator. The usual scan runs 0–40, and the focused scan covers 37–41. A step of 1/16 splits each 1/8 cell into two halves.</p>
+      <p>Live signed squeeze evaluates the theta-kernel cosine integral from height 0 to 26. The kernel is generated at runtime. The live scan uses neither stored Hardy Z samples nor a zero list. A positive scale and a bounded display width make the sign changes visible on the gold equator.</p>
     </details>
   </section>
 </main>
@@ -156,12 +166,13 @@ if (typeof colorData === 'undefined' || typeof LT_build !== 'function') {
   location.replace(demo.href);
 } else {
 const $ = id=>document.getElementById(id);
-const turn=2*Math.PI, end=colorData.end, fullEnd=40, primeLow=37, primeHigh=41;
+const turn=2*Math.PI, end=colorData.end, fullEnd=40, primeLow=37, primeHigh=41, liveEnd=26;
 const colors={positive:'#007276',negative:'#9c2f5f',gold:'#c59025',muted:'#516470'};
 const palette=['#e17736','#387cd0','#994cb1','#189876'];
 const conformalScale=Math.sqrt((LT_R+1)/(LT_R-1));
 let history=[], roots=[], selected=null, timer=null, paused=false, nextIndex=0, step=1/16;
 let scanLow=0, scanHigh=fullEnd, nearestStart=null;
+let liveMode=false, liveFollow=false, liveZoom=null, thetaWeights;
 let azimuth=-.5, tilt=.85, queued=false, projectedRoots=[];
 const surfaceCanvas=document.createElement('canvas');
 let surfaceKey='';
@@ -178,6 +189,32 @@ function valueAt(height) {
   }
   return t*b-c+coefficients[0];
 }
+
+function liveValueAt(height) {
+  const intervals=256, du=2/intervals;
+  // Integrate the even theta kernel on [0,2] with its rapidly decaying tail omitted.
+  thetaWeights ??= Array.from({length:intervals+1},(_,i)=>{
+    const u=i*du, p0=Math.PI*Math.exp(2*u);
+    let kernel=0;
+    for(let n=1;n<=8;n++) {
+      const p=p0*n*n;
+      kernel+=(8*p*p-12*p)*Math.exp(-p);
+    }
+    const endpoint=i===0 || i===intervals ? .5 : 1;
+    return endpoint*du*Math.exp(u/2)*kernel;
+  });
+  let sum=0, correction=0;
+  for(let i=0;i<=intervals;i++) {
+    const term=thetaWeights[i]*Math.cos(height*i*du)-correction;
+    const next=sum+term;
+    correction=(next-sum)-term;
+    sum=next;
+  }
+  return sum/(Math.exp(-Math.PI*height/4)*(1+height)**1.75);
+}
+
+const scanValue=height=>liveMode ? liveValueAt(height) : valueAt(height);
+const squeezeWidth=signal=>.78*Math.tanh(signal/.085);
 const signColor=value=>value>=0 ? colors.positive : colors.negative;
 const half=height=>Math.floor(16*height)%2===0 ? 'L' : 'U';
 const angle=height=>turn*height/end;
@@ -192,6 +229,7 @@ const zoomFolds=findZoomFolds();
 let activeFold=zoomFolds[0];
 let firstFold=false, criticalPaths, foldPaths, drawnFoldHeight;
 let parameterHeight=primeLow, parameterSignal=valueAt(primeLow);
+let parameterRange={low:primeLow,high:primeHigh};
 
 function findZoomFolds() {
   const folds=[];
@@ -225,6 +263,7 @@ function selectZoomFold() {
 }
 
 function setParameterRange(low,high) {
+  parameterRange={low,high};
   parameter.min=String(parameterAt(high));
   parameter.max=String(parameterAt(low));
   parameter.value=parameter.max;
@@ -234,14 +273,15 @@ function setParameterRange(low,high) {
 function updateParameter() {
   let a=Number(parameter.value);
   const cotangent=1/Math.tan(a/2);
-  const {low,high}=firstFold ? activeFold : {low:primeLow,high:primeHigh};
+  const {low,high}=parameterRange;
   parameterHeight=Math.max(low,Math.min(high,cotangent*(cotangent+1)));
-  const atCrossing=firstFold && Math.abs(parameterHeight-activeFold.zero)<0.00015;
-  if(atCrossing) {
-    parameterHeight=activeFold.zero;
-    a=parameterAt(activeFold.zero);
+  const crossing=liveMode ? roots.find(root=>Math.abs(parameterHeight-root.height)<.008)?.height
+    : firstFold && Math.abs(parameterHeight-activeFold.zero)<.00015 ? activeFold.zero : undefined;
+  if(crossing!==undefined) {
+    parameterHeight=crossing;
+    a=parameterAt(crossing);
   }
-  parameterSignal=atCrossing ? 0 : valueAt(parameterHeight);
+  parameterSignal=crossing!==undefined ? 0 : scanValue(parameterHeight);
   const label=parameterSignal<0 ? 'Plum (negative)' : parameterSignal>0 ? 'Teal (positive)' : 'Gold (zero)';
   $('parameterValue').textContent='a = '+a.toFixed(8)+' rad · γ = '+parameterHeight.toFixed(8);
   $('parameterSign').textContent=label;
@@ -249,6 +289,31 @@ function updateParameter() {
   parameter.setAttribute('aria-valuetext',$('parameterValue').textContent+' · '+label);
 }
 
+function setLiveMode(active) {
+  if(liveMode===active) return;
+  liveMode=active;
+  liveFollow=active;
+  liveZoom=null;
+  $('liveSqueeze').setAttribute('aria-pressed',String(active));
+  $('liveOverview').hidden=true;
+  $('nearestScan').hidden=active;
+  $('torusLegend').hidden=active;
+  $('squeezeLegend').hidden=!active;
+  $('quadrants').disabled=active;
+  $('primes').disabled=active;
+  $('instant').disabled=active;
+  $('torusTitle').textContent=active ? 'Signed squeeze on the torus fold' : 'Critical-line fold on the torus';
+  $('scanTitle').textContent=active ? 'Live theta-kernel scan' : 'Sign changes along the fold';
+  $('plotLabel').textContent=active ? 'Scaled live ξ(½ + iγ)' : 'Normalized ξ(½ + iγ)';
+  $('resultDetail').textContent=active ? 'Sign flip' : '1/8 half';
+  $('scanHelp').textContent=active
+    ? 'Select a detected height to zoom the a slider and see the band pinch, then reopen on the other side.'
+    : 'L and U mark the lower and upper halves of the original 1/8 grid cells. Select a height to highlight its torus marker.';
+  $('parameterHint').textContent=active
+    ? 'Move right to raise γ. The gold ring is the fold at x = ½. The band pinches there when the live sign crosses zero.'
+    : 'Move right from height 37 to 41 as a decreases. The outlined dot follows the gold fold.';
+  setParameterRange(active ? 0 : primeLow,active ? liveEnd : primeHigh);
+}
 function updateFoldSurfaceView() {
   const visible=firstFold && $('foldSurface').checked;
   $('foldSideControl').hidden=!visible;
@@ -282,7 +347,7 @@ function setFirstFold(active) {
 }
 
 function updatePrimeRead() {
-  const visible=$('primes').checked;
+  const visible=!liveMode && $('primes').checked;
   $('primeKey').hidden=!visible;
   $('primeRead').hidden=!visible;
   if (!visible) return;
@@ -293,13 +358,13 @@ function updatePrimeRead() {
     +'. '+(scanLow===37?'The finer samples reveal what happens between them.':'Select Refine 37–41 to sample between them.');
 }
 
-function refine(lo,hi,initialColor) {
-  if (valueAt(lo)===0) return lo;
-  if (valueAt(hi)===0) return hi;
+function refine(lo,hi,initialColor,evaluate=valueAt) {
+  if (evaluate(lo)===0) return lo;
+  if (evaluate(hi)===0) return hi;
   for(let i=0;i<42;i++) {
     const mid=(lo+hi)/2;
     if (mid===lo || mid===hi) break;
-    if (signColor(valueAt(mid))===initialColor) lo=mid;
+    if (signColor(evaluate(mid))===initialColor) lo=mid;
     else hi=mid;
   }
   return (lo+hi)/2;
@@ -309,7 +374,16 @@ function setSelection(root) {
   document.querySelectorAll('#results button').forEach(button=>{
     button.setAttribute('aria-pressed',String(Number(button.dataset.height)===root.height));
   });
-  $('status').textContent='Selected γ ≈ '+format(root.height)+' · '+(root.half==='L'?'lower':'upper')+' half of its 1/8 cell.';
+  if(liveMode) {
+    liveFollow=false;
+    liveZoom={low:Math.max(0,root.height-.6),high:Math.min(liveEnd,root.height+.6)};
+    setParameterRange(liveZoom.low,liveZoom.high);
+    parameter.value=String(parameterAt(root.height));
+    updateParameter();
+    $('liveOverview').hidden=false;
+  }
+  $('status').textContent='Selected γ ≈ '+format(root.height)+' · '
+    +(liveMode ? root.direction : (root.half==='L'?'lower':'upper')+' half of its 1/8 cell')+'.';
   requestDraw();
 }
 function addRow(root) {
@@ -321,7 +395,7 @@ function addRow(root) {
   button.addEventListener('click',()=>setSelection(root));
   row.insertCell().append(button);
   row.insertCell().textContent='['+format(root.low)+', '+format(root.high)+']';
-  row.insertCell().textContent=root.half;
+  row.insertCell().textContent=liveMode ? root.direction : root.half;
 }
 function stop() {
   clearInterval(timer);
@@ -333,9 +407,10 @@ function stop() {
 function runBatch() {
   for(let i=0;i<6 && history.at(-1)[0]<scanHigh;i++) scanNext();
 }
-function start(animated=true,low=0,high=fullEnd) {
+function start(animated=true,low=0,high=fullEnd,live=false) {
   stop();
   setFirstFold(false);
+  setLiveMode(live);
   nearestStart=null;
   $('nearestRead').hidden=true;
   scanLow=low;
@@ -343,10 +418,16 @@ function start(animated=true,low=0,high=fullEnd) {
   step=Number($('step').value);
   roots=[];
   selected=null;
-  history=[[low,valueAt(low)]];
+  if(live) {
+    liveFollow=true;
+    liveZoom=null;
+    $('liveOverview').hidden=true;
+    setParameterRange(0,liveEnd);
+  }
+  history=[[low,scanValue(low)]];
   nextIndex=1;
   $('results').replaceChildren();
-  $('status').textContent='Scanning the fold from height '+low+' to '+high+'.';
+  $('status').textContent=(live ? 'Live scan' : 'Scanning the fold')+' from height '+low+' to '+high+'.';
   updatePrimeRead();
   if(animated) {
     $('pause').disabled=false;
@@ -361,20 +442,26 @@ function scanNext() {
   const [previous,lastValue]=history.at(-1);
   const height=Math.min(scanLow+nextIndex*step,scanHigh);
   nextIndex++;
-  const value=valueAt(height);
+  const value=scanValue(height);
   history.push([height,value]);
   if (signColor(value)!==signColor(lastValue)) {
-    const hit=refine(previous,height,signColor(lastValue));
+    const hit=refine(previous,height,signColor(lastValue),scanValue);
     if (!roots.length || hit-roots.at(-1).height>1e-9) {
-      const root={height:hit,low:previous,high:height,half:half(hit),after:signColor(value)};
+      const direction=value<0 ? 'Teal → plum (+ to −)' : 'Plum → teal (− to +)';
+      const root={height:hit,low:previous,high:height,half:half(hit),after:signColor(value),direction};
       roots.push(root);
       addRow(root);
     }
   }
+  if(liveMode && liveFollow) {
+    parameter.value=String(parameterAt(height));
+    updateParameter();
+  }
   if(height===scanHigh) {
     stop();
-    if(roots.length && !selected) setSelection(roots[0]);
-    $('status').textContent='Scan complete · '+roots.length+' color changes in '+scanLow+' ≤ γ ≤ '+scanHigh+'.';
+    if(roots.length && !selected && !liveMode) setSelection(roots[0]);
+    $('status').textContent=(liveMode ? 'Live scan complete' : 'Scan complete')
+      +' · '+roots.length+' color changes in '+scanLow+' ≤ γ ≤ '+scanHigh+'.';
   } else {
     $('status').textContent='Scanning γ = '+format(height)+' · '+roots.length+' color changes detected.';
   }
@@ -402,6 +489,7 @@ function searchDirection(origin, signal, direction, increment) {
 function findNearest(origin) {
   stop();
   setFirstFold(false);
+  setLiveMode(false);
   nearestStart=origin;
   scanLow=0;
   scanHigh=end;
@@ -549,6 +637,39 @@ function paintSurface(c,project,showQuadrants,foldSide) {
   }
   if(!firstFold) stroke(c,ringPath(0,end).map(project),colors.gold,8);
 }
+
+function drawLiveSqueeze(c,project) {
+  const samples=[...history,...roots.map(root=>[root.height,0])].sort((a,b)=>a[0]-b[0]);
+  const meridianSteps=6;
+  const ribbon=[];
+  const crossSection=(height,signal)=>{
+    const width=squeezeWidth(signal), v=angle(height);
+    return Array.from({length:meridianSteps+1},(_,i)=>project(torusPoint(width*i/meridianSteps,v,1.012)));
+  };
+  let previous;
+  for(const [height,signal] of samples) {
+    const points=crossSection(height,signal);
+    if(previous) {
+      for(let i=0;i<meridianSteps;i++) {
+        const tile=[previous.points[i],points[i],points[i+1],previous.points[i+1]];
+        ribbon.push({tile,color:signColor(signal+previous.signal),depth:tile.reduce((sum,p)=>sum+p[2],0)});
+      }
+    }
+    previous={points,signal};
+  }
+  ribbon.sort((a,b)=>a.depth-b.depth);
+  for(const {tile,color} of ribbon) fillTile(c,tile,color);
+  stroke(c,ringPath(0,liveEnd).map(project),'#b78322',2.1);
+  projectedRoots=roots.map(root=>{
+    const point=project(torusPoint(0,angle(root.height),1.024));
+    dot(c,point,root===selected ? 7 : 5.1,colors.gold);
+    return {point,root};
+  });
+  const active=crossSection(parameterHeight,parameterSignal);
+  stroke(c,active,'#172c36',3.4);
+  dot(c,active.at(-1),6,parameterSignal===0 ? colors.gold : signColor(parameterSignal),'#172c36');
+}
+
 function drawTorus() {
   const {c,w,h}=canvasSize('torus');
   const size=Math.min(w/6.25,h/5.15);
@@ -558,7 +679,7 @@ function drawTorus() {
     return [w/2+(x*ca-y*sa)*size,h/2-(z*ct+shift*st)*size,-shift*ct+z*st];
   };
   const torus=$('torus'), density=window.devicePixelRatio || 1;
-  const showQuadrants=!firstFold && $('quadrants').checked;
+  const showQuadrants=!firstFold && !liveMode && $('quadrants').checked;
   const foldSide=firstFold && $('foldSurface').checked ? $('foldSide').value : null;
   const key=[w,h,density,azimuth,tilt,showQuadrants,firstFold,foldSide,foldSide && activeFold.zero].join(':');
   if(key!==surfaceKey) {
@@ -570,6 +691,10 @@ function drawTorus() {
     surfaceKey=key;
   }
   if(w && h) c.drawImage(surfaceCanvas,0,0,w,h);
+  if(liveMode) {
+    drawLiveSqueeze(c,project);
+    return;
+  }
   if(firstFold) {
     criticalPaths ??= LT_build(.5,0,15);
     if(drawnFoldHeight!==parameterHeight) {
@@ -657,6 +782,33 @@ function drawFoldPlane(c,w,h) {
 function drawHeight() {
   const {c,w,h}=canvasSize('heightPlot');
   const left=36,right=w-24,top=18,bottom=h-31;
+  if(liveMode) {
+    const {low,high}=liveZoom ?? {low:0,high:liveEnd};
+    const x=height=>left+(height-low)/(high-low)*(right-left);
+    const samples=history.filter(([height])=>height>=low && height<=high);
+    const peak=Math.max(.005,Math.abs(parameterSignal),...samples.map(([,signal])=>Math.abs(signal)));
+    const y=signal=>(top+bottom)/2-signal/(1.12*peak)*(bottom-top)/2;
+    stroke(c,[[left,y(0)],[right,y(0)]],'#82949b');
+    for(const [start,endHeight,color] of coloredIntervals()) {
+      const lo=Math.max(low,start), hi=Math.min(high,endHeight);
+      if(hi<=lo) continue;
+      const internal=samples.filter(([height])=>lo<height && height<hi);
+      const points=[[lo,liveValueAt(lo)],...internal,[hi,liveValueAt(hi)]];
+      stroke(c,points.map(([height,signal])=>[x(height),y(signal)]),color,2.5);
+    }
+    for(const root of roots) {
+      if(root.height>=low && root.height<=high) dot(c,[x(root.height),y(0)],4.6,colors.gold);
+    }
+    const marker=x(parameterHeight);
+    stroke(c,[[marker,top],[marker,bottom]],colors.muted,1);
+    dot(c,[marker,y(parameterSignal)],6,parameterSignal===0 ? colors.gold : signColor(parameterSignal));
+    c.font='12px system-ui';
+    c.fillStyle=colors.muted;
+    c.textAlign='center';
+    const ticks=liveZoom ? [low,(low+high)/2,high] : [0,5,10,15,20,26];
+    for(const height of ticks) c.fillText(liveZoom ? height.toFixed(3) : String(height),x(height),h-10);
+    return;
+  }
   if(firstFold) {
     if($('foldSurface').checked) {
       drawFoldPlane(c,w,h);
@@ -736,7 +888,7 @@ function requestDraw() {
     drawHeight();
   });
 }
-$('scan').addEventListener('click',()=>start());
+$('scan').addEventListener('click',()=>liveMode ? start(true,0,liveEnd,true) : start());
 $('instant').addEventListener('click',()=>start(false));
 $('nearestScan').addEventListener('submit',event=>{
   event.preventDefault();
@@ -748,12 +900,26 @@ $('refinePrimes').addEventListener('click',()=>{
 });
 $('firstFold').addEventListener('click',()=>{
   stop();
+  setLiveMode(false);
   setFirstFold(!firstFold);
   if(!firstFold) {
     start(false,primeLow,primeHigh);
     return;
   }
   $('nearestRead').hidden=true;
+});
+$('liveSqueeze').addEventListener('click',()=>{
+  if(liveMode) start(false);
+  else start(true,0,liveEnd,true);
+});
+$('liveOverview').addEventListener('click',()=>{
+  const height=parameterHeight;
+  liveZoom=null;
+  setParameterRange(0,liveEnd);
+  parameter.value=String(parameterAt(height));
+  updateParameter();
+  $('liveOverview').hidden=true;
+  requestDraw();
 });
 $('foldIndex').addEventListener('change',selectZoomFold);
 $('foldSurface').addEventListener('change',()=>{
@@ -767,8 +933,9 @@ $('snapZero').addEventListener('click',()=>{
   requestDraw();
 });
 parameter.addEventListener('input',()=>{
+  liveFollow=false;
   updateParameter();
-  if(!firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
+  if(!liveMode && !firstFold && scanLow!==primeLow) start(false,primeLow,primeHigh);
   requestDraw();
 });
 $('primes').addEventListener('change',()=>{updatePrimeRead();requestDraw();});
