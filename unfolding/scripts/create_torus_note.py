@@ -82,9 +82,9 @@ def h(t):p(t,'h')
 def eq(t):p(t,'eq')
 def fig(name,width,caption):
     path=TMP/name;w0,h0=ImageReader(str(path)).getSize();story.append(Image(str(path),width=width,height=width*h0/w0));p(caption,'caption')
-def table(rows,widths):
+def table(rows,widths,*,vertical_padding=7):
     t=Table([[Paragraph(supported_symbols(str(c)),styles['cell']) for c in row] for row in rows],colWidths=widths,hAlign='LEFT')
-    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#eeeeee')),('GRID',(0,0),(-1,-1),.4,HexColor('#cccccc')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]));story.append(t);story.append(Spacer(1,8))
+    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),HexColor('#eeeeee')),('GRID',(0,0),(-1,-1),.4,HexColor('#cccccc')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),vertical_padding),('BOTTOMPADDING',(0,0),(-1,-1),vertical_padding)]));story.append(t);story.append(Spacer(1,8))
 
 p('Unfolding and torus geometry','title')
 p('Complex frames, exact returns, evolving torus time slices, and sphere mappings','subtitle')

@@ -163,3 +163,25 @@ def append_winding_sections(*,story,p,h,eq,table):
     p('The scan samples Hardy Z on the critical line in steps of 1/8. It refines the first bracket [14.125, 14.250] by bisection and checks the alternating-sum residual at γ≈14.134725141735. It starts without a target zero height. A finite sign-change scan can miss zeros if the sampled signs agree on both sides of an interval.')
     eq('Γ(a<sub>+</sub>+2πk)=Γ(a<sub>+</sub>)=γ, &nbsp; k integer. &nbsp; (17.22)')
     p('At the first detected height, the principal parameter is a<sub>+</sub>≈0.589696164586. Its next two periodic representatives are approximately 6.872881471765 and 13.156066778945. All three satisfy the positive-cotangent sign condition and represent one height. The principal interval (0,π) selects the first representative. The complementary quadratic root c<sub>−</sub>=−1−c<sub>+</sub> gives the excluded family, whose first representative is a<sub>−</sub>≈5.825443778997. This separates periodic copies of a single height from distinct zeta zeros found by the scan.')
+
+    page('17.9. Prime sampling and two sign flips on the gold fold')
+    p('On the gold fold x=1/2, the cotangent expression is the imaginary coordinate of the input s.')
+    eq('s(a)=1/2+iΓ(a), &nbsp; Im s(a)=Γ(a)=cot<super>2</super>(a/2)+cot(a/2), &nbsp; 0&lt;a&lt;π. &nbsp; (17.23)')
+    eq('a=2 arctan[2/(√(1+4γ)−1)], &nbsp; γ=Γ(a). &nbsp; (17.24)')
+    p('On 0&lt;a&lt;π, both cot(a/2) and Γ(a) decrease as a increases. Decreasing a therefore moves upward in height. The fold color records the sign of the real function')
+    eq('F(a)=ξ(1/2+iΓ(a)). &nbsp; (17.25)')
+    p('The plot divides F by a positive scale, preserving its sign. A color flip between two sampled a values brackets a zero by continuity.')
+    screenshot=assets/'prime-fold-refinement-37-41.png'
+    w,hh=ImageReader(str(screenshot)).getSize()
+    story.append(Image(str(screenshot),width=465,height=465*hh/w))
+    p('Figure 8i. The teal interval lies between two plum prime samples. U and L mark the crossings in the upper and lower halves of their original 1/8 cells. The surface colors show the quadrants of the elliptic map ℘′.','caption')
+    table([
+        ['Height γ = Im s', 'a (radians)', 'Color as γ increases', 'Height bracket at step 1/16'],
+        ['37', '0.3532152431', 'Plum (−)', ''],
+        ['37.58617815883', '0.3502864527', 'Plum to teal', '[37.5625, 37.625]'],
+        ['39', '0.3435041687', 'Teal (+)', ''],
+        ['40.91871901215', '0.3348847327', 'Teal to plum', '[40.875, 40.9375]'],
+        ['41', '0.3345334089', 'Plum (−)', ''],
+    ],[108,105,143,148],vertical_padding=3)
+    p(bold('Reading the torus.')+' The cotangent formula places every positive height on the gold fold. The squeeze shows that |ξ| is small, and the color change brackets a zero. At either crossing the ideal well depth (17.19) diverges as |ξ| tends to zero. The colors at 37 and 41 agree because the sign flips twice between them.','small')
+    p('In <i>torus-color-scan.html</i>, select a 1/16 step and choose Refine 37–41. Bisection refines each detected bracket without a target zero height. A finite grid can still miss changes between its samples.','small')
