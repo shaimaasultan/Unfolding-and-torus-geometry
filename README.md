@@ -8,7 +8,7 @@ This project explores a complex-plane transformation as circular motion with a t
 
 - [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
 
-- [Read the expanded 97-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.5–17.10 cover torus breathing, lattice sampling, zeta balance, and the live theta-kernel scan with the signed squeeze.
+- [Read the expanded 101-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.10–17.14 connect the live signed squeeze to the fixed fold, odd remainder projection, and shifted sampling lattice used with Theorems 10–14.
 - [Read the source manuscript](unfolding/papers/Unfolding_Technique_Manuscript.pdf).
 - [Open the HTML site files](unfolding/html). Download or clone the repository, then open `unfolding/html/index.html` in a modern browser.
 - [Download the standalone HTML torus model](unfolding/html/torus-loop.html) and open it in a browser to explore the original Z trajectory and critical-line crossings.

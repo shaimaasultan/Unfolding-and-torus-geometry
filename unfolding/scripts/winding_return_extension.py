@@ -256,3 +256,68 @@ def append_winding_sections(*,story,p,h,eq,table):
     story.append(Image(str(screenshot),width=500,height=500*hh/w))
     p('Figure 8m. Live scan with the second crossing selected. The plum band approaches the gold pinch and the teal band opens on the opposite side. The right panel shows the local sign reversal and the three brackets detected by the scan.', 'caption')
     p('The torus fixes the position and orientation of the display. The integral supplies the signed quantity that drives the band. The gold point is snapped to the refined numerical crossing for display. A finite sign scan can miss crossings between samples and can miss zeros where the sign stays the same. This method examines zeros along the chosen critical line.','small')
+
+    page('17.11. Why x=1/2 is the fixed fold')
+    p(bold('Reflection at a fixed height.')+' The completed zeta function satisfies ξ(s)=ξ(1−s) and ξ(conj(s))=conj(ξ(s)), where conj denotes complex conjugation. The latter identity follows from the real coefficients of the zeta series, the conjugation symmetry of its completion factors, and analytic continuation. Composing the two symmetries reflects the real coordinate while keeping the height γ fixed.')
+    eq('s=x+iγ, &nbsp; 1−conj(s)=(1−x)+iγ, &nbsp; ξ(1−x+iγ)=conj[ξ(x+iγ)]. &nbsp; (17.30)')
+    p('The fixed points of this reflection satisfy x=1−x, so x=1/2 at every γ. Write δ=x−1/2 for the horizontal offset. At a fixed height the real part of ξ is even in δ, the imaginary part is odd, and the magnitude is even. In particular, the imaginary part vanishes at δ=0.')
+    eq('Ξ(γ)=ξ(1/2+iγ)=conj[ξ(1/2+iγ)]. &nbsp; (17.31)')
+    p(bold('The fixed line becomes the gold fold.')+' In the fold-well torus of Section 17.7, the meridian angle is u=πδ. Reflection sends u to −u and keeps the revolution angle v fixed. The paired points lie at the same radial distance from the torus axis and at opposite vertical coordinates. On the displayed strip, the fixed line δ=0 maps to the gold outer equator u=0. The lattice parameter a in Section 17.10 sets the height through Γ(a), and v=2πΓ(a)/42 places that height around the ring.')
+    p(bold('A local model of the squeeze and sign flip.')+' Near a simple critical-line zero s<sub>n</sub>=1/2+iγ<sub>n</sub>, let η=γ−γ<sub>n</sub> and b<sub>n</sub>=Ξ′(γ<sub>n</sub>) be its nonzero real slope. Since Ξ′(γ)=iξ′(1/2+iγ), the first-order expansion is')
+    eq('ξ(1/2+δ+i[γ<sub>n</sub>+η])=b<sub>n</sub>η−ib<sub>n</sub>δ+O(δ<super>2</super>+η<super>2</super>). &nbsp; (17.32)')
+    p('Across the fold, the leading imaginary term reverses as δ changes sign. Along the fold, δ=0 and the real value changes sign as η crosses zero. To first order the magnitude is |b<sub>n</sub>|√(δ<super>2</super>+η<super>2</super>), which connects the deepening of the logarithmic well to the vanishing width of the live band. The band’s sign places teal above or plum below the gold equator. A positive b<sub>n</sub> gives plum to teal as height increases, as at the second zero in Figure 8m.')
+    p('The symmetry makes a real sign test possible on the fold. It also pairs any off-line zero at x+iγ with a zero at (1−x)+iγ. The Riemann hypothesis asks whether such off-line pairs occur among the nontrivial zeros.','small')
+    p('Source for the functional equation and completion. <a href="https://dlmf.nist.gov/25.4.E3" color="#267d80">NIST Digital Library of Mathematical Functions, equations 25.4.3–25.4.4</a>.','small')
+
+    page('17.12. The torus squeeze and the odd remainder projection')
+    p(bold('The same zero in the well and the explicit formula.')+' Let ρ<sub>n</sub>=1/2+iγ<sub>n</sub> be a simple zero and write s−ρ<sub>n</sub>=δ+iη, with η=γ−γ<sub>n</sub>. Factor ξ(s)=(s−ρ<sub>n</sub>)g<sub>n</sub>(s), where g<sub>n</sub> is analytic and nonzero near ρ<sub>n</sub>. The slope b<sub>n</sub> in (17.32) satisfies |b<sub>n</sub>|=|g<sub>n</sub>(ρ<sub>n</sub>)|.')
+    eq('|ξ(s)|<font name="MathSymbols">∼</font>|b<sub>n</sub>|√(δ<super>2</super>+η<super>2</super>), &nbsp; ξ′(s)/ξ(s)=1/(s−ρ<sub>n</sub>)+g<sub>n</sub>′(s)/g<sub>n</sub>(s). &nbsp; (17.33)')
+    p('The magnitude gives the local squeeze. The logarithmic derivative gives a pole of residue 1 at the same point. Multiplying by K<sub>a</sub>(s)exp(isx), with K<sub>a</sub> regular there, gives the residue K<sub>a</sub>(ρ<sub>n</sub>)exp(iρ<sub>n</sub>x) used in the kernel-lattice paper’s zero-sum. The magnitude coefficient |b<sub>n</sub>| sets the rate of narrowing. The residue weight is set by the kernel. A zero of multiplicity m contributes residue m in ξ′/ξ.')
+    p(bold('Projecting the explicit formula.')+' In the kernel-lattice paper, x is the sampling variable in the explicit formula. Its remainder η<sub>a</sub>(x) collects the terms outside the nontrivial-zero sum. The odd remainder projection extracts the part that changes sign under x↦1−x.')
+    eq('P<sub>odd</sub>F(x)=[F(x)−F(1−x)]/2, &nbsp; η<sub>a,odd</sub>=P<sub>odd</sub>η<sub>a</sub>. &nbsp; (17.34)')
+    eq('A<sub>a</sub>=Z<sub>a</sub>+η<sub>a</sub>, &nbsp; P<sub>odd</sub>A<sub>a</sub>=P<sub>odd</sub>Z<sub>a</sub>+η<sub>a,odd</sub>. &nbsp; (17.35)')
+    p('For one zero term the projection is iK<sub>a</sub>(ρ)exp(iρ/2) sin[ρ(x−1/2)]. This exhibits the reflected oscillation before the contributions are summed. When the full transform is even on the sampled pairs, (17.35) gives P<sub>odd</sub>Z<sub>a</sub>=−η<sub>a,odd</sub> on those pairs.')
+    p(bold('Evaluating the projection across the lattice.')+' At x<sub>n</sub>=(n+r)/(2a), evaluate the remainder at both x<sub>n</sub> and 1−x<sub>n</sub>. The second point has index 2a−2r−n in the same offset lattice if 2a−2r is an integer. Otherwise, use the reflected lattice of offset given by the fractional part of 2a−r. The projection always vanishes at x=1/2. Vanishing across the lattice requires equality of the two remainder values at every sampled pair.')
+    p('On the torus, the odd part under horizontal reflection has leading term −ib<sub>n</sub>δ, while the real term b<sub>n</sub>η drives the sign flip along the fold. This is a local parity statement. The remainder projection (17.34) applies to the full explicit-formula remainder. Their shared reflection connects the constructions, and (17.33) explains how the zero enters the spectral sum.','small')
+    p('In a residue calculation using the completed ξ′/ξ, the completion factors cancel the singularities at 0 and 1 and the trivial-zero singularities. If these pieces are tracked separately via ζ′/ζ and the completion factors, their cancellations belong in the bookkeeping before the projection.','small')
+    p('Sources. Shaimaa Said Soltan, <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80"><i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i></a>, §5.6, equations (4.8)–(4.9), and §14.4. <a href="https://dlmf.nist.gov/25.4.E4" color="#267d80">NIST, equation 25.4.4</a>.','small')
+
+    page('17.13. Midpoint locking and height assignment for six zeros')
+    p(bold('Theorem 10 fixes the horizontal coordinate.')+' With N<sub>a</sub>(x)=1, keep the two factors in the kernel-lattice paper, A=cot(ax) and B=cot(a(1−x)), and put S=√(AB) on the real principal square-root branch. Substitution into the full expression gives')
+    eq('Φ(a,x)=AB+2A−S−A(A+1)=(S−A)(S+A−1). &nbsp; (17.36)')
+    p('Midpoint locking is equality of the reflected factors A=B. For 0&lt;a&lt;π, both cotangent arguments lie on the same strictly decreasing branch, so equality forces x=1/2. To establish uniqueness for the full expression, take 0&lt;a≤π/2. On 0&lt;x&lt;1 both factors are positive and the addition formula gives AB=1+cot(a)(A+B)≥1. Thus S+A−1&gt;0 and S−A=A(B−A)/(S+A). The full expression changes from negative to positive across its unique midpoint zero.')
+    p(bold('Theorem 11 assigns the vertical coordinate.')+' The sign scan in Section 17.10 selects a zero height γ<sub>n</sub>. Inverting Γ(a)=cot(a/2)[cot(a/2)+1] gives its principal parameter a<sub>n</sub>. The centered sampling offset r<sub>n</sub>=a<sub>n</sub> is valid for these six parameters. The lattice node indexed by m reflects to the node indexed by −m.')
+    eq('x<sub>m</sub>=1/2+m/(2a<sub>n</sub>), &nbsp; ρ<sub>n</sub>=1/2+iΓ(a<sub>n</sub>), &nbsp; m an integer. &nbsp; (17.37)')
+    table([
+        ['Zero', 'Height Γ(aₙ)', 'Principal aₙ (rad)', 'Spacing 1/(2aₙ)'],
+        ['1', '14.1347251417', '0.5896961646', '0.8478942717'],
+        ['2', '21.0220396388', '0.4771012477', '1.0479955826'],
+        ['3', '25.0108575801', '0.4349025520', '1.1496828375'],
+        ['4', '30.4248761259', '0.3918520752', '1.2759917114'],
+        ['5', '32.9350615877', '0.3756988970', '1.3308529889'],
+        ['6', '37.5861781588', '0.3502864527', '1.4274031900'],
+    ],[50,145,153,156],vertical_padding=3)
+    p(bold('Extra cancellation in the full kernel.')+' For a=2, outside the uniqueness range above, the second factor S+A−1 is positive at the midpoint and tends to −1 as x approaches π/4 from below. It therefore vanishes between these points. Numerically, the extra root is x≈0.6011268953, with A≠B. This cancellation changes x at fixed a. The height stays Γ(a), while a periodic copy of that height comes from shifting a by 2kπ.','small')
+    p('For the six parameters in the table, the kernel crosses zero horizontally at the common midpoint. The live ξ scan runs vertically along the gold fold and selects the heights at which its sign changes. Equations (17.36) and (17.37) connect those two operations.','small')
+    p('Source. Shaimaa Said Soltan, <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80"><i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i></a>, Theorems 10 and 11, pp. 79–82.','small')
+
+    page('17.14. Theorems 10–14 on the centered sampling lattice')
+    p(bold('A special case of the shifted lattice.')+' Section 12.3.1 of the kernel-lattice paper allows samples (m+b)/α, where α is the lattice denominator. For the nth zero, take α=2a<sub>n</sub> and b=a<sub>n</sub>.')
+    eq('(m+b)/α=(m+a<sub>n</sub>)/(2a<sub>n</sub>)=1/2+m/(2a<sub>n</sub>).')
+    p('The shift b/α=1/2 centers the lattice, so reflection x↦1−x pairs m with −m on the same lattice. Below we use x<sub>n</sub>=(n+r)/(2a) as in Theorems 13 and 14, and t=x−1/2 for the centered harmonic coordinate.','small')
+    table([
+        ['Theorem', 'Role in the construction'],
+        ['10', 'The reflected cotangent factors agree at x=1/2. In the range established in Section 17.13, the full kernel has a unique midpoint zero.'],
+        ['11', 'The principal parameter a maps to Γ(a). The sign scan selects the zero heights, and inversion assigns one principal parameter to each.'],
+        ['12', 'At fixed frequency, the harmonic equation gives a sine and cosine basis. Window length determines how many crossings a mode can have.'],
+        ['13', 'At general frequency λₐ, reflection selects a cosine for the even part and a sine for the odd part under the harmonic model.'],
+        ['14', 'The structural cancellation functional compares the integral of the even mode with the odd mode at the same half-coordinate.'],
+    ],[69,435],vertical_padding=4)
+    p(bold('When the lattice can detect the odd remainder.')+' With E(t)=A cos(λ<sub>a</sub>t) and O(t)=D sin(λ<sub>a</sub>t), sampling the odd part gives')
+    eq('t<sub>n</sub>=(n+r−a)/(2a), &nbsp; O(t<sub>n</sub>)=D sin[λ<sub>a</sub>(n+r−a)/(2a)]. &nbsp; (17.38)')
+    p('For the six centered lattices, r=a and t<sub>n</sub>=n/(2a). The midpoint sample vanishes for every D. If λ<sub>a</sub>/(2a) is outside π times the integers, the n=1 sample detects every nonzero D. If λ<sub>a</sub>/(2a) is an integer multiple of π, every centered sample vanishes even when D is nonzero. For example, λ<sub>a</sub>=2πa gives O(t<sub>n</sub>)=D sin(nπ)=0. With λ<sub>a</sub>=π, all six spacings in (17.37) give a detectable odd mode.')
+    p(bold('What the cancellation condition fixes.')+' For the half-coordinate in Theorem 14, retaining both amplitudes gives')
+    eq('D<sub>a</sub>(t)=∫<sub>0</sub><super>t/2</super> E(u) du−O(t/2)=(A/λ<sub>a</sub>−D) sin(λ<sub>a</sub>t/2). &nbsp; (17.39)')
+    p('With λ<sub>a</sub>&gt;0, cancellation throughout an interval of positive length forces D=A/λ<sub>a</sub>. Once the amplitudes match, the identity holds throughout the common domain of the harmonic model. A claim about a unique window requires a separate condition selecting that window. On the centered lattice the sine in (17.39) has phase λ<sub>a</sub>n/(4a), while the odd projection itself in (17.38) has phase λ<sub>a</sub>n/(2a).')
+    p('The torus fold identifies the reflection midpoint. The live sign scan locates the pinch heights. The harmonic sampling test addresses a separate question: whether an odd remainder with the assumed frequency is visible at the sampled points.','small')
+    p('Source. Shaimaa Said Soltan, <a href="https://doi.org/10.5539/jmr.v18n2p45" color="#267d80"><i>A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis</i></a>, Theorems 10–14, pp. 79–87, and §12.3.1, p. 90. The setup of Theorem 14 gives the 2a denominator. Its statement (B) and later proof use n/a. Equations (17.38)–(17.39) use the setup’s lattice.','small')
