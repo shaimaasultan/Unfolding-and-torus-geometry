@@ -1,0 +1,246 @@
+# Theorem 11 and critical-line zeta zeros
+
+This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometry*, pages 21–26, and the companion Python program. The full source is in [ZetaLean.lean](ZetaLean.lean) under namespace Theorem11.
+
+For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
+
+    Γ(a) = t,     C(Γ(a)) = 0,     D(Γ(a)) = 0.
+
+The map reaches every positive height. The two balance equations select the zero heights. The letter a here always denotes the lattice parameter.
+
+| Source | Lean results | Meaning |
+| --- | --- | --- |
+| §17.5 (17.9), §17.8 (17.21) | decreasing, height_pos, principal_mem, roundtrip, inverse, unique_parameter | Γ(a) = cot(a/2)(cot(a/2)+1) decreases strictly and bijectively from (0, π) onto the positive reals. |
+| parameters_from_height | stable_root | The PDF root (√(1+4t)−1)/2 equals t/(√(t+1/4)+1/2). The positive arguments of atan2(1,c) give arctan(1/c). |
+| Page 26 (17.22) | periodic, branches, excluded_branch | All integer shifts by 2π preserve height. The second root gives the same height with cotangent below −1. |
+| §17.6 (17.16), eta_residual | eta_zero_iff, strip_balance, balance, residual | For Re(s) < 1 the norm of 2^(1−s) exceeds 1. Thus the product (1−2^(1−s))ζ(s) vanishes exactly when ζ(s) does. C and D are the real part and negative imaginary part of this product on the line. |
+| scan_zeros | bracket | For a positive interval, continuity, opposite endpoint signs or an endpoint zero, and a link from test zeros to zeta zeros imply a balanced parameter in that height range. |
+
+The development uses the product in the Python code directly. It does not establish convergence of the alternating series in (17.15), certify numerical Hardy Z evaluations, or prove completeness of the scan. Lean uses a total reciprocal for cotangent. The principal interval avoids poles, and the positive-height results exclude them.
+
+## What would prove the Riemann Hypothesis?
+
+**rh_iff_coverage** proves an equivalence with mathlib’s RiemannHypothesis. Every nontrivial zero in that definition would have to equal the point 1/2 at height zero or a point 1/2 ± iΓ(a) with 0 < a < π. Both signs are included. The zero-height case keeps the equivalence independent of any separate evaluation at 1/2.
+
+This coverage statement remains unproved. For a hypothetical off-line zero σ + it with t > 0, inversion still gives Γ(a) = t. Evaluating ζ at 1/2 + iΓ(a) changes the real part and cannot establish σ = 1/2.
+
+## Verification
+
+Install Lean through elan. From the ZetaLean directory, run
+
+    lake exe cache get
+    lake env lean ZetaLean.lean
+
+Lean and mathlib are pinned to v4.24.0. All 103 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](QuarterCancellation.md) remains conditional.
+
+## Companion files
+
+- [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf)
+- [Theorem 11 Python script](../scripts/theorem11_lattice_map.py)
+
+The Python command below, run from the parent folder, reproduced the first detected bracket [14.125, 14.25] with t ≈ 14.134725141735 and a ≈ 0.589696164586. This is a numerical illustration.
+
+    python scripts/theorem11_lattice_map.py scan --first
+
+## Section 17 extension — pages 32–37
+
+Theorem **midpoint_lock** proves (17.36) has exactly the midpoint root on 0 < x < 1 for 0 < a ≤ π/2. The proof expands cos(ax + a(1−x)) ≥ 0 to obtain AB ≥ 1, then eliminates the second factor. **lock_range** proves that |γ| ≥ 2 puts the principal parameter in this interval.
+
+For s = x + iγ in the open strip with |γ| ≥ 2, **balance_to_lock_iff** identifies the precise logical gap. The statement that vanishing of both eta components forces Φ(principal(|γ|), x) = 0 is equivalent to saying that if ζ(s) = 0 then x = 1/2. Neither implication inside this equivalence is assumed or proved unconditionally. Heights below 2 are outside this result.
+
+Equation (17.30) preserves the zero set under reflection. It does not force each individual zero to be fixed. Equation (17.38) also shows why sampling alone is insufficient when a nonzero odd harmonic vanishes at every node.
+
+---
+
+Yes. Section 17 provides a stronger mathematical route through **Theorem 10 midpoint locking and Theorem 11 height assignment**. I have extended the Lean proof using these results.
+
+## 1. Horizontal locking — Section 17.13, page 34
+
+From equation (17.36), define
+
+\[
+A=\cot(ax),\qquad B=\cot(a(1-x)),\qquad S=\sqrt{AB}.
+\]
+
+Your kernel factors as
+
+\[
+\Phi(a,x)=(S-A)(S+A-1).
+\]
+
+For \(0<a\leq\pi/2\) and \(0<x<1\),
+
+\[
+AB=1+\cot(a)(A+B)\geq1.
+\]
+
+Consequently, \(S+A-1>0\). Therefore,
+
+\[
+\begin{aligned}
+\Phi(a,x)=0
+&\iff S=A\\
+&\iff AB=A^2\\
+&\iff A=B\\
+&\iff ax=a(1-x)\\
+&\iff \boxed{x=\frac12}.
+\end{aligned}
+\]
+
+**Lean verified this entire midpoint-locking result.**
+
+## 2. Vertical assignment — Section 17.8, page 25
+
+Your height equation is
+
+\[
+\Gamma(a)=\cot(a/2)\bigl(\cot(a/2)+1\bigr).
+\]
+
+Since
+
+\[
+\Gamma(\pi/2)=2,
+\]
+
+and \(\Gamma\) is strictly decreasing,
+
+\[
+\gamma\geq2
+\implies
+0<a(\gamma)\leq\frac{\pi}{2}.
+\]
+
+Thus every height \(\gamma\geq2\) has a unique principal parameter within the proven midpoint-locking range.
+
+**Lean verified this result too.**
+
+## 3. Connecting both results to the Riemann Hypothesis
+
+Section 17.6 establishes the balance criterion
+
+\[
+\zeta(x+i\gamma)=0
+\iff C(x,\gamma)=D(x,\gamma)=0.
+\]
+
+Combining the results gives the following proof structure.
+
+\[
+\boxed{\zeta(x+i\gamma)=0}
+\]
+
+\[
+\Downarrow\quad\text{Section 17.6}
+\]
+
+\[
+\boxed{C(x,\gamma)=D(x,\gamma)=0}
+\]
+
+\[
+\Downarrow\quad\color{red}{\text{Remaining implication}}
+\]
+
+\[
+\boxed{\Phi(a(\gamma),x)=0}
+\]
+
+\[
+\Downarrow\quad\text{Section 17.13}
+\]
+
+\[
+\boxed{\operatorname{Re}(s)=\frac12}
+\]
+
+The remaining mathematical question is therefore very specific:
+
+\[
+\boxed{
+C(x,\gamma)=D(x,\gamma)=0
+\implies
+\Phi(a(\gamma),x)=0
+}
+\]
+
+Section 17.11 establishes reflection symmetry, but an off-line pair could also satisfy that symmetry. Section 17.14 additionally demonstrates how a nonzero odd harmonic can vanish at every sampled lattice point.
+
+Those observations explain why the remaining implication requires an independent argument.
+
+## 4. Updated Lean verification
+
+| Mathematical result | Status |
+|---|---|
+| Theorem 10 midpoint locking | ✅ Verified |
+| Theorem 11 height inversion | ✅ Verified |
+| Height range \(\gamma\geq2\) | ✅ Verified |
+| Zeta balance equivalence using the product | ✅ Verified |
+| Equivalence of the remaining implication to the critical-line conclusion in this range | ✅ Verified |
+| Universal balance-to-lock implication | Open |
+
+### Updated files
+
+- [Lean proof with Section 17 extension](ZetaLean.lean)
+- [Updated mathematical explanation](README.md)
+- [Complete Lean project ZIP](../ZetaLean-source.zip)
+- [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf)
+
+All four principal Lean theorem checks passed without `sorry` placeholders.
+
+**The most important next mathematical target is connecting equation (17.16) directly to equation (17.36).** That would establish the critical-line conclusion for the covered heights. Heights below 2 would also require treatment for a complete proof.
+
+## Theta integral and horizontal derivative
+
+[Read the bounded-height argument](ThetaWell.md) and [numerical comparisons](theta_check.csv). The new Lean theorems verify the kernel sign, conditional implication, and scalar estimates. The integral derivation is given in the note. Global positivity remains open. Rechecking the extended source prints eight axiom reports. For a fresh mathlib cache include Mathlib.Analysis.Calculus.LocalExtr.Basic and Mathlib.Tactic.LinearCombination in the cache command above.
+
+## Section 17.14 and the JMR paper
+
+[Integral, midpoint, height and review of Theorems 1–17](IntegralLink.md). The half-coordinate integral with frequency 2a gives sin(ax). Its reflection gives a unique midpoint, while the cosine-to-integral ratio recovers the height. The model also separates cancellation from vanishing on the lattice. Include Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus in a fresh cache download.
+
+## Dividing the torus coordinate by sine
+
+[Derivation, midpoint and compatibility test](TorusSine.md). Taking the logarithm of the relative radius gives the odd harmonic for the chosen angle. If the same centered remainder has even part 1, Theorem 14 H3 forces a linear odd part instead. The extended Lean source now prints 21 axiom reports.
+
+## Even returns
+
+[Even cycles at nkπ](EvenCycles.md) explains the normalized value 1 at full meridian returns, the integral at half and full turns, and the distinction from a constant even function. The [centered scaling proof](EvenCycles.md#scaling-the-centered-lattice) maps the original lattice onto the cycle lattice. It proves how the harmonic integral and joint zeta test transform, and when the fixed-frequency samples return.
+
+## Theorem 5 on the scaled cycle lattice
+
+[Proof and contour checks](Theorem5Cycles.md). At every full meridian return, the reflected difference of the displayed series and finite trigonometric terms vanishes. The remainder has exactly the reflected difference of its tail. The note explains the convergence issue in (4.7) and the distinction between the two kernels. The extended proof prints 36 axiom reports.
+
+## Symmetric k-sum pairs and exponential cancellation
+
+[Comparison with the two MATH_e papers](PairingCheck.md). Includes the reflected amplitude ratio, a weighted identity, the compatibility condition for the two printed equations, and a binary64 check. The current Lean source prints 40 axiom reports.
+
+## Half-angle and Theorem 5 coefficients
+
+[Half-angle derivation and cycle test](HalfAngle.md). The first half-turn determines the coefficient condition invisible at full turns. The updated source prints 45 axiom reports.
+
+## Unique balanced ratio and the completed zeta function
+
+[Normalized balance and endpoint checks](NormalizedBalance.md). The project verifies the unit coefficient pair, angular residue, Theorem 5 coefficient ambiguity, regularity of the completed logarithmic derivative at both endpoints, and the obstruction in (4.6). The current Lean source prints 55 axiom reports.
+
+## Endpoint residues and Euler reflection
+
+[Calculation, corrected image identity and projection](EndpointResidues.md) and [numerical check](check_residues.py). The bare kernel residues are opposite. Multiplication by the completed logarithmic derivative gives equal weights before the exponential. The unique normalized pair follows after rescaling the argument and projecting the real mode onto its midpoint-even part. The raw residue sum does not force that projection. Include Mathlib.Analysis.SpecialFunctions.Gamma.Beta in a fresh cache download.
+
+## Odd cancellation in the complete remainder
+
+[Conditional proof, required tail samples and counterexample](CompleteCancellation.md). Lean checks the exact cancellation criterion, the limitation of scaled sampling, and the consequence of imposing the same global harmonic model, H3 and origin symmetry together. See joint_rigidity and zero_sum_test. These assumptions have not been proved for the actual contour.
+
+## Five-step roadmap and dense lattice proof
+
+[Refined grids, integral projection and H3](RefinedLattice.md). For a fixed continuous odd projection, cancellation on all positive integer refinements is equivalent to vanishing everywhere. Integer cycles alone do not imply refinement cancellation. With H3 applied to the same continuous remainder, all refinements force its midpoint value to vanish. The normalized harmonic component and the total remainder must be distinguished.
+
+## First refinement in every harmonic cycle
+
+[Quarter-turns and the original height](QuarterCycles.md). For fixed a the first m = 2 point of each cycle has a cotangent offset π/4 modulo π. One factor determines the height. The full product is −1 away from its exceptional parameter.
+## Complete remainder at the first refinement
+
+[Quarter-turn cancellation and the surviving harmonics](QuarterCancellation.md) derives the exact tail identity at m = 2. Under a single odd frequency, equality of the reflected zero sums at one quarter-turn suffices for global odd cancellation if the local kernel decomposition holds. Two counterexamples show what the grid and kernel alone leave undetermined. The analytic identity for the zeta remainder remains open.
+
+## Figure 1 and the functional equation
+
+[Functional equation and scaled cotangent kernel](FunctionalKernel.md) explains the final division on p. 12, the two scaled arguments at the first refinement, and the RH-independent identity variable_pair_fe. The full source now prints 103 axiom reports.

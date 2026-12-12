@@ -1,0 +1,1816 @@
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Tactic.LinearCombination
+import Mathlib.NumberTheory.LSeries.RiemannZeta
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.GCongr
+
+/-! Shaimaa Said Soltan, Unfolding and torus geometry, §§17.5–17.8.
+The parameter a here is the lattice parameter, not a horizontal displacement.
+All equations concern exact real or complex numbers. -/
+noncomputable section
+open Real Set
+namespace Theorem11
+
+def c (a : ℝ) := (Real.tan (a / 2))⁻¹
+def height (a : ℝ) := c a * (c a + 1)
+def root (t : ℝ) := (√(1 + 4*t) - 1) / 2
+def principal (t : ℝ) := 2 * Real.arctan (root t)⁻¹
+def excluded (t : ℝ) := 2 * π - 2 * Real.arctan (root t + 1)⁻¹
+
+variable {a b t : ℝ}
+
+lemma root_pos (ht : 0 < t) : 0 < root t := by
+  have h := Real.sq_sqrt (show 0 ≤ 1 + 4*t by linarith)
+  have hn := Real.sqrt_nonneg (1 + 4*t)
+  unfold root
+  nlinarith
+
+lemma root_eq (ht : 0 < t) : root t * (root t + 1) = t := by
+  unfold root
+  nlinarith [Real.sq_sqrt (show 0 ≤ 1 + 4*t by linarith)]
+
+/-- Rationalized form used in parameters_from_height. -/
+theorem stable_root (ht : 0 < t) :
+    root t = t / (√(t + 1/4) + 1/2) := by
+  have h : √(t + 1/4) = root t + 1/2 := by
+    apply (Real.sqrt_eq_iff_mul_self_eq_of_pos (by linarith [root_pos ht] : 0 < root t + 1/2)).mpr
+    nlinarith [root_eq ht]
+  rw [h, show root t + 1/2 + 1/2 = root t + 1 by ring]
+  exact (eq_div_iff (by linarith [root_pos ht] : root t + 1 ≠ 0)).2 (root_eq ht)
+
+lemma c_pos (ha : a ∈ Ioo 0 π) : 0 < c a :=
+  inv_pos.mpr (Real.tan_pos_of_pos_of_lt_pi_div_two (by linarith [ha.1]) (by linarith [ha.2]))
+
+theorem height_pos (ha : a ∈ Ioo 0 π) : 0 < height a :=
+  mul_pos (c_pos ha) (by linarith [c_pos ha])
+
+theorem decreasing : StrictAntiOn height (Ioo 0 π) := by
+  intro a ha b hb hab
+  have h : c b < c a := by
+    apply inv_strictAnti₀
+      (Real.tan_pos_of_pos_of_lt_pi_div_two (by linarith [ha.1] : 0 < a/2) (by linarith [ha.2]))
+    exact Real.strictMonoOn_tan
+      ⟨by linarith [ha.1, Real.pi_pos], by linarith [ha.2]⟩
+      ⟨by linarith [hb.1, Real.pi_pos], by linarith [hb.2]⟩ (by linarith)
+  unfold height
+  nlinarith [c_pos hb, c_pos ha]
+
+theorem principal_mem (ht : 0 < t) : principal t ∈ Ioo 0 π := by
+  unfold principal
+  exact ⟨mul_pos (by norm_num) (Real.arctan_pos.mpr (inv_pos.mpr (root_pos ht))),
+    by linarith [Real.arctan_lt_pi_div_two (root t)⁻¹]⟩
+
+@[simp] lemma c_principal (t : ℝ) : c (principal t) = root t := by
+  unfold principal c
+  rw [mul_div_cancel_left₀ _ (by norm_num : (2 : ℝ) ≠ 0), Real.tan_arctan, inv_inv]
+
+theorem roundtrip (ht : 0 < t) : height (principal t) = t := by
+  rw [height, c_principal, root_eq ht]
+
+theorem inverse (ha : a ∈ Ioo 0 π) : principal (height a) = a :=
+  decreasing.injOn (principal_mem (height_pos ha)) ha (roundtrip (height_pos ha))
+
+theorem unique_parameter (ht : 0 < t) : ∃! a, a ∈ Ioo 0 π ∧ height a = t :=
+  ⟨principal t, ⟨principal_mem ht, roundtrip ht⟩,
+    fun _ h => decreasing.injOn h.1 (principal_mem ht) (h.2.trans (roundtrip ht).symm)⟩
+
+theorem periodic (a : ℝ) (k : ℤ) : height (a + 2*π*k) = height a := by
+  unfold height c
+  rw [show (a + 2*π*k)/2 = a/2 + k*π by ring, Real.tan_add_int_mul_pi]
+
+theorem branches (ht : 0 < t) : height a = t ↔ c a = root t ∨ c a = -1 - root t := by
+  have h : height a - t = (c a - root t) * (c a - (-1 - root t)) := by
+    unfold height
+    nlinarith [root_eq ht]
+  rw [← sub_eq_zero, h, mul_eq_zero, sub_eq_zero, sub_eq_zero]
+
+theorem excluded_branch (ht : 0 < t) :
+    height (excluded t) = t ∧ c (excluded t) < -1 := by
+  have h : c (excluded t) = -1 - root t := by
+    unfold c excluded
+    rw [show (2*π - 2*Real.arctan (root t + 1)⁻¹)/2 =
+      π - Real.arctan (root t + 1)⁻¹ by ring, Real.tan_pi_sub, Real.tan_arctan,
+      inv_neg, inv_inv]
+    ring
+  exact ⟨(branches ht).2 (.inr h), by linarith [root_pos ht]⟩
+
+/-- The complex product evaluated before taking abs in eta_residual. -/
+def eta (s : ℂ) := (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s
+def line (t : ℝ) : ℂ := 1/2 + (t : ℂ) * Complex.I
+def C (t : ℝ) := (eta (line t)).re
+def D (t : ℝ) := -(eta (line t)).im
+
+@[simp] theorem line_re (t : ℝ) : (line t).re = 1/2 := by simp [line]
+@[simp] theorem line_im (t : ℝ) : (line t).im = t := by simp [line]
+
+theorem eta_zero_iff {s : ℂ} (hs : s.re < 1) : eta s = 0 ↔ riemannZeta s = 0 := by
+  have h : 1 < ‖(2 : ℂ) ^ (1 - s)‖ := by
+    have he := Complex.norm_cpow_eq_rpow_re_of_pos (by norm_num : (0 : ℝ) < 2) (1 - s)
+    rw [Complex.ofReal_ofNat] at he
+    rw [he]
+    exact Real.one_lt_rpow (by norm_num) (by simpa using sub_pos.mpr hs)
+  have hn : 1 - (2 : ℂ) ^ (1 - s) ≠ 0 := by
+    intro hz
+    rw [← sub_eq_zero.mp hz, norm_one] at h
+    exact lt_irrefl _ h
+  simp [eta, mul_eq_zero, hn]
+
+theorem balance (t : ℝ) : C t = 0 ∧ D t = 0 ↔ riemannZeta (line t) = 0 := by
+  rw [← eta_zero_iff (s := line t) (by rw [line_re]; norm_num)]
+  simp [C, D, Complex.ext_iff]
+
+theorem residual (t : ℝ) : ‖eta (line t)‖ = 0 ↔ riemannZeta (line t) = 0 := by
+  rw [norm_eq_zero, eta_zero_iff (by rw [line_re]; norm_num)]
+
+/-- Positive critical-line zeros correspond exactly to balanced principal parameters. -/
+theorem zeta_lattice_iff (ht : 0 < t) :
+    riemannZeta (line t) = 0 ↔
+      ∃! a, a ∈ Ioo 0 π ∧ height a = t ∧ C (height a) = 0 ∧ D (height a) = 0 := by
+  constructor
+  · intro hz
+    refine ⟨principal t, ⟨principal_mem ht, roundtrip ht, ?_⟩, ?_⟩
+    · rw [roundtrip ht, balance]
+      exact hz
+    · exact fun a ha => decreasing.injOn ha.1 (principal_mem ht)
+        (ha.2.1.trans (roundtrip ht).symm)
+  · rintro ⟨a, ⟨_, ha, hcd⟩, _⟩
+    rw [← ha]
+    exact (balance _).mp hcd
+
+/-- A reformulation only. The coverage of every nontrivial zero remains open.
+The zero-height case is separated because the principal interval is open. -/
+theorem rh_iff_coverage : RiemannHypothesis ↔
+    ∀ s : ℂ, riemannZeta s = 0 → (¬ ∃ n : ℕ, s = -2 * (n + 1)) → s ≠ 1 →
+      s = line 0 ∨ ∃ a ∈ Ioo 0 π, s = line (height a) ∨ s = line (-height a) := by
+  constructor
+  · intro rh s hz hnt h1
+    have he : s = line s.im := by
+      apply Complex.ext
+      · rw [line_re]; exact rh s hz hnt h1
+      · rw [line_im]
+    rcases lt_trichotomy s.im 0 with h | h | h
+    · have hp := neg_pos.mpr h
+      exact Or.inr ⟨_, principal_mem hp, Or.inr (by rw [roundtrip hp, neg_neg]; exact he)⟩
+    · exact Or.inl (he.trans (congrArg line h))
+    · exact Or.inr ⟨_, principal_mem h, Or.inl (by rw [roundtrip h]; exact he)⟩
+  · intro cover s hz hnt h1
+    rcases cover s hz hnt h1 with h | ⟨a, _, h | h⟩ <;> rw [h, line_re]
+
+/-- The exact implication behind a scan bracket. The hypotheses require a
+continuous real test and an independently established link to zeta. -/
+theorem bracket {lo hi : ℝ} {Z : ℝ → ℝ}
+    (hp : 0 < lo) (hle : lo ≤ hi) (hc : ContinuousOn Z (Icc lo hi))
+    (link : ∀ t ∈ Icc lo hi, Z t = 0 → riemannZeta (line t) = 0)
+    (signs : (Z lo ≤ 0 ∧ 0 ≤ Z hi) ∨ (Z hi ≤ 0 ∧ 0 ≤ Z lo)) :
+    ∃ a ∈ Ioo 0 π, height a ∈ Icc lo hi ∧ C (height a) = 0 ∧ D (height a) = 0 := by
+  have h : (0 : ℝ) ∈ Z '' Icc lo hi := by
+    rcases signs with h | h
+    · exact intermediate_value_Icc hle hc h
+    · exact intermediate_value_Icc' hle hc h
+  obtain ⟨t, ht, hz⟩ := h
+  have ht0 := lt_of_lt_of_le hp ht.1
+  refine ⟨principal t, principal_mem ht0, ?_⟩
+  rw [roundtrip ht0, balance]
+  exact ⟨ht, link t ht hz⟩
+
+theorem strip_balance {s : ℂ} (hs : s.re < 1) :
+    (eta s).re = 0 ∧ -(eta s).im = 0 ↔ riemannZeta s = 0 := by
+  rw [← eta_zero_iff hs]
+  simp [Complex.ext_iff]
+
+#print axioms zeta_lattice_iff
+#print axioms rh_iff_coverage
+/-! Section 17.13, equation (17.36), with the range in §17.15. -/
+def factor (a x : ℝ) := (Real.tan (a*x))⁻¹
+def phi (a x : ℝ) :=
+  let A := factor a x
+  let B := factor a (1-x)
+  A*B + 2*A - √(A*B) - A*(A+1)
+
+lemma angle_bounds (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    a*x ∈ Ioo 0 (π/2) :=
+  ⟨mul_pos ha.1 hx.1, lt_of_lt_of_le (mul_lt_of_lt_one_right ha.1 hx.2) ha.2⟩
+
+lemma kernel_algebra {A B : ℝ} (hp : 0 < A) (hab : 1 ≤ A*B) :
+    A*B + 2*A - √(A*B) - A*(A+1) = 0 ↔ A = B := by
+  have hs := Real.sq_sqrt (show 0 ≤ A*B by linarith)
+  have h1 : 1 ≤ √(A*B) := by nlinarith [Real.sqrt_nonneg (A*B)]
+  have hf : A*B + 2*A - √(A*B) - A*(A+1) =
+      (√(A*B)-A)*(√(A*B)+A-1) := by nlinarith
+  rw [hf, mul_eq_zero, or_iff_left (show √(A*B)+A-1 ≠ 0 by linarith), sub_eq_zero]
+  constructor
+  · intro h
+    apply mul_left_cancel₀ hp.ne'
+    rw [h, sq] at hs
+    exact hs
+  · rintro rfl
+    exact Real.sqrt_mul_self hp.le
+
+lemma factor_bound (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    1 ≤ factor a x * factor a (1-x) := by
+  have h := angle_bounds ha hx
+  have g := angle_bounds ha (show 1-x ∈ Ioo (0:ℝ) 1 from
+    ⟨by linarith [hx.2], by linarith [hx.1]⟩)
+  have hab : 1 ≤ factor a x * factor a (1-x) := by
+    have hs := Real.sin_pos_of_pos_of_lt_pi h.1 (by linarith [h.2, Real.pi_pos])
+    have ht := Real.sin_pos_of_pos_of_lt_pi g.1 (by linarith [g.2, Real.pi_pos])
+    have hc := Real.cos_nonneg_of_mem_Icc
+      (show a ∈ Icc (-(π/2)) (π/2) from ⟨by linarith [ha.1, Real.pi_pos], ha.2⟩)
+    have sum : a*x + a*(1-x) = a := by ring
+    rw [← sum, Real.cos_add] at hc
+    unfold factor
+    rw [Real.tan_eq_sin_div_cos, Real.tan_eq_sin_div_cos, inv_div, inv_div,
+      div_mul_div_comm, le_div_iff₀ (mul_pos hs ht)]
+    linarith
+  exact hab
+
+theorem midpoint_lock (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    phi a x = 0 ↔ x = 1/2 := by
+  have h := angle_bounds ha hx
+  have g := angle_bounds ha (show 1-x ∈ Ioo (0:ℝ) 1 from
+    ⟨by linarith [hx.2], by linarith [hx.1]⟩)
+  have hp : 0 < factor a x := inv_pos.mpr (Real.tan_pos_of_pos_of_lt_pi_div_two h.1 h.2)
+  have hab := factor_bound ha hx
+  change factor a x * factor a (1-x) + 2*factor a x -
+    √(factor a x * factor a (1-x)) - factor a x * (factor a x + 1) = 0 ↔ _
+  rw [kernel_algebra hp hab]
+  constructor
+  · intro he
+    unfold factor at he
+    have heq := Real.strictMonoOn_tan.injOn
+      (show a*x ∈ Ioo (-(π/2)) (π/2) from ⟨by linarith [h.1, Real.pi_pos], h.2⟩)
+      (show a*(1-x) ∈ Ioo (-(π/2)) (π/2) from ⟨by linarith [g.1, Real.pi_pos], g.2⟩)
+      (inv_injective he)
+    have := mul_left_cancel₀ ha.1.ne' heq
+    linarith
+  · intro he
+    rw [show 1-x = x by linarith]
+
+theorem lock_range (ht : 2 ≤ t) : principal t ∈ Ioc 0 (π/2) := by
+  have h := principal_mem (show 0 < t by linarith)
+  refine ⟨h.1, ?_⟩
+  by_contra! hlt
+  have hv : height (π/2) = 2 := by
+    unfold height c
+    rw [show π/2/2 = π/4 by ring, Real.tan_pi_div_four]
+    norm_num
+  have hd := decreasing (show π/2 ∈ Ioo 0 π from
+    ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩) h hlt
+  rw [roundtrip (by linarith : 0 < t), hv] at hd
+  linarith
+
+/-- The missing implication is equivalent to the desired conclusion in this range. -/
+theorem balance_to_lock_iff {s : ℂ} (hx : s.re ∈ Ioo 0 1) (ht : 2 ≤ |s.im|) :
+    (((eta s).re = 0 ∧ -(eta s).im = 0) → phi (principal |s.im|) s.re = 0) ↔
+    (riemannZeta s = 0 → s.re = 1/2) := by
+  rw [strip_balance hx.2, midpoint_lock (lock_range ht) hx]
+
+#print axioms midpoint_lock
+#print axioms balance_to_lock_iff
+/-! Horizontal well test. The completion is used only inside the strip. -/
+def xi (s : ℂ) : ℂ :=
+  s * (s - 1) / 2 * (π : ℂ) ^ (-s/2) * Complex.Gamma (s/2) * riemannZeta s
+
+def well (y x : ℝ) := ‖xi ((x : ℂ) + (y : ℂ)*Complex.I)‖ ^ 2
+
+theorem stationary_at_zero {s : ℂ} (hz : riemannZeta s = 0) :
+    deriv (well s.im) s.re = 0 := by
+  have h : well s.im s.re = 0 := by
+    unfold well
+    rw [Complex.re_add_im, xi, hz]
+    simp
+  have hm : IsLocalMin (well s.im) s.re := by
+    exact Filter.Eventually.of_forall (fun x => show well s.im s.re ≤ well s.im x by
+      rw [h]; exact sq_nonneg _)
+  exact hm.deriv_eq_zero
+
+theorem balance_to_lock_of_positive {s : ℂ} (hx : s.re ∈ Ioo 0 1) (ht : 2 ≤ |s.im|)
+    (test : s.re ≠ 1/2 → 0 < phi (principal |s.im|) s.re * deriv (well s.im) s.re)
+    (hbal : (eta s).re = 0 ∧ -(eta s).im = 0) :
+    phi (principal |s.im|) s.re = 0 ∧ s.re = 1/2 := by
+  have hz := (strip_balance hx.2).mp hbal
+  have he : s.re = 1/2 := by
+    by_contra hn
+    have h := test hn
+    rw [stationary_at_zero hz, mul_zero] at h
+    exact lt_irrefl _ h
+  exact ⟨(midpoint_lock (lock_range ht) hx).mpr he, he⟩
+
+lemma factor_anti (ha : a ∈ Ioc 0 (π/2)) : StrictAntiOn (factor a) (Ioo 0 1) := by
+  intro x hx y hy hxy
+  have u := angle_bounds ha hx
+  have v := angle_bounds ha hy
+  apply inv_strictAnti₀ (Real.tan_pos_of_pos_of_lt_pi_div_two u.1 u.2)
+  exact Real.strictMonoOn_tan
+    ⟨by linarith [u.1, Real.pi_pos], u.2⟩
+    ⟨by linarith [v.1, Real.pi_pos], v.2⟩ (mul_lt_mul_of_pos_left hxy ha.1)
+
+lemma phi_weight (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    ∃ w : ℝ, 0 < w ∧ phi a x = w * (factor a (1-x) - factor a x) := by
+  have h := angle_bounds ha hx
+  have hp : 0 < factor a x := inv_pos.mpr (Real.tan_pos_of_pos_of_lt_pi_div_two h.1 h.2)
+  have hab := factor_bound ha hx
+  let A := factor a x
+  let B := factor a (1-x)
+  let S := √(A*B)
+  have hs : S^2 = A*B := Real.sq_sqrt (by change 0 ≤ factor a x * factor a (1-x); linarith)
+  have h1 : 1 ≤ S := by
+    change 1 ≤ A*B at hab
+    have hn : 0 ≤ S := Real.sqrt_nonneg _
+    nlinarith
+  change 0 < A at hp
+  refine ⟨A*(S+A-1)/(S+A), div_pos (mul_pos hp (by linarith)) (by linarith), ?_⟩
+  change A*B + 2*A - S - A*(A+1) = _ * (B-A)
+  rw [show A*B + 2*A - S - A*(A+1) = (S-A)*(S+A-1) by nlinarith,
+    div_mul_eq_mul_div, eq_div_iff (by linarith : S+A ≠ 0)]
+  linear_combination (S+A-1)*hs
+
+/-- Multiplication by the kernel is equivalent to testing the outward slope. -/
+theorem sign_reduction (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) (d : ℝ) :
+    0 < phi a x * d ↔ 0 < (x-1/2)*d := by
+  obtain ⟨w, hw, he⟩ := phi_weight ha hx
+  have hr : 1-x ∈ Ioo (0:ℝ) 1 := ⟨by linarith [hx.2], by linarith [hx.1]⟩
+  rw [he, mul_assoc, mul_pos_iff_of_pos_left hw]
+  rcases lt_trichotomy x (1/2) with h | h | h
+  · have hq := factor_anti ha hx hr (show x < 1-x by linarith)
+    rw [← neg_mul_neg (factor a (1-x) - factor a x) d, ← neg_mul_neg (x-1/2) d,
+      mul_pos_iff_of_pos_left (by linarith : 0 < -(factor a (1-x) - factor a x)),
+      mul_pos_iff_of_pos_left (by linarith : 0 < -(x-1/2))]
+  · rw [show 1-x = x by linarith, sub_self, h, sub_self]
+  · have hq := factor_anti ha hr hx (show 1-x < x by linarith)
+    rw [mul_pos_iff_of_pos_left (sub_pos.mpr hq), mul_pos_iff_of_pos_left (sub_pos.mpr h)]
+
+#print axioms balance_to_lock_of_positive
+#print axioms sign_reduction
+/-- Moment estimate after integration by parts. M is the lower moment,
+N the next even moment. The cosine bound also suffices for sin(z)/z. -/
+lemma moment_positive {M N q L : ℝ} (hm : 0 < M) (hn : 0 ≤ N)
+    (hr : 245*N ≤ 61*M) (hq : q ≤ 8) (hl : M - q*N/2 ≤ L) :
+    0 < L := by
+  nlinarith [mul_le_mul_of_nonneg_right hq hn]
+
+/-- Scalar part of the theta estimate. U,V are the real and imaginary parts,
+P,Q their horizontal derivatives. Each entry here is normalized as in the note. -/
+theorem theta_scalar_test {u v p q d y : ℝ}
+    (hd : d ≠ 0) (hu : 0 < u) (hv : 0 < v) (hp : 0 < p) (hq : 0 < q) :
+    0 < d * (2 * (u * (d*p) + (d*y*v) * (y*q))) := by
+  rw [show d * (2 * (u * (d*p) + (d*y*v) * (y*q))) =
+    2 * d^2 * (u*p + y^2*v*q) by ring]
+  exact mul_pos (mul_pos (by norm_num) (sq_pos_of_ne_zero hd))
+    (add_pos_of_pos_of_nonneg (mul_pos hu hp)
+      (mul_nonneg (mul_nonneg (sq_nonneg y) hv.le) hq.le))
+
+#print axioms moment_positive
+#print axioms theta_scalar_test
+/-! JMR Theorems 13–14, calibrated to the cotangent phase of Theorem 11.
+The calibration is a model choice. No identification with the explicit tail is assumed. -/
+def harmonicIntegral (a x : ℝ) : ℝ :=
+  ∫ u in (0:ℝ)..(x/2), (2*a)*Real.cos (2*a*u)
+
+theorem harmonic_eval (a x : ℝ) : harmonicIntegral a x = Real.sin (a*x) := by
+  have hd : ∀ u : ℝ, HasDerivAt (fun z => Real.sin (2*a*z))
+      (2*a*Real.cos (2*a*u)) u := by
+    intro u
+    simpa only [mul_one, one_mul, mul_comm] using ((hasDerivAt_id' u).const_mul (2*a)).sin
+  unfold harmonicIntegral
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+    (by exact (continuous_const.mul (Real.continuous_cos.comp
+      (continuous_const.mul continuous_id'))).intervalIntegrable _ _)]
+  rw [show 2*a*(x/2) = a*x by ring, mul_zero, Real.sin_zero, sub_zero]
+
+def reflectedTest (a x : ℝ) : ℝ :=
+  harmonicIntegral a x * Real.cos (a*(1-x)) -
+  Real.cos (a*x) * harmonicIntegral a (1-x)
+
+theorem reflected_eval (a x : ℝ) :
+    reflectedTest a x = Real.sin (a*(2*x-1)) := by
+  rw [reflectedTest, harmonic_eval, harmonic_eval, ← Real.sin_sub]
+  congr 1
+  ring
+
+theorem reflected_lock (ha : a ∈ Ioo 0 π) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    reflectedTest a x = 0 ↔ x = 1/2 := by
+  have h1 : -π < a*(2*x-1) := by nlinarith [ha.1, ha.2, hx.1]
+  have h2 : a*(2*x-1) < π := by nlinarith [ha.1, ha.2, hx.2]
+  rw [reflected_eval, Real.sin_eq_zero_iff_of_lt_of_lt h1 h2, mul_eq_zero,
+    or_iff_right ha.1.ne']
+  constructor <;> intro h <;> linarith
+
+def integralRatio (a x : ℝ) := Real.cos (a*x) / harmonicIntegral a x
+
+theorem ratio_eq (a x : ℝ) : integralRatio a x = factor a x := by
+  rw [integralRatio, harmonic_eval, factor, Real.tan_eq_sin_div_cos, inv_div]
+
+theorem integral_height (a : ℝ) :
+    integralRatio a (1/2) * (integralRatio a (1/2) + 1) = height a := by
+  simp only [ratio_eq, factor, height, c, mul_one_div]
+
+theorem integral_coordinates (ht : 0 < t) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    (reflectedTest (principal t) x = 0 ∧
+     integralRatio (principal t) x * (integralRatio (principal t) x + 1) = t) ↔
+    x = 1/2 := by
+  rw [reflected_lock (principal_mem ht) hx]
+  exact ⟨fun h => h.1, fun h => ⟨h, by rw [h, integral_height, roundtrip ht]⟩⟩
+
+theorem integral_phi_iff (ha : a ∈ Ioc 0 (π/2)) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    reflectedTest a x = 0 ↔ phi a x = 0 := by
+  rw [midpoint_lock ha hx, reflected_lock ⟨ha.1, by linarith [ha.2, Real.pi_pos]⟩ hx]
+
+theorem integral_lattice (ha : 0 < a) (n : ℤ) :
+    harmonicIntegral a ((n : ℝ)/(2*a)) = Real.sin ((n : ℝ)/2) := by
+  rw [harmonic_eval, show a*((n : ℝ)/(2*a)) = (n : ℝ)/2 by field_simp]
+
+theorem integral_zeta_iff (ht : 0 < t) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    (reflectedTest (principal t) x = 0 ∧
+      C (height (principal t)) = 0 ∧ D (height (principal t)) = 0) ↔
+    (x = 1/2 ∧ riemannZeta (line t) = 0) := by
+  rw [reflected_lock (principal_mem ht) hx, roundtrip ht, balance]
+
+#print axioms integral_coordinates
+#print axioms integral_phi_iff
+#print axioms integral_lattice
+#print axioms integral_zeta_iff
+/-- In centered coordinates the determinant is the odd model itself. -/
+theorem centered_odd (a u : ℝ) :
+    reflectedTest a (1/2 + u) = Real.sin (2*a*u) := by
+  rw [reflected_eval, show a*(2*(1/2+u)-1) = 2*a*u by ring]
+
+theorem cancellation_all (a s : ℝ) :
+    harmonicIntegral a s - reflectedTest a (1/2+s/2) = 0 := by
+  rw [harmonic_eval, centered_odd, show 2*a*(s/2) = a*s by ring, sub_self]
+
+theorem centered_sample (ha : 0 < a) (n : ℤ) :
+    reflectedTest a (1/2 + (n : ℝ)/(2*a)) = Real.sin (n : ℝ) := by
+  rw [centered_odd, mul_div_cancel₀ _ (show 2*a ≠ 0 by positivity)]
+
+theorem cancellation_without_odd_vanishing (ha : 0 < a) :
+    (∀ s : ℝ, harmonicIntegral a s - reflectedTest a (1/2+s/2) = 0) ∧
+    ¬ (∀ n : ℤ, reflectedTest a (1/2 + (n : ℝ)/(2*a)) = 0) := by
+  refine ⟨cancellation_all a, ?_⟩
+  intro h
+  have h1 := h 1
+  rw [centered_sample ha, Int.cast_one] at h1
+  exact (Real.sin_pos_of_pos_of_lt_pi (by norm_num : (0:ℝ) < 1)
+    (by linarith [Real.two_le_pi])).ne' h1
+
+#print axioms cancellation_without_odd_vanishing
+/-! Section 17.1 in the sense of equation (17.1), with positive vertical sign.
+We use a free meridian angle u, then choose u = 2*a*t for the harmonic test. -/
+def torusW (r B u : ℝ) := r * Real.exp (B * Real.sin u) * Real.sin u
+
+theorem torus_div_sin (r B : ℝ) {u : ℝ} (hu : Real.sin u ≠ 0) :
+    torusW r B u / Real.sin u = r * Real.exp (B * Real.sin u) := by
+  exact mul_div_cancel_right₀ _ hu
+
+theorem torus_height_readout {r u : ℝ} (hr : 0 < r) (hu : Real.sin u ≠ 0) (a : ℝ) :
+    Real.log ((torusW r (height a) u / Real.sin u) / r) / Real.sin u =
+      c a * (c a + 1) := by
+  rw [torus_div_sin _ _ hu, mul_div_cancel_left₀ _ hr.ne', Real.log_exp,
+    mul_div_cancel_right₀ _ hu]
+  rfl
+
+theorem torus_odd_ratio (r B : ℝ) {u : ℝ} (hu : Real.sin u ≠ 0) :
+    ((torusW r B u - torusW r B (-u))/2) / Real.sin u =
+    r * (Real.exp (B*Real.sin u) + Real.exp (-(B*Real.sin u)))/2 := by
+  rw [div_eq_iff hu]
+  unfold torusW
+  rw [Real.sin_neg, mul_neg B]
+  ring
+
+theorem torus_normalized (hr : 0 < b) (a B t : ℝ) :
+    torusW b B (2*a*t) / (b * Real.exp (B * Real.sin (2*a*t))) =
+    reflectedTest a (1/2+t) := by
+  rw [centered_odd, torusW, mul_div_cancel_left₀ _ (mul_pos hr (Real.exp_pos _)).ne']
+
+/-- Theorem 14 H3 if the even part of the same centered remainder is one. -/
+def unitEvenCancellation (O : ℝ → ℝ) : Prop :=
+  ∀ s ∈ Icc (0:ℝ) 1, (∫ _u in (0:ℝ)..(s/2), (1:ℝ)) - O (s/2) = 0
+
+theorem unit_even_forces_linear {O : ℝ → ℝ} (h : unitEvenCancellation O)
+    (ht : t ∈ Icc (0:ℝ) (1/2)) : O t = t := by
+  have e := h (2*t) ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  rw [intervalIntegral.integral_const, show 2*t/2 = t by ring, sub_zero,
+    smul_eq_mul, mul_one, sub_eq_zero] at e
+  exact e.symm
+
+/-- Two samples strictly inside the window rule out a constant quotient. -/
+theorem unit_even_quotient_gap {O : ℝ → ℝ} (h : unitEvenCancellation O)
+    (ha : a ∈ Ioo 0 π) :
+    O (1/8) / Real.sin (2*a*(1/8)) < O (1/4) / Real.sin (2*a*(1/4)) := by
+  have hp := Real.sin_pos_of_pos_of_lt_pi (show 0 < a/4 by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  have hq := Real.sin_pos_of_pos_of_lt_pi (show 0 < a/2 by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  have hc : Real.cos (a/4) < 1 := by
+    nlinarith [Real.sin_sq_add_cos_sq (a/4), sq_pos_of_pos hp]
+  rw [unit_even_forces_linear h (by constructor <;> norm_num : (1:ℝ)/8 ∈ Icc 0 (1/2)),
+      unit_even_forces_linear h (by constructor <;> norm_num : (1:ℝ)/4 ∈ Icc 0 (1/2)),
+      show 2*a*(1/8) = a/4 by ring, show 2*a*(1/4) = a/2 by ring,
+      div_lt_div_iff₀ hp hq, show a/2 = 2*(a/4) by ring, Real.sin_two_mul]
+  nlinarith [mul_pos hp (sub_pos.mpr hc)]
+
+theorem unit_even_excludes_harmonic {O : ℝ → ℝ} (h : unitEvenCancellation O)
+    (ha : a ∈ Ioo 0 π) :
+    ¬ ∃ k : ℝ, ∀ t ∈ Ioo (0:ℝ) (1/2), O t = k * Real.sin (2*a*t) := by
+  rintro ⟨k, hk⟩
+  have e := unit_even_quotient_gap h ha
+  have h₁ := Real.sin_pos_of_pos_of_lt_pi (show 0 < 2*a*(1/8) by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  have h₂ := Real.sin_pos_of_pos_of_lt_pi (show 0 < 2*a*(1/4) by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  rw [hk (1/8) (by constructor <;> norm_num), hk (1/4) (by constructor <;> norm_num),
+    mul_div_cancel_right₀ _ h₁.ne', mul_div_cancel_right₀ _ h₂.ne'] at e
+  exact lt_irrefl _ e
+
+#print axioms torus_height_readout
+#print axioms torus_odd_ratio
+#print axioms torus_normalized
+#print axioms unit_even_quotient_gap
+#print axioms unit_even_excludes_harmonic
+/-- Extend the recovered logarithmic radius through the zeros of sine. -/
+def logRadius (r a t : ℝ) :=
+  Real.log ((r * Real.exp (height a * Real.sin (2*a*t))) / r)
+
+theorem log_from_quotient (b : ℝ) (a t : ℝ) (hu : Real.sin (2*a*t) ≠ 0) :
+    Real.log ((torusW b (height a) (2*a*t) / Real.sin (2*a*t)) / b) =
+      logRadius b a t := by
+  rw [torus_div_sin _ _ hu, logRadius]
+
+theorem log_harmonic (hr : 0 < b) (a t : ℝ) :
+    logRadius b a t = height a * Real.sin (2*a*t) := by
+  rw [logRadius, mul_div_cancel_left₀ _ hr.ne', Real.log_exp]
+
+theorem log_cancellation (hr : 0 < b) (a s : ℝ) :
+    (∫ u in (0:ℝ)..(s/2), height a * ((2*a) * Real.cos (2*a*u))) -
+      logRadius b a (s/2) = 0 := by
+  rw [intervalIntegral.integral_const_mul, log_harmonic hr]
+  change height a * harmonicIntegral a s - _ = 0
+  rw [harmonic_eval, show 2*a*(s/2) = a*s by ring, sub_self]
+
+theorem log_lock (hr : 0 < b) (ha : a ∈ Ioo 0 π) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    logRadius b a (x-1/2) = 0 ↔ x = 1/2 := by
+  rw [log_harmonic hr, mul_eq_zero, or_iff_right (height_pos ha).ne',
+    ← centered_odd, show (1:ℝ)/2+(x-1/2) = x by ring, reflected_lock ha hx]
+
+#print axioms log_from_quotient
+#print axioms log_cancellation
+#print axioms log_lock
+/-! Samples at nkπ. The integer product counts half turns. -/
+def cycleTime (a : ℝ) (n k : ℤ) := ((n*k : ℤ) : ℝ) * π / (2*a)
+
+theorem cycle_phase (ha : 0 < a) (n k : ℤ) :
+    2*a*cycleTime a n k = ((n*k : ℤ) : ℝ)*π :=
+  mul_div_cancel₀ _ (by positivity : 2*a ≠ 0)
+
+theorem cycle_node (ha : 0 < a) (hr : 0 < b) (n k : ℤ) :
+    torusW b (height a) (2*a*cycleTime a n k) = 0 ∧
+    b * Real.exp (height a * Real.sin (2*a*cycleTime a n k)) = b ∧
+    logRadius b a (cycleTime a n k) = 0 := by
+  rw [log_harmonic hr, torusW, cycle_phase ha, Real.sin_int_mul_pi]
+  simp
+
+theorem cycle_return_iff (ha : 0 < a) (n k : ℤ) :
+    Real.cos (2*a*cycleTime a n k) = 1 ↔ Even (n*k) := by
+  rw [cycle_phase ha, Real.cos_eq_one_iff, even_iff_two_dvd]
+  constructor
+  · rintro ⟨j, hj⟩
+    refine ⟨j, ?_⟩
+    have he : ((n*k : ℤ) : ℝ) = 2*(j : ℝ) := by
+      apply mul_right_cancel₀ Real.pi_pos.ne'
+      rw [← hj]
+      ring
+    exact_mod_cast he
+  · rintro ⟨j, hj⟩
+    refine ⟨j, ?_⟩
+    rw [hj]
+    push_cast
+    ring
+
+theorem even_cycle_exists (ha : 0 < a) {k : ℤ} (hk : 0 < k) :
+    ∃ t : ℝ, 0 < t ∧ 2*a*t = 2*k*π ∧
+      Real.sin (2*a*t) = 0 ∧ Real.cos (2*a*t) = 1 := by
+  refine ⟨cycleTime a 2 k, ?_, ?_, ?_, ?_⟩
+  · unfold cycleTime
+    positivity
+  · rw [cycle_phase ha]
+    push_cast
+    ring
+  · rw [cycle_phase ha, Real.sin_int_mul_pi]
+  · exact (cycle_return_iff ha 2 k).mpr (even_iff_two_dvd.mpr ⟨k, rfl⟩)
+
+/-- The integral vanishes at both half and full returns. -/
+theorem cycle_integral (ha : 0 < a) (n k : ℤ) :
+    (∫ u in (0:ℝ)..(cycleTime a n k), height a * ((2*a)*Real.cos (2*a*u))) = 0 := by
+  have h := log_cancellation (show (0:ℝ) < 1 by norm_num) a (2*cycleTime a n k)
+  rw [show 2*cycleTime a n k/2 = cycleTime a n k by ring,
+      (cycle_node ha (show (0:ℝ) < 1 by norm_num) n k).2.2, sub_zero] at h
+  exact h
+
+#print axioms cycle_node
+#print axioms cycle_return_iff
+#print axioms even_cycle_exists
+#print axioms cycle_integral
+/-! Centered changes of scale and the two frequency conventions. -/
+def centeredScale (r x : ℝ) := 1/2 + r*(x-1/2)
+
+theorem scale_reflection (r x : ℝ) :
+    centeredScale r (1-x) = 1-centeredScale r x := by
+  unfold centeredScale
+  ring
+
+theorem scale_order {r : ℝ} (hr : 0 < r) : StrictMono (centeredScale r) := by
+  intro x y h
+  unfold centeredScale
+  nlinarith [mul_pos hr (sub_pos.mpr h)]
+
+theorem scale_midpoint {r : ℝ} (hr : r ≠ 0) (x : ℝ) :
+    centeredScale r x = 1/2 ↔ x = 1/2 := by
+  rw [centeredScale, add_eq_left, mul_eq_zero, or_iff_right hr, sub_eq_zero]
+
+theorem scale_lattice (a : ℝ) (n k : ℤ) :
+    centeredScale ((k : ℝ)*π) (1/2 + (n : ℝ)/(2*a)) =
+      1/2 + cycleTime a n k := by
+  unfold centeredScale cycleTime
+  push_cast
+  ring
+
+/-- Rescale both the harmonic phase and the integration variable. -/
+theorem scale_integral {r : ℝ} (hr : r ≠ 0) (a s : ℝ) :
+    harmonicIntegral (a/r) (r*s) = harmonicIntegral a s := by
+  rw [harmonic_eval, harmonic_eval, ← mul_assoc, div_mul_cancel₀ _ hr]
+
+theorem scale_phase {r : ℝ} (hr : r ≠ 0) (a x : ℝ) :
+    a/r * (2*centeredScale r x-1) = a*(2*x-1) := by
+  rw [show 2*centeredScale r x-1 = r*(2*x-1) by unfold centeredScale; ring,
+    ← mul_assoc, div_mul_cancel₀ _ hr]
+
+theorem scale_reflected {r : ℝ} (hr : r ≠ 0) (a x : ℝ) :
+    reflectedTest (a/r) (centeredScale r x) = reflectedTest a x := by
+  rw [reflected_eval, reflected_eval, scale_phase hr]
+
+/-- Only the harmonic parameter changes. The spectral height still uses principal t. -/
+theorem scaled_zeta_iff {r x : ℝ} (hr : r ≠ 0) (ht : 0 < t) (hx : x ∈ Ioo 0 1) :
+    (reflectedTest (principal t/r) (centeredScale r x) = 0 ∧
+      C (height (principal t)) = 0 ∧ D (height (principal t)) = 0) ↔
+    (centeredScale r x = 1/2 ∧ riemannZeta (line t) = 0) := by
+  rw [scale_reflected hr, scale_midpoint hr, integral_zeta_iff ht hx]
+
+/-- Evaluate both frequencies on the very same scaled grid. -/
+theorem scaled_sample_pair (ha : 0 < a) (n k : ℤ) (hk : k ≠ 0) :
+    reflectedTest (a/((k : ℝ)*π)) (1/2 + cycleTime a n k) = Real.sin (n : ℝ) ∧
+    reflectedTest a (1/2 + cycleTime a n k) = 0 := by
+  have hr : (k : ℝ)*π ≠ 0 := mul_ne_zero (by exact_mod_cast hk) Real.pi_pos.ne'
+  constructor
+  · rw [← scale_lattice, scale_reflected hr, centered_sample ha]
+  · rw [centered_odd, cycle_phase ha, Real.sin_int_mul_pi]
+
+theorem scaled_full_return (ha : 0 < a) (n k : ℤ) :
+    Real.cos (a*(2*centeredScale ((k : ℝ)*π) (1/2+(n : ℝ)/(2*a))-1)) = 1 ↔
+      Even (n*k) := by
+  rw [scale_lattice, show a*(2*(1/2+cycleTime a n k)-1) = 2*a*cycleTime a n k by ring,
+    cycle_return_iff ha]
+
+#print axioms scale_reflection
+#print axioms scale_order
+#print axioms scale_integral
+#print axioms scaled_zeta_iff
+#print axioms scaled_sample_pair
+#print axioms scaled_full_return
+/-! Theorem 5 (4.8)–(4.9). Use HasSum for the cosine series so that
+a divergent series is never silently interpreted as zero. -/
+def oddAtHalf (f : ℝ → ℝ) (u : ℝ) :=
+  (f (1/2+u) - f (1/2-u))/2
+
+def poleMode (a p q d x : ℝ) :=
+  d + p * Real.cos (a*x) + q * Real.sin (a*x)
+
+def T5Shape (a p q d : ℝ) (coeff : ℕ → ℝ) (tail rem : ℝ → ℝ) : Prop :=
+  ∀ x : ℝ, HasSum (fun m : ℕ => coeff m * Real.cos (2*(m:ℝ)*a*x))
+    (rem x - poleMode a p q d x - tail x)
+
+theorem cycle_cosine_pair (ha : 0 < a) (n k : ℤ) (m : ℕ) :
+    Real.cos (2*(m:ℝ)*a*(1/2+cycleTime a n k)) =
+    Real.cos (2*(m:ℝ)*a*(1/2-cycleTime a n k)) := by
+  have he : 2*(m:ℝ)*a*(1/2+cycleTime a n k) =
+      2*(m:ℝ)*a*(1/2-cycleTime a n k) + (((m:ℤ)*(n*k) : ℤ) : ℝ)*(2*π) := by
+    rw [Int.cast_mul, Int.cast_natCast]
+    linear_combination 2*(m:ℝ) * cycle_phase ha n k
+  rw [he, Real.cos_add_int_mul_two_pi]
+
+theorem pole_projection (a p q d u : ℝ) :
+    oddAtHalf (poleMode a p q d) u =
+    (q*Real.cos (a/2) - p*Real.sin (a/2))*Real.sin (a*u) := by
+  unfold oddAtHalf poleMode
+  rw [show a*(1/2+u) = a/2+a*u by ring, show a*(1/2-u) = a/2-a*u by ring,
+    Real.cos_add, Real.cos_sub, Real.sin_add, Real.sin_sub]
+  ring
+
+variable {p q d : ℝ} {coeff : ℕ → ℝ} {tail rem : ℝ → ℝ}
+
+theorem t5_cycle_projection (ha : 0 < a) (h : T5Shape a p q d coeff tail rem)
+    (n k : ℤ) :
+    oddAtHalf rem (cycleTime a n k) = oddAtHalf tail (cycleTime a n k) +
+      (q*Real.cos (a/2)-p*Real.sin (a/2))*Real.sin (a*cycleTime a n k) := by
+  have hp := h (1/2+cycleTime a n k)
+  simp_rw [cycle_cosine_pair ha n k] at hp
+  have he := hp.unique (h (1/2-cycleTime a n k))
+  rw [← pole_projection a p q d]
+  unfold oddAtHalf
+  linarith
+
+theorem t5_full_return (ha : 0 < a) (h : T5Shape a p q d coeff tail rem)
+    (n k : ℤ) (hev : Even (n*k)) :
+    oddAtHalf rem (cycleTime a n k) = oddAtHalf tail (cycleTime a n k) := by
+  obtain ⟨j, hj⟩ := even_iff_two_dvd.mp hev
+  have he := cycle_phase ha n k
+  rw [hj] at he
+  push_cast at he
+  rw [t5_cycle_projection ha h, show a*cycleTime a n k = (j:ℝ)*π by linarith,
+    Real.sin_int_mul_pi, mul_zero, add_zero]
+
+theorem t5_scaled_iff (ha : 0 < a) (h : T5Shape a p q d coeff tail rem)
+    (n k : ℤ) (hev : Even (n*k)) :
+    let X := centeredScale ((k:ℝ)*π) (1/2 + (n:ℝ)/(2*a))
+    rem X = rem (1-X) ↔ tail X = tail (1-X) := by
+  dsimp only
+  rw [scale_lattice, show 1-(1/2+cycleTime a n k) = 1/2-cycleTime a n k by ring]
+  have he := t5_full_return ha h n k hev
+  unfold oddAtHalf at he
+  constructor <;> intro e <;> linarith
+
+theorem t5_origin_even_iff (ha : 0 < a) (h : T5Shape a p q d coeff tail rem)
+    (he : ∀ x, tail (-x) = tail x) (n k : ℤ) (hev : Even (n*k)) :
+    oddAtHalf rem (cycleTime a n k) = 0 ↔
+    tail (cycleTime a n k + 1/2) = tail (cycleTime a n k - 1/2) := by
+  rw [t5_full_return ha h n k hev, oddAtHalf,
+    show 1/2-cycleTime a n k = -(cycleTime a n k - 1/2) by ring, he,
+    add_comm (1/2:ℝ)]
+  constructor <;> intro e <;> linarith
+
+theorem even_tail_obstruction (u : ℝ) :
+    (∀ x : ℝ, (-x)^2 = x^2) ∧ oddAtHalf (fun x => x^2) u = u := by
+  constructor
+  · intro x; ring
+  · unfold oddAtHalf; ring
+
+#print axioms t5_cycle_projection
+#print axioms t5_full_return
+#print axioms t5_scaled_iff
+#print axioms t5_origin_even_iff
+#print axioms even_tail_obstruction
+/-! The k-sum paper, §§5.3 and 6.1, with real residue S. -/
+open scoped ComplexConjugate
+
+theorem ksum_forced_kernel {z K : ℂ} {S : ℝ}
+    (osc : Complex.exp (-z) = (S : ℂ))
+    (cancel : (S : ℂ) + K * Complex.exp z = 0) :
+    S ≠ 0 ∧ K = -(S : ℂ)^2 := by
+  have hs : S ≠ 0 := by
+    intro he
+    apply Complex.exp_ne_zero (-z)
+    rw [osc, he, Complex.ofReal_zero]
+  have h := congrArg (fun w : ℂ => w * Complex.exp (-z)) cancel
+  dsimp at h
+  rw [add_mul, mul_assoc, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero,
+    mul_one, zero_mul, osc] at h
+  exact ⟨hs, by linear_combination h⟩
+
+def cotPair (a : ℝ) (s : ℂ) :=
+  (Complex.tan ((a:ℂ)*s))⁻¹ * (Complex.tan ((a:ℂ)*(1-s)))⁻¹
+
+theorem cotPair_line (a y : ℝ) :
+    cotPair a (line y) = (Complex.normSq ((Complex.tan ((a:ℂ)*line y))⁻¹) : ℂ) := by
+  have he : 1-line y = conj (line y) := by
+    apply Complex.ext <;> simp
+    norm_num
+  unfold cotPair
+  rw [he, show (a:ℂ)*conj (line y) = conj ((a:ℂ)*line y) by simp,
+    Complex.tan_conj, ← map_inv₀, Complex.mul_conj]
+
+theorem ksum_incompatible (a y : ℝ) (z : ℂ) (S : ℝ)
+    (osc : Complex.exp (-z) = (S : ℂ)) :
+    (S : ℂ) + cotPair a (line y) * Complex.exp z ≠ 0 := by
+  intro hc
+  obtain ⟨hs, hk⟩ := ksum_forced_kernel osc hc
+  rw [cotPair_line] at hk
+  have h : Complex.normSq ((Complex.tan ((a:ℂ)*line y))⁻¹) = -S^2 := by
+    exact_mod_cast hk
+  linarith [Complex.normSq_nonneg ((Complex.tan ((a:ℂ)*line y))⁻¹), sq_pos_of_ne_zero hs]
+
+def ksumWave (y x : ℝ) := Complex.exp (-(line y * (x:ℂ)))
+
+theorem ksum_modulus (y x : ℝ) : ‖ksumWave y x‖ = Real.exp (-x/2) := by
+  rw [ksumWave, Complex.norm_exp]
+  congr 1
+  simp
+  ring
+
+theorem ksum_pair_iff (y u : ℝ) :
+    ksumWave y (1/2+u) = ksumWave y (1/2-u) ↔ u = 0 := by
+  constructor
+  · intro h
+    have e := congrArg (fun z : ℂ => ‖z‖) h
+    dsimp at e
+    rw [ksum_modulus, ksum_modulus, Real.exp_injective.eq_iff] at e
+    linarith
+  · intro h; simp [h]
+
+#print axioms ksum_forced_kernel
+#print axioms cotPair_line
+#print axioms ksum_incompatible
+#print axioms ksum_pair_iff
+/-! The same half-angle in Theorem 11, the integral and Theorem 5. -/
+theorem half_angle_integral (a : ℝ) :
+    harmonicIntegral (a/2) 1 = harmonicIntegral a (1/2) ∧
+    integralRatio (a/2) 1 = c a := by
+  constructor
+  · rw [harmonic_eval, harmonic_eval, mul_one, mul_one_div]
+  · rw [ratio_eq, factor, mul_one, c]
+
+theorem half_angle_coeff (ha : a ∈ Ioo 0 π) (p q : ℝ) :
+    q*Real.cos (a/2) - p*Real.sin (a/2) = 0 ↔ p = q*c a := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < a/2 by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  rw [c, Real.tan_eq_sin_div_cos, inv_div, ← mul_div_assoc,
+      eq_div_iff hs.ne', sub_eq_zero, eq_comm]
+
+/-- The first half-turn detects the coefficient that full turns cannot see. -/
+theorem t5_every_node_iff (ha : a ∈ Ioo 0 π) (h : T5Shape a p q d coeff tail rem) :
+    (∀ n k : ℤ, oddAtHalf rem (cycleTime a n k) = oddAtHalf tail (cycleTime a n k)) ↔
+      p = q*c a := by
+  rw [← half_angle_coeff ha]
+  constructor
+  · intro hall
+    have he := hall 1 1
+    have hp := cycle_phase ha.1 1 1
+    norm_num at hp
+    rw [t5_cycle_projection ha.1 h, show a*cycleTime a 1 1 = π/2 by linarith,
+      Real.sin_pi_div_two, mul_one] at he
+    linarith
+  · intro he n k
+    rw [t5_cycle_projection ha.1 h, he, zero_mul, add_zero]
+
+theorem half_angle_height_iff (ha : a ∈ Ioo 0 π) (hq : q ≠ 0) :
+    p = q*c a ↔ 0 < p/q ∧ (p/q)*(p/q+1) = height a := by
+  constructor
+  · intro he
+    rw [he, mul_div_cancel_left₀ _ hq, height]
+    exact ⟨c_pos ha, rfl⟩
+  · rintro ⟨hp, he⟩
+    unfold height at he
+    have hf : (p/q - c a)*(p/q + c a + 1) = 0 := by nlinarith
+    have hz := (mul_eq_zero.mp hf).resolve_right
+      (show p/q + c a + 1 ≠ 0 by linarith [c_pos ha])
+    rw [mul_comm q, ← div_eq_iff hq]
+    exact sub_eq_zero.mp hz
+
+theorem t5_height_test (ht : 0 < t) (hq : q ≠ 0)
+    (h : T5Shape (principal t) p q d coeff tail rem) :
+    (∀ n k : ℤ, oddAtHalf rem (cycleTime (principal t) n k) =
+      oddAtHalf tail (cycleTime (principal t) n k)) ↔
+    0 < p/q ∧ (p/q)*(p/q+1) = t := by
+  rw [t5_every_node_iff (principal_mem ht) h, half_angle_height_iff (principal_mem ht) hq,
+    roundtrip ht]
+
+/-- Halving the common exponent in both k-sum equations leaves the sign constraint. -/
+theorem half_ksum (a y : ℝ) (z : ℂ) (S : ℝ)
+    (osc : Complex.exp (-(z/2)) = (S : ℂ)) :
+    (S : ℂ) + cotPair a (line y) * Complex.exp (z/2) ≠ 0 :=
+  ksum_incompatible a y (z/2) S osc
+
+#print axioms half_angle_integral
+#print axioms half_angle_coeff
+#print axioms t5_every_node_iff
+#print axioms t5_height_test
+#print axioms half_ksum
+/-! Positive normalized coefficients and the centered odd residue. -/
+theorem normalized_unique (ha : a ∈ Ioo 0 π) (hunit : p^2+q^2=1) (hq : 0 < q) :
+    p = q*c a ↔ p = Real.cos (a/2) ∧ q = Real.sin (a/2) := by
+  rw [← half_angle_coeff ha]
+  constructor
+  · intro h
+    have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < a/2 by linarith [ha.1])
+      (by linarith [ha.2, Real.pi_pos])
+    have he : q^2 = Real.sin (a/2)^2 := by
+      linear_combination (q*Real.cos (a/2)+p*Real.sin (a/2))*h +
+        Real.sin (a/2)^2*hunit - q^2*Real.sin_sq_add_cos_sq (a/2)
+    have eq : q = Real.sin (a/2) := by nlinarith
+    rw [eq] at h
+    exact ⟨mul_right_cancel₀ hs.ne' (by linarith : p*Real.sin (a/2) =
+      Real.cos (a/2)*Real.sin (a/2)), eq⟩
+  · rintro ⟨rfl,rfl⟩; ring
+
+theorem normalized_height (ha : a ∈ Ioo 0 π) (hunit : p^2+q^2=1)
+    (hp : 0 < p) (hq : 0 < q) :
+    (p/q)*(p/q+1) = height a ↔ p = Real.cos (a/2) ∧ q = Real.sin (a/2) := by
+  rw [← normalized_unique ha hunit hq, half_angle_height_iff ha hq.ne',
+    and_iff_right (div_pos hp hq)]
+
+theorem balanced_cosine (a x : ℝ) :
+    poleMode a (Real.cos (a/2)) (Real.sin (a/2)) 0 x =
+    Real.cos (a*(x-1/2)) := by
+  rw [poleMode, show a*(x-1/2) = a*x-a/2 by ring, Real.cos_sub]
+  ring
+
+theorem normalized_midpoint_iff (a : ℝ) (hunit : p^2+q^2=1) :
+    poleMode a p q 0 (1/2) = 1 ↔ p = Real.cos (a/2) ∧ q = Real.sin (a/2) := by
+  rw [poleMode, zero_add, mul_one_div]
+  constructor
+  · intro h
+    have he : (p-Real.cos (a/2))^2 + (q-Real.sin (a/2))^2 = 0 := by
+      nlinarith [Real.sin_sq_add_cos_sq (a/2)]
+    constructor <;> nlinarith [sq_nonneg (p-Real.cos (a/2)),sq_nonneg (q-Real.sin (a/2))]
+  · rintro ⟨rfl,rfl⟩
+    nlinarith [Real.sin_sq_add_cos_sq (a/2)]
+
+theorem angular_odd (a e u : ℝ) :
+    oddAtHalf (poleMode a (Real.cos (a/2+e)) (Real.sin (a/2+e)) d) u =
+      Real.sin e * Real.sin (a*u) := by
+  rw [pole_projection, ← Real.sin_sub, add_sub_cancel_left]
+
+theorem normalized_t5 (ha : a ∈ Ioo 0 π) (hunit : p^2+q^2=1) (hq : 0 < q)
+    (h : T5Shape a p q d coeff tail rem) :
+    (∀ n k : ℤ, oddAtHalf rem (cycleTime a n k) = oddAtHalf tail (cycleTime a n k)) ↔
+    p = Real.cos (a/2) ∧ q = Real.sin (a/2) := by
+  rw [t5_every_node_iff ha h, normalized_unique ha hunit hq]
+
+/-- A cosine can move into an origin-even tail without changing the same remainder. -/
+theorem t5_shift (h : T5Shape a p q d coeff tail rem) (he : ∀ x, tail (-x) = tail x)
+    (b : ℝ) :
+    let R := fun x => tail x + (p-b)*Real.cos (a*x)
+    T5Shape a b q d coeff R rem ∧ (∀ x, R (-x) = R x) := by
+  dsimp only
+  constructor
+  · intro x
+    rw [show rem x - poleMode a b q d x - (tail x + (p-b)*Real.cos (a*x)) =
+      rem x - poleMode a p q d x - tail x by unfold poleMode; ring]
+    exact h x
+  · intro x
+    rw [he, mul_neg, Real.cos_neg]
+
+/-! The entire xi with removable singularities filled, using mathlib's Λ₀.
+The earlier product xi is used only inside the strip. -/
+def entireXi (s : ℂ) := (1 + s*(s-1)*completedRiemannZeta₀ s)/2
+
+theorem entireXi_agrees {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) :
+    entireXi s = s*(s-1)/2 * completedRiemannZeta s := by
+  rw [entireXi, completedRiemannZeta_eq]
+  have hn : 1-s ≠ 0 := sub_ne_zero.mpr h1.symm
+  field_simp
+  ring
+
+theorem entireXi_diff : Differentiable ℂ entireXi := by
+  have h := differentiable_completedZeta₀
+  unfold entireXi
+  fun_prop
+
+theorem xi_endpoint_regular {s : ℂ} (hs : s = 0 ∨ s = 1) :
+    entireXi s = 1/2 ∧ AnalyticAt ℂ (fun z => deriv entireXi z / entireXi z) s := by
+  have hv : entireXi s = 1/2 := by rcases hs with rfl | rfl <;> simp [entireXi]
+  have ha := entireXi_diff.analyticAt s
+  exact ⟨hv, ha.deriv.div ha (by rw [hv]; norm_num)⟩
+
+theorem endpoint_integrand_regular {s : ℂ} (hs : s = 0 ∨ s = 1)
+    {K : ℂ → ℂ} (hK : AnalyticAt ℂ K s) (x : ℂ) :
+    AnalyticAt ℂ (fun z => K z * (deriv entireXi z / entireXi z) *
+      Complex.exp (Complex.I*z*x)) s := by
+  have hf : Differentiable ℂ (fun z : ℂ => Complex.exp (Complex.I*z*x)) :=
+    by fun_prop
+  exact (hK.mul (xi_endpoint_regular hs).2).mul (hf.analyticAt s)
+
+#print axioms normalized_height
+#print axioms balanced_cosine
+#print axioms normalized_midpoint_iff
+#print axioms angular_odd
+#print axioms normalized_t5
+#print axioms t5_shift
+#print axioms entireXi_agrees
+#print axioms xi_endpoint_regular
+#print axioms endpoint_integrand_regular
+/-- A constant plus one positive-frequency exponential cannot represent
+a real sine mode on the whole real line unless its coefficient is zero. -/
+theorem single_wave_forces_zero_sine (ha : 0 < a) (A B : ℂ)
+    (h : ∀ x : ℝ, A + B * Complex.exp ((x:ℂ)*Complex.I) = (poleMode a p q d x : ℂ)) :
+    q = 0 := by
+  have hi (x : ℝ) : (A + B * Complex.exp ((x:ℂ)*Complex.I)).im = 0 := by
+    rw [h, Complex.ofReal_im]
+  have hz := hi 0
+  have hp := hi π
+  have hh := hi (π/2)
+  rw [Complex.ofReal_zero, zero_mul, Complex.exp_zero, mul_one, Complex.add_im] at hz
+  rw [Complex.exp_pi_mul_I, mul_neg_one, Complex.add_im, Complex.neg_im] at hp
+  rw [Complex.ofReal_div, Complex.ofReal_ofNat, Complex.exp_pi_div_two_mul_I,
+    Complex.add_im, Complex.mul_I_im] at hh
+  have hb : B = 0 := by
+    apply Complex.ext
+    · rw [Complex.zero_re]; linarith
+    · rw [Complex.zero_im]; linarith
+  have he : poleMode a p q d (π/2/a) = poleMode a p q d (-(π/2/a)) := by
+    apply Complex.ofReal_injective
+    rw [← h, ← h, hb, zero_mul, zero_mul]
+  unfold poleMode at he
+  rw [mul_neg, mul_div_cancel₀ _ ha.ne', Real.cos_neg, Real.sin_neg, Real.sin_pi_div_two] at he
+  linarith
+
+#print axioms single_wave_forces_zero_sine
+/-! Residues at 0 and 1 for the bare reflected cotangent product.
+We specify the Laurent coefficient by its punctured limit, including
+the case of a removable singularity with zero coefficient. -/
+open Filter Topology
+
+def ResidueLimit (f : ℂ → ℂ) (w r : ℂ) : Prop :=
+  Tendsto (fun z => (z-w)*f z) (𝓝[≠] w) (𝓝 r)
+
+lemma quotient_limit {f g : ℂ → ℂ} {w v : ℂ} (hf : ContinuousAt f w)
+    (hg : HasDerivAt g v w) (hz : g w = 0) (hv : v ≠ 0) :
+    ResidueLimit (fun z => f z / g z) w (f w / v) := by
+  have h := hasDerivAt_iff_tendsto_slope.mp hg
+  rw [slope_fun_def_field, hz] at h
+  have he := (hf.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto.div h hv
+  unfold ResidueLimit
+  apply he.congr'
+  exact Filter.Eventually.of_forall (fun z => by
+    change f z / ((g z - 0) / (z-w)) = (z-w)*(f z/g z)
+    rw [sub_zero, div_div_eq_mul_div, mul_comm (f z), mul_div_assoc])
+
+lemma ResidueLimit.times {f g : ℂ → ℂ} {w r : ℂ} (h : ResidueLimit f w r)
+    (hg : ContinuousAt g w) : ResidueLimit (fun z => f z*g z) w (r*g w) := by
+  unfold ResidueLimit at *
+  simp only [← mul_assoc]
+  exact h.mul hg.continuousWithinAt.tendsto
+
+def endpointWeight (a : ℝ) : ℂ := Complex.cos a / ((a:ℂ)*Complex.sin a)
+def cotNumer (a : ℝ) (z : ℂ) := Complex.cos (a*z) * Complex.cos (a*(1-z))
+def cotDenom (a : ℝ) (z : ℂ) := Complex.sin (a*z) * Complex.sin (a*(1-z))
+
+lemma cot_quot (a : ℝ) : cotPair a = fun z => cotNumer a z / cotDenom a z := by
+  funext z
+  simp only [cotPair, Complex.tan_eq_sin_div_cos, inv_div, div_mul_div_comm, cotNumer, cotDenom]
+
+lemma denom_slope (a : ℝ) (z : ℂ) :
+    HasDerivAt (cotDenom a)
+    (Complex.cos (a*z) * a * Complex.sin (a*(1-z)) +
+      Complex.sin (a*z) * (Complex.cos (a*(1-z)) * (-(a:ℂ)))) z := by
+  have h := (((hasDerivAt_id' z).const_mul (a:ℂ)).csin).mul
+    ((((hasDerivAt_id' z).const_sub (1:ℂ)).const_mul (a:ℂ)).csin)
+  unfold cotDenom
+  convert h using 1
+  simp
+
+theorem bare_residues (ha : a ∈ Ioo 0 π) :
+    ResidueLimit (cotPair a) 0 (endpointWeight a) ∧
+    ResidueLimit (cotPair a) 1 (-endpointWeight a) := by
+  have hn : (a:ℂ)*Complex.sin a ≠ 0 := by
+    rw [← Complex.ofReal_sin]
+    exact mul_ne_zero (Complex.ofReal_ne_zero.mpr ha.1.ne')
+      (Complex.ofReal_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi ha.1 ha.2).ne')
+  have hc : Continuous (cotNumer a) := by unfold cotNumer; fun_prop
+  have h0 : HasDerivAt (cotDenom a) ((a:ℂ)*Complex.sin a) 0 := by
+    simpa using denom_slope a 0
+  have h1 : HasDerivAt (cotDenom a) (-((a:ℂ)*Complex.sin a)) 1 := by
+    simpa [mul_comm] using denom_slope a 1
+  rw [cot_quot]
+  constructor
+  · simpa [cotNumer, endpointWeight] using quotient_limit (hc.continuousAt) h0
+      (by simp [cotDenom]) hn
+  · simpa [cotNumer, endpointWeight, div_neg] using quotient_limit (hc.continuousAt) h1
+      (by simp [cotDenom]) (neg_ne_zero.mpr hn)
+
+def xiSlope (z : ℂ) := deriv entireXi z / entireXi z
+
+theorem xiSlope_opposite : xiSlope 1 = -xiSlope 0 := by
+  have hf : (fun z : ℂ => entireXi (1-z)) = entireXi := by
+    funext z
+    rw [entireXi, completedRiemannZeta₀_one_sub, entireXi]
+    ring
+  have hd := ((entireXi_diff (1-(0:ℂ))).hasDerivAt).comp (0:ℂ)
+    ((hasDerivAt_id' (0:ℂ)).const_sub 1)
+  change HasDerivAt (fun z => entireXi (1-z)) _ _ at hd
+  rw [hf] at hd
+  have he := hd.deriv
+  simp at he
+  rw [xiSlope, xiSlope, (xi_endpoint_regular (.inr rfl)).1,
+    (xi_endpoint_regular (.inl rfl)).1, he]
+  ring
+
+def commonWeight (a : ℝ) := endpointWeight a * xiSlope 0
+def contourWave (a : ℝ) (x z : ℂ) :=
+  cotPair a z * xiSlope z * Complex.exp (Complex.I*z*x)
+
+theorem contour_residues (ha : a ∈ Ioo 0 π) (x : ℂ) :
+    ResidueLimit (contourWave a x) 0 (commonWeight a) ∧
+    ResidueLimit (contourWave a x) 1 (commonWeight a * Complex.exp (Complex.I*x)) := by
+  have h0 : ContinuousAt xiSlope 0 := (xi_endpoint_regular (.inl rfl)).2.continuousAt
+  have h1 : ContinuousAt xiSlope 1 := (xi_endpoint_regular (.inr rfl)).2.continuousAt
+  have hw : Continuous (fun z : ℂ => Complex.exp (Complex.I*z*x)) := by fun_prop
+  constructor
+  · simpa [commonWeight, contourWave] using
+      (((bare_residues ha).1.times h0).times hw.continuousAt)
+  · simpa [commonWeight, contourWave, xiSlope_opposite] using
+      (((bare_residues ha).2.times h1).times hw.continuousAt)
+
+/-- Euler reflection gives the squared product, away from integer arguments. -/
+theorem gamma_cot_link (z : ℂ) (hs : Complex.sin (π*z) ≠ 0) :
+    cotPair π z = 1 - (Complex.Gamma z * Complex.Gamma (1-z) / π)^2 := by
+  have hp : (π:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  rw [Complex.Gamma_mul_Gamma_one_sub, cotPair,
+    show (π:ℂ)*(1-z) = π-π*z by ring, Complex.tan_pi_sub, inv_neg,
+    Complex.tan_eq_sin_div_cos, inv_div]
+  field_simp
+  linear_combination -(Complex.sin_sq_add_cos_sq (π*z))
+
+#print axioms bare_residues
+#print axioms xiSlope_opposite
+#print axioms contour_residues
+#print axioms gamma_cot_link
+/-- Sum from the two endpoints only, evaluated at the rescaled argument ax. -/
+def endpointSum (a x : ℝ) :=
+  commonWeight a + commonWeight a * Complex.exp (Complex.I * ((a*x : ℝ) : ℂ))
+
+def realMode (a x : ℝ) := (endpointSum a x / commonWeight a - 1).re
+
+lemma realMode_eq (hw : commonWeight a ≠ 0) (x : ℝ) :
+    realMode a x = Real.cos (a*x) := by
+  unfold realMode endpointSum
+  rw [add_div, div_self hw, mul_div_cancel_left₀ _ hw,
+    add_sub_cancel_left, mul_comm Complex.I, Complex.exp_ofReal_mul_I_re]
+
+def projectedMode (a x : ℝ) :=
+  (realMode a x + realMode a (1-x)) / (2*Real.cos (a/2))
+
+theorem projected_balance (ha : a ∈ Ioo 0 π) (hw : commonWeight a ≠ 0) (x : ℝ) :
+    projectedMode a x = poleMode a (Real.cos (a/2)) (Real.sin (a/2)) 0 x := by
+  have hc : 0 < Real.cos (a/2) := Real.cos_pos_of_mem_Ioo
+    ⟨by linarith [ha.1, Real.pi_pos], by linarith [ha.2]⟩
+  rw [projectedMode, realMode_eq hw, realMode_eq hw, balanced_cosine,
+    div_eq_iff (by positivity : 2*Real.cos (a/2) ≠ 0)]
+  have he (u v : ℝ) : Real.cos (u+v) + Real.cos (u-v) =
+      Real.cos v * (2*Real.cos u) := by rw [Real.cos_add, Real.cos_sub]; ring
+  have h := he (a/2) (a*(x-1/2))
+  rw [show a/2+a*(x-1/2) = a*x by ring, show a/2-a*(x-1/2) = a*(1-x) by ring] at h
+  exact h
+
+theorem projected_unique (ha : a ∈ Ioo 0 π) (hw : commonWeight a ≠ 0)
+    (hunit : p^2+q^2=1) (h : ∀ x, projectedMode a x = poleMode a p q 0 x) :
+    p = Real.cos (a/2) ∧ q = Real.sin (a/2) := by
+  apply (normalized_midpoint_iff a hunit).mp
+  rw [← h, projected_balance ha hw, balanced_cosine, sub_self, mul_zero, Real.cos_zero]
+
+#print axioms projected_balance
+#print axioms projected_unique
+theorem half_pi_no_weight : commonWeight (π/2) = 0 := by
+  unfold commonWeight endpointWeight
+  rw [← Complex.ofReal_cos, Real.cos_pi_div_two, Complex.ofReal_zero, zero_div, zero_mul]
+
+#print axioms half_pi_no_weight
+/-! Odd cancellation in the real normalized model after the endpoint calculation.
+The contour expansion and the identification of a single harmonic are hypotheses. -/
+
+theorem endpoint_odd (hw : commonWeight a ≠ 0) (u : ℝ) :
+    oddAtHalf (realMode a) u = -Real.sin (a/2)*Real.sin (a*u) := by
+  have he : realMode a = poleMode a 1 0 0 := by
+    funext x
+    simp [realMode_eq hw, poleMode]
+  rw [he, pole_projection]
+  ring
+
+/-- The entire sum of contributions other than the extracted real endpoint mode. -/
+def otherTerms (a : ℝ) (rem : ℝ → ℝ) (x : ℝ) := rem x - realMode a x
+
+theorem complete_cancel_iff (hw : commonWeight a ≠ 0) (rem : ℝ → ℝ) (u : ℝ) :
+    oddAtHalf rem u = 0 ↔
+      oddAtHalf (otherTerms a rem) u = Real.sin (a/2)*Real.sin (a*u) := by
+  have he := endpoint_odd hw u
+  unfold oddAtHalf otherTerms at *
+  constructor <;> intro h <;> linarith
+
+theorem cycle_tail_iff (ha : 0 < a) (h : T5Shape a 1 0 d coeff tail rem) (n k : ℤ) :
+    oddAtHalf rem (cycleTime a n k) = 0 ↔
+    oddAtHalf tail (cycleTime a n k) =
+      Real.sin (a/2)*Real.sin (((n*k : ℤ):ℝ)*π/2) := by
+  have he := cycle_phase ha n k
+  have hp := t5_cycle_projection ha h n k
+  rw [show a*cycleTime a n k = ((n*k : ℤ):ℝ)*π/2 by linarith, zero_mul, one_mul,
+    zero_sub, neg_mul] at hp
+  constructor <;> intro hv <;> linarith
+
+/-- Consequence of the calibrated odd harmonic hypothesis of Theorems 13–14. -/
+def OddMode (a B : ℝ) (rem : ℝ → ℝ) : Prop :=
+  ∀ u : ℝ, oddAtHalf rem u = B * Real.sin (2*a*u)
+
+theorem mode_cycle_cancel {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem) (n k : ℤ) :
+    oddAtHalf rem (cycleTime a n k) = 0 := by
+  rw [hm, cycle_phase ha, Real.sin_int_mul_pi, mul_zero]
+
+theorem forced_tail_samples {B : ℝ} (ha : 0 < a)
+    (h : T5Shape a 1 0 d coeff tail rem) (hm : OddMode a B rem) (n k : ℤ) :
+    oddAtHalf tail (cycleTime a n k) =
+      Real.sin (a/2)*Real.sin (((n*k : ℤ):ℝ)*π/2) :=
+  (cycle_tail_iff ha h n k).mp (mode_cycle_cancel ha hm n k)
+
+theorem first_half_turn {B : ℝ} (ha : a ∈ Ioo 0 π)
+    (h : T5Shape a 1 0 d coeff tail rem) (hm : OddMode a B rem) :
+    oddAtHalf tail (cycleTime a 1 1) = Real.sin (a/2) ∧
+    0 < oddAtHalf tail (cycleTime a 1 1) := by
+  have he := forced_tail_samples ha.1 h hm 1 1
+  simp only [one_mul, Int.cast_one, Real.sin_pi_div_two, mul_one] at he
+  rw [he]
+  exact ⟨rfl, Real.sin_pos_of_pos_of_lt_pi (by linarith [ha.1]) (by linarith [ha.2, Real.pi_pos])⟩
+
+/-- A sample on the original grid tests the mode that is invisible after scaling. -/
+theorem original_grid_test {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem) :
+    oddAtHalf rem (1/(2*a)) = 0 ↔ ∀ u : ℝ, oddAtHalf rem u = 0 := by
+  constructor
+  · intro h
+    rw [hm, mul_div_cancel₀ _ (by positivity : 2*a ≠ 0)] at h
+    have hb := (mul_eq_zero.mp h).resolve_right
+      (Real.sin_pos_of_pos_of_lt_pi (by norm_num : (0:ℝ) < 1)
+        (by linarith [Real.two_le_pi])).ne'
+    intro u
+    rw [hm, hb, zero_mul]
+  · exact fun h => h _
+
+/-- Even a smooth origin-even tail can give cancellation at every scaled
+node without cancelling the odd part between nodes. -/
+def exampleTail (a x : ℝ) := Real.cos (2*a*x) - Real.cos (a*x)
+def exampleRem (a x : ℝ) := Real.cos (2*a*x)
+
+theorem example_shape (a : ℝ) :
+    T5Shape a 1 0 0 (fun _ => 0) (exampleTail a) (exampleRem a) ∧
+    (∀ x, exampleTail a (-x) = exampleTail a x) := by
+  constructor
+  · intro x
+    simp [exampleTail, exampleRem, poleMode]
+    exact hasSum_zero
+  · intro x
+    simp [exampleTail, mul_neg, Real.cos_neg]
+
+theorem example_mode (a : ℝ) : OddMode a (-Real.sin a) (exampleRem a) := by
+  intro u
+  unfold oddAtHalf exampleRem
+  rw [show 2*a*(1/2+u) = a+2*a*u by ring, show 2*a*(1/2-u) = a-2*a*u by ring,
+    Real.cos_add, Real.cos_sub]
+  ring
+
+theorem scaled_grid_insufficient (ha : a ∈ Ioo 0 π) :
+    (∀ n k : ℤ, oddAtHalf (exampleRem a) (cycleTime a n k) = 0) ∧
+    oddAtHalf (exampleRem a) (1/4) ≠ 0 := by
+  refine ⟨mode_cycle_cancel ha.1 (example_mode a), ?_⟩
+  rw [example_mode a (1/4)]
+  exact mul_ne_zero (neg_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi ha.1 ha.2).ne')
+    (Real.sin_pos_of_pos_of_lt_pi (by linarith [ha.1]) (by linarith [ha.2, Real.pi_pos])).ne'
+
+/-- The full transform decomposes as zero sum + remainder (equation 4.8).
+Evenness of the transform makes cancellation equivalent to a zero-sum test. -/
+theorem zero_sum_test {A Z : ℝ → ℝ} (h : ∀ x, A x = Z x + rem x)
+    (hs : ∀ x, A (1-x) = A x) (u : ℝ) :
+    oddAtHalf rem u = 0 ↔ oddAtHalf Z u = 0 := by
+  have he := hs (1/2+u)
+  rw [show 1-(1/2+u) = 1/2-u by ring, h, h] at he
+  unfold oddAtHalf
+  constructor <;> intro e <;> linarith
+
+#print axioms complete_cancel_iff
+#print axioms cycle_tail_iff
+#print axioms forced_tail_samples
+#print axioms first_half_turn
+#print axioms original_grid_test
+#print axioms example_shape
+#print axioms scaled_grid_insufficient
+#print axioms zero_sum_test
+/-- Origin symmetry from the real Theorem 5 series and an origin-even tail. -/
+lemma t5_origin_symmetry (h : T5Shape a 1 0 d coeff tail rem)
+    (he : ∀ x, tail (-x) = tail x) (x : ℝ) : rem (-x) = rem x := by
+  have hm := h (-x)
+  simp only [mul_neg, Real.cos_neg] at hm
+  have hf := hm.unique (h x)
+  simp only [poleMode, he, mul_neg, Real.cos_neg, zero_mul] at hf
+  linarith
+
+/-- Joint test for the SAME real remainder in the two coordinate systems.
+A is the even amplitude divided by 2a. H3 at s = 1 already suffices. -/
+theorem joint_rigidity (ha : a ∈ Ioc 0 (π/2))
+    (h : T5Shape a 1 0 d coeff tail rem) (he : ∀ x, tail (-x) = tail x)
+    {A B : ℝ}
+    (harm : ∀ u : ℝ, rem (1/2+u) =
+      A*(2*a)*Real.cos (2*a*u) + B*Real.sin (2*a*u))
+    (h3 : (∫ u in (0:ℝ)..(1/2), A*((2*a)*Real.cos (2*a*u))) =
+      B*Real.sin (2*a*(1/2))) :
+    A = 0 ∧ B = 0 ∧ (∀ x, rem x = 0) := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi ha.1 (by linarith [ha.2, Real.pi_pos])
+  have hc := Real.cos_nonneg_of_mem_Icc
+    (show a ∈ Icc (-(π/2)) (π/2) from ⟨by linarith [ha.1, Real.pi_pos], ha.2⟩)
+  rw [intervalIntegral.integral_const_mul] at h3
+  change A*harmonicIntegral a 1 = _ at h3
+  rw [harmonic_eval, mul_one, show 2*a*(1/2) = a by ring] at h3
+  have hab : A = B := mul_right_cancel₀ hs.ne' h3
+  have hx := t5_origin_symmetry h he (1/2)
+  rw [show -((1:ℝ)/2) = 1/2 + (-1) by ring] at hx
+  have hz := harm 0
+  simp only [add_zero, mul_zero, Real.cos_zero, Real.sin_zero, mul_one] at hz
+  rw [harm, hz, mul_neg_one, Real.cos_neg, Real.sin_neg, hab] at hx
+  have hcos : Real.cos (2*a) = 1 - 2*Real.sin a^2 := by
+    rw [Real.cos_two_mul]
+    nlinarith [Real.sin_sq_add_cos_sq a]
+  rw [hcos, Real.sin_two_mul] at hx
+  have hv : B * (2*Real.sin a*(2*a*Real.sin a+Real.cos a)) = 0 := by
+    linear_combination -hx
+  have hpos : 0 < 2*Real.sin a*(2*a*Real.sin a+Real.cos a) :=
+    mul_pos (by positivity) (add_pos_of_pos_of_nonneg (by have := ha.1; positivity) hc)
+  have hb := (mul_eq_zero.mp hv).resolve_right hpos.ne'
+  refine ⟨hab.trans hb, hb, ?_⟩
+  intro x
+  have hu := harm (x-1/2)
+  rw [show (1:ℝ)/2+(x-1/2) = x by ring, hab, hb] at hu
+  simpa using hu
+
+#print axioms joint_rigidity
+/-! Fixed-function refinements. The m parameter divides the step size.
+It never changes the sampled function. -/
+def refinedNode (a : ℝ) (n : ℤ) (m : ℕ) := (n:ℝ)*π/(2*a*(m:ℝ))
+
+theorem refinement_unique {Y : Type*} [TopologicalSpace Y] [T2Space Y]
+    {f g : ℝ → Y} (ha : 0 < a) (hf : Continuous f) (hg : Continuous g)
+    (he : ∀ (n : ℤ) (m : ℕ), 0 < m → f (refinedNode a n m) = g (refinedNode a n m)) :
+    f = g := by
+  let D : ℝ → ℝ := fun x => x*π/(2*a)
+  have hd : Continuous D := by unfold D; fun_prop
+  have H : f ∘ D = g ∘ D := by
+    apply (Rat.denseRange_cast (𝕜 := ℝ)).equalizer (hf.comp hd) (hg.comp hd)
+    funext r
+    have hnode : D (r:ℝ) = refinedNode a r.num r.den := by
+      unfold D refinedNode
+      rw [Rat.cast_def]
+      ring
+    simp only [Function.comp_apply, hnode]
+    exact he r.num r.den r.den_pos
+  funext x
+  have h := congrFun H (x*(2*a)/π)
+  have hi : D (x*(2*a)/π) = x := by
+    unfold D
+    rw [div_mul_cancel₀ _ Real.pi_pos.ne', mul_div_cancel_right₀ _ (by positivity : 2*a ≠ 0)]
+  simpa only [Function.comp_apply, hi] using h
+
+def refinedCancellation (a : ℝ) (M : ℝ → ℝ) : Prop :=
+  ∀ (n : ℤ) (m : ℕ), 0 < m → oddAtHalf M (refinedNode a n m) = 0
+
+theorem refined_iff_global (ha : 0 < a) (hc : Continuous (oddAtHalf rem)) :
+    refinedCancellation a rem ↔ ∀ t : ℝ, oddAtHalf rem t = 0 := by
+  constructor
+  · intro h
+    have he : oddAtHalf rem = fun _ => 0 :=
+      refinement_unique ha hc continuous_const h
+    exact fun t => congrFun he t
+  · exact fun h n m _ => h _
+
+theorem refined_iff_reflection (ha : 0 < a) (hc : Continuous rem) :
+    refinedCancellation a rem ↔ ∀ x : ℝ, rem (1-x) = rem x := by
+  have ho : Continuous (oddAtHalf rem) := by unfold oddAtHalf; fun_prop
+  rw [refined_iff_global ha ho]
+  constructor
+  · intro h x
+    have he := h (x-1/2)
+    rw [oddAtHalf, show (1:ℝ)/2+(x-1/2) = x by ring,
+      show (1:ℝ)/2-(x-1/2) = 1-x by ring] at he
+    linarith
+  · intro h t
+    have he := h (1/2+t)
+    rw [show 1-(1/2+t) = 1/2-t by ring] at he
+    unfold oddAtHalf
+    linarith
+
+theorem refined_iff_period (ha : 0 < a) (hc : Continuous rem)
+    (he : ∀ x, rem (-x) = rem x) :
+    refinedCancellation a rem ↔ Function.Periodic rem 1 := by
+  rw [refined_iff_reflection ha hc]
+  constructor
+  · intro h x
+    rw [show x+1 = 1-(-x) by ring, h, he]
+  · intro h x
+    rw [show 1-x = -x+1 by ring, h (-x), he]
+
+theorem refined_first_test {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem) :
+    oddAtHalf rem (refinedNode a 1 2) = B := by
+  rw [hm, show 2*a*refinedNode a 1 2 = π/2 by
+    unfold refinedNode
+    push_cast
+    field_simp, Real.sin_pi_div_two, mul_one]
+
+theorem refined_mode_iff {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem) :
+    refinedCancellation a rem ↔ B = 0 := by
+  constructor
+  · intro h
+    exact (refined_first_test ha hm).symm.trans (h 1 2 (by norm_num))
+  · intro hb n m _
+    rw [hm, hb, zero_mul]
+
+theorem cycle_refinement_counterexample (ha : a ∈ Ioo 0 π) :
+    (∀ n k : ℤ, oddAtHalf (exampleRem a) (cycleTime a n k) = 0) ∧
+    ¬ refinedCancellation a (exampleRem a) := by
+  refine ⟨(scaled_grid_insufficient ha).1, ?_⟩
+  rw [refined_mode_iff ha.1 (example_mode a)]
+  exact neg_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi ha.1 ha.2).ne'
+
+theorem refined_other_terms (ha : 0 < a) (hw : commonWeight a ≠ 0)
+    (hc : Continuous (oddAtHalf rem)) :
+    refinedCancellation a rem ↔ ∀ u : ℝ,
+      oddAtHalf (otherTerms a rem) u = Real.sin (a/2)*Real.sin (a*u) := by
+  rw [refined_iff_global ha hc]
+  exact forall_congr' (fun u => complete_cancel_iff hw rem u)
+
+theorem refined_zero_sum (ha : 0 < a) (hc : Continuous (oddAtHalf rem))
+    {A Z : ℝ → ℝ} (h : ∀ x, A x = Z x + rem x)
+    (hs : ∀ x, A (1-x) = A x) :
+    refinedCancellation a rem ↔ ∀ u : ℝ, oddAtHalf Z u = 0 := by
+  rw [refined_iff_global ha hc]
+  exact forall_congr' (fun u => zero_sum_test h hs u)
+
+/-- Odd projection for arbitrary complex spectral parameter and real offset. -/
+def spectralWave (s : ℂ) (x : ℝ) := Complex.exp (Complex.I*s*(x:ℂ))
+
+theorem wave_projection (s : ℂ) (u : ℝ) :
+    (spectralWave s (1/2+u)-spectralWave s (1/2-u))/2 =
+      Complex.I * Complex.exp (Complex.I*s/2) * Complex.sin (s*(u:ℂ)) := by
+  unfold spectralWave
+  push_cast
+  rw [show Complex.I*s*(1/2+(u:ℂ)) = Complex.I*s/2+s*(u:ℂ)*Complex.I by ring,
+    show Complex.I*s*(1/2-(u:ℂ)) = Complex.I*s/2+(-(s*(u:ℂ)))*Complex.I by ring,
+    Complex.exp_add, Complex.exp_add, Complex.exp_mul_I, Complex.exp_mul_I,
+    Complex.cos_neg, Complex.sin_neg]
+  ring
+
+open MeasureTheory in
+theorem integral_projection {S : Type*} [MeasurableSpace S] {μ : Measure S}
+    (H z : S → ℂ) (u : ℝ)
+    (hp : Integrable (fun v => H v * spectralWave (z v) (1/2+u)) μ)
+    (hm : Integrable (fun v => H v * spectralWave (z v) (1/2-u)) μ) :
+    ((∫ v, H v * spectralWave (z v) (1/2+u) ∂μ) -
+      (∫ v, H v * spectralWave (z v) (1/2-u) ∂μ))/2 =
+    ∫ v, H v * (Complex.I * Complex.exp (Complex.I*z v/2) *
+      Complex.sin (z v*(u:ℂ))) ∂μ := by
+  rw [← integral_sub hp hm, ← integral_div]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall (fun v => by
+    dsimp only
+    rw [← wave_projection, ← mul_sub, mul_div_assoc])
+
+#print axioms refinement_unique
+#print axioms refined_iff_global
+#print axioms refined_iff_reflection
+#print axioms refined_iff_period
+#print axioms refined_mode_iff
+#print axioms cycle_refinement_counterexample
+#print axioms refined_other_terms
+#print axioms refined_zero_sum
+#print axioms integral_projection
+/-- The integral rule H3 and global odd cancellation force the integrand
+to vanish throughout the tested half-window. No frequency assumption. -/
+theorem refinement_H3 (ha : 0 < a) (hc : Continuous (oddAtHalf rem))
+    (hz : refinedCancellation a rem) {E : ℝ → ℝ} (he : Continuous E)
+    (h3 : ∀ s ∈ Icc (0:ℝ) 1, (∫ v in (0:ℝ)..(s/2), E v) = oddAtHalf rem (s/2)) :
+    ∀ t ∈ Icc (0:ℝ) (1/2), E t = 0 := by
+  have ho := (refined_iff_global ha hc).mp hz
+  have hsub : Ioo (0:ℝ) (1/2) ⊆ {t | E t = 0} := by
+    intro t ht
+    have hd := intervalIntegral.integral_hasDerivAt_right (he.intervalIntegrable 0 t)
+      he.aestronglyMeasurable.stronglyMeasurableAtFilter he.continuousAt
+    have hlocal : (fun _ : ℝ => (0:ℝ)) =ᶠ[𝓝 t] (fun y => ∫ v in (0:ℝ)..y, E v) := by
+      filter_upwards [Ioo_mem_nhds ht.1 ht.2] with y hy
+      have eq := h3 (2*y) ⟨by linarith [hy.1], by linarith [hy.2]⟩
+      rw [ho, show 2*y/2 = y by ring] at eq
+      exact eq.symm
+    exact (hd.congr_of_eventuallyEq hlocal).unique (hasDerivAt_const t (0:ℝ))
+  have hclosed := closure_minimal hsub (isClosed_eq he continuous_const)
+  rw [closure_Ioo (by norm_num : (0:ℝ) ≠ 1/2)] at hclosed
+  exact fun t ht => hclosed ht
+
+theorem nonzero_midpoint_blocks_refinements (ha : 0 < a) (hc : Continuous rem)
+    (h3 : ∀ s ∈ Icc (0:ℝ) 1,
+      (∫ v in (0:ℝ)..(s/2), (rem (1/2+v)+rem (1/2-v))/2) = oddAtHalf rem (s/2))
+    (hmid : rem (1/2) ≠ 0) : ¬ refinedCancellation a rem := by
+  intro hz
+  have h := refinement_H3 ha (by unfold oddAtHalf; fun_prop) hz
+    (E := fun v => (rem (1/2+v)+rem (1/2-v))/2) (by fun_prop) h3 0
+    ⟨le_rfl, by norm_num⟩
+  simp only [add_zero, sub_zero] at h
+  exact hmid (by linarith)
+
+#print axioms refinement_H3
+#print axioms nonzero_midpoint_blocks_refinements
+/-- Single-mode differential residual at arbitrary frequency w. -/
+theorem mode_residual (a B w t : ℝ) :
+    deriv (deriv (fun u : ℝ => B*Real.sin (w*u))) t +
+      4*a^2*(B*Real.sin (w*t)) = (4*a^2-w^2)*(B*Real.sin (w*t)) := by
+  have h : deriv (fun u : ℝ => B*Real.sin (w*u)) =
+      fun u => B*(Real.cos (w*u)*(w*1)) := by
+    funext u
+    exact ((((hasDerivAt_id' u).const_mul w).sin).const_mul B).deriv
+  rw [h, (((((hasDerivAt_id' t).const_mul w).cos).mul_const (w*1)).const_mul B).deriv]
+  ring
+
+#print axioms mode_residual
+/-! The first bisection m=2 in each harmonic cycle. -/
+theorem bisect_phase (ha : 0 < a) (j : ℤ) :
+    a * refinedNode a (2*j+1) 2 = π/4 + (j:ℝ)*(π/2) := by
+  unfold refinedNode
+  push_cast
+  field_simp
+  ring
+
+theorem quarter_repeat (ha : 0 < a) (j : ℤ) :
+    refinedNode a (4*j+1) 2 = refinedNode a 1 2 + (j:ℝ)*(π/a) ∧
+    Real.sin (2*a*refinedNode a (4*j+1) 2) = 1 := by
+  constructor
+  · unfold refinedNode
+    push_cast
+    ring
+  · have hp := bisect_phase ha (2*j)
+    rw [show 2*(2*j)+1 = 4*j+1 by ring] at hp
+    push_cast at hp
+    rw [show 2*a*refinedNode a (4*j+1) 2 = π/2+(j:ℝ)*(2*π) by linarith,
+      Real.sin_add_int_mul_two_pi, Real.sin_pi_div_two]
+
+lemma quarter_product {x : ℝ} (hc : Real.cos a ≠ 0)
+    (h : Real.cos (a*x - a*(1-x)) = 0) :
+    factor a x * factor a (1-x) = -1 := by
+  rw [Real.cos_sub] at h
+  have he : Real.cos (a*x)*Real.cos (a*(1-x)) -
+      Real.sin (a*x)*Real.sin (a*(1-x)) = Real.cos a := by
+    rw [← Real.cos_add, show a*x + a*(1-x) = a by ring]
+  have hn : Real.sin (a*x)*Real.sin (a*(1-x)) ≠ 0 := by
+    intro hz
+    apply hc
+    linarith
+  unfold factor
+  rw [Real.tan_eq_sin_div_cos, Real.tan_eq_sin_div_cos, inv_div, inv_div,
+    div_mul_div_comm, div_eq_iff hn]
+  linarith
+
+theorem bisect_kernel (ha : 0 < a) (hc : Real.cos a ≠ 0) (j : ℤ) :
+    let x := 1/2 + refinedNode a (2*j+1) 2
+    factor a x * factor a (1-x) = -1 := by
+  dsimp only
+  apply quarter_product hc
+  rw [show a*(1/2+refinedNode a (2*j+1) 2) - a*(1-(1/2+refinedNode a (2*j+1) 2)) =
+      π/2 + (j:ℝ)*π by linarith [bisect_phase ha j],
+    Real.cos_add_int_mul_pi, Real.cos_pi_div_two, mul_zero]
+
+lemma principal_cos_ne (ht : 0 < t) (hne : t ≠ 2) :
+    Real.cos (principal t) ≠ 0 := by
+  intro hz
+  have h := principal_mem ht
+  have hs : Real.sin (π/2-principal t) = 0 := by rw [Real.sin_pi_div_two_sub, hz]
+  have he := (Real.sin_eq_zero_iff_of_lt_of_lt
+    (show -π < π/2-principal t by linarith [h.2, Real.pi_pos])
+    (by linarith [h.1, Real.pi_pos])).mp hs
+  apply hne
+  calc
+    t = height (principal t) := (roundtrip ht).symm
+    _ = 2 := by
+      rw [show principal t = π/2 by linarith, height, c, show π/2/2 = π/4 by ring,
+        Real.tan_pi_div_four]
+      norm_num
+
+/-- An existing critical-line zero retains its spectral height on every
+first quarter-turn. Only the real sampling coordinate varies. -/
+theorem zero_quarter_cycles (ht : 0 < t) (hne : t ≠ 2)
+    (hz : riemannZeta (line t) = 0) (j : ℤ) :
+    let b := principal t
+    let u := refinedNode b (4*j+1) 2
+    height b = t ∧ riemannZeta (line (height b)) = 0 ∧
+    Real.sin (2*b*u) = 1 ∧ factor b (1/2+u) * factor b (1-(1/2+u)) = -1 := by
+  dsimp only
+  have hp := (principal_mem ht).1
+  refine ⟨roundtrip ht, by rw [roundtrip ht]; exact hz, (quarter_repeat hp j).2, ?_⟩
+  have he := bisect_kernel hp (principal_cos_ne ht hne) (2*j)
+  rw [show 2*(2*j)+1 = 4*j+1 by ring] at he
+  exact he
+
+#print axioms bisect_phase
+#print axioms quarter_repeat
+#print axioms bisect_kernel
+#print axioms zero_quarter_cycles
+/-- The individual cotangent keeps the height information that the product loses. -/
+theorem quarter_factor (ha : a ∈ Ioo 0 π) (j : ℤ) :
+    factor a (1/2 + refinedNode a (4*j+1) 2) = (c a-1)/(c a+1) := by
+  have hp := bisect_phase ha.1 (2*j)
+  rw [show 2*(2*j)+1 = 4*j+1 by ring] at hp
+  push_cast at hp
+  have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < a/2 by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])
+  have hcos : Real.cos (a/2) = c a * Real.sin (a/2) := by
+    rw [c, Real.tan_eq_sin_div_cos, inv_div, div_mul_cancel₀ _ hs.ne']
+  have hcp : 0 < c a + 1 := by linarith [c_pos ha]
+  rw [factor, show a*(1/2 + refinedNode a (4*j+1) 2) =
+    (a/2+π/4)+(j:ℝ)*π by linarith, Real.tan_add_int_mul_pi,
+    Real.tan_eq_sin_div_cos, inv_div, Real.cos_add, Real.sin_add,
+    Real.cos_pi_div_four, Real.sin_pi_div_four, hcos]
+  have hns : 0 < Real.sin (a/2)*(√2/2) + c a * Real.sin (a/2)*(√2/2) := by
+    have := c_pos ha
+    positivity
+  rw [div_eq_div_iff hns.ne' hcp.ne']
+  ring
+
+theorem quarter_height (ha : a ∈ Ioo 0 π) (j : ℤ) :
+    let r := factor a (1/2 + refinedNode a (4*j+1) 2)
+    2*(1+r)/(1-r)^2 = height a := by
+  dsimp only
+  rw [quarter_factor ha, height]
+  have hc : c a+1 ≠ 0 := by linarith [c_pos ha]
+  have hn : 1-(c a-1)/(c a+1) ≠ 0 := by
+    rw [sub_ne_zero]
+    intro he
+    have h := (eq_div_iff hc).mp he
+    linarith
+  rw [div_eq_iff (pow_ne_zero 2 hn)]
+  field_simp
+  ring
+
+#print axioms quarter_factor
+#print axioms quarter_height
+/-- First quarter-turn in any cycle detects the entire single odd mode. -/
+theorem quarter_detect {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem) (j : ℤ) :
+    (∀ u, oddAtHalf rem u = 0) ↔ oddAtHalf rem (refinedNode a (4*j+1) 2) = 0 := by
+  refine ⟨fun h => h _, fun h u => ?_⟩
+  rw [hm, (quarter_repeat ha j).2, mul_one] at h
+  rw [hm, h, zero_mul]
+
+def bareReal (a x : ℝ) := factor a x * factor a (1-x)
+
+theorem bare_pair_quarter (ha : 0 < a) (hc : Real.cos a ≠ 0) (j : ℤ) :
+    let u := refinedNode a (4*j+1) 2
+    bareReal a (1/2+u) = -1 ∧ bareReal a (1/2-u) = -1 := by
+  intro u
+  have he := bisect_kernel ha hc (2*j)
+  rw [show 2*(2*j)+1 = 4*j+1 by ring] at he
+  have hp : bareReal a (1/2+u) = -1 := he
+  refine ⟨hp, ?_⟩
+  unfold bareReal at hp ⊢
+  rw [show 1-(1/2+u) = 1/2-u by ring] at hp
+  rw [show 1-(1/2-u) = 1/2+u by ring, mul_comm, hp]
+
+/-- Only a local decomposition at the two sample points is needed. -/
+theorem quarter_zero_sum_iff {B : ℝ} {Z : ℝ → ℝ} (ha : 0 < a) (hc : Real.cos a ≠ 0)
+    (hm : OddMode a B rem) (j : ℤ) :
+    let u := refinedNode a (4*j+1) 2
+    bareReal a (1/2+u) = Z (1/2+u) + rem (1/2+u) →
+    bareReal a (1/2-u) = Z (1/2-u) + rem (1/2-u) →
+    ((∀ v, oddAtHalf rem v = 0) ↔ Z (1/2+u) = Z (1/2-u)) := by
+  intro u hp hn
+  rw [(bare_pair_quarter ha hc j).1] at hp
+  rw [(bare_pair_quarter ha hc j).2] at hn
+  rw [quarter_detect ha hm j]
+  change oddAtHalf rem u = 0 ↔ _
+  unfold oddAtHalf
+  constructor <;> intro h <;> linarith
+
+theorem quarter_compensation_iff {B : ℝ} (ha : 0 < a) (hw : commonWeight a ≠ 0)
+    (hm : OddMode a B rem) :
+    (∀ v, oddAtHalf rem v = 0) ↔
+    oddAtHalf (otherTerms a rem) (refinedNode a 1 2) = Real.sin (a/2)*(√2/2) := by
+  have hp := bisect_phase ha 0
+  norm_num at hp
+  rw [quarter_detect ha hm 0, show (4*(0:ℤ)+1) = 1 by norm_num,
+    complete_cancel_iff hw, hp, Real.sin_pi_div_four]
+
+/-- The actual weighted harmonic sum that survives the first refinement
+    in the normalized Theorem 5 model. No interchange of limits is needed. -/
+theorem t5_quarter_spectrum (ha : 0 < a) (h : T5Shape a 1 0 d coeff tail rem) :
+    let u := refinedNode a 1 2
+    HasSum (fun m : ℕ => coeff m * Real.sin ((m:ℝ)*a) * Real.sin ((m:ℝ)*π/2))
+      (oddAtHalf tail u - Real.sin (a/2)*(√2/2) - oddAtHalf rem u) := by
+  intro u
+  have hu : a*u = π/4 := by
+    have hp := bisect_phase ha 0
+    norm_num at hp
+    exact hp
+  have hp := pole_projection a 1 0 d u
+  rw [hu, Real.sin_pi_div_four] at hp
+  have hs := ((h (1/2-u)).sub (h (1/2+u))).mul_left (1/2 : ℝ)
+  convert hs using 1
+  · funext m
+
+    rw [show 2*(m:ℝ)*a*(1/2-u) = (m:ℝ)*a-(m:ℝ)*π/2 by
+          linear_combination -2*(m:ℝ)*hu,
+        show 2*(m:ℝ)*a*(1/2+u) = (m:ℝ)*a+(m:ℝ)*π/2 by
+          linear_combination 2*(m:ℝ)*hu, Real.cos_sub, Real.cos_add]
+    ring
+  · unfold oddAtHalf at hp ⊢
+    linarith
+
+theorem t5_quarter_cancel_iff {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem)
+    (h : T5Shape a 1 0 d coeff tail rem) :
+    (∀ v, oddAtHalf rem v = 0) ↔
+    HasSum (fun m : ℕ => coeff m * Real.sin ((m:ℝ)*a) * Real.sin ((m:ℝ)*π/2))
+      (oddAtHalf tail (refinedNode a 1 2) - Real.sin (a/2)*(√2/2)) := by
+  have hs := t5_quarter_spectrum ha h
+  dsimp only at hs
+  rw [quarter_detect ha hm 0, show (4*(0:ℤ)+1) = 1 by norm_num]
+  constructor
+  · intro hz
+    rwa [hz, sub_zero] at hs
+  · intro ht
+    linarith [hs.unique ht]
+
+/-- Even the entire m = 2 grid misses the next harmonic. -/
+theorem quarter_grid_insufficient (ha : 0 < a) (hb : a < π/2) :
+    (∀ n : ℤ, oddAtHalf (exampleRem (2*a)) (refinedNode a n 2) = 0) ∧
+    oddAtHalf (exampleRem (2*a)) (1/4) ≠ 0 := by
+  have hs := scaled_grid_insufficient (a := 2*a) ⟨by linarith, by linarith⟩
+  refine ⟨fun n => ?_, hs.2⟩
+  rw [show refinedNode a n 2 = cycleTime (2*a) n 1 by
+    unfold refinedNode cycleTime
+    push_cast
+    ring]
+  exact hs.1 n 1
+
+#print axioms quarter_detect
+#print axioms bare_pair_quarter
+#print axioms quarter_zero_sum_iff
+#print axioms quarter_compensation_iff
+#print axioms t5_quarter_spectrum
+#print axioms t5_quarter_cancel_iff
+#print axioms quarter_grid_insufficient
+/-- A constructed split with the same bare kernel, smooth origin-even tail,
+    coarse cancellation and a nonzero first refinement in every cycle. -/
+theorem quarter_split_obstruction (ha : a ∈ Ioo 0 π) :
+    ∃ Z M R : ℝ → ℝ, (∀ x, bareReal a x = Z x + M x) ∧
+      T5Shape a 1 0 0 (fun _ => 0) R M ∧ (∀ x, R (-x) = R x) ∧
+      OddMode a (-Real.sin a) M ∧
+      (∀ n k : ℤ, oddAtHalf M (cycleTime a n k) = 0) ∧
+      (∀ j : ℤ, oddAtHalf M (refinedNode a (4*j+1) 2) ≠ 0) := by
+  refine ⟨fun x => bareReal a x - exampleRem a x, exampleRem a, exampleTail a,
+    fun x => (sub_add_cancel _ _).symm, (example_shape a).1, (example_shape a).2,
+    example_mode a, (scaled_grid_insufficient ha).1, ?_⟩
+  intro j
+  rw [example_mode a _, (quarter_repeat ha.1 j).2, mul_one]
+  exact neg_ne_zero.mpr (Real.sin_pos_of_pos_of_lt_pi ha.1 ha.2).ne'
+
+#print axioms quarter_split_obstruction
+/-! Figure 1, pp. 10–12. Separate the complementary pair from the
+    variable-scale pair. Keep all zeta factors until nonvanishing is known. -/
+def feBase (s : ℂ) := 2 * (2 * (π:ℂ)) ^ (-s) * Complex.Gamma s * riemannZeta s
+
+def feRegular (s : ℂ) : Prop := (∀ n : ℕ, s ≠ -n) ∧ s ≠ 1
+
+theorem fe_cosine {s : ℂ} (h : feRegular s) :
+    riemannZeta (1-s) = feBase s * Complex.cos (π*s/2) := by
+  rw [riemannZeta_one_sub h.1 h.2, feBase]
+  ring
+
+theorem fe_sine {s : ℂ} (h : feRegular (1-s)) :
+    riemannZeta s = feBase (1-s) * Complex.sin (π*s/2) := by
+  have he := fe_cosine h
+  rw [show 1-(1-s) = s by ring, show (π:ℂ)*(1-s)/2 = π/2-π*s/2 by ring,
+    Complex.cos_pi_div_two_sub] at he
+  exact he
+
+theorem figure_one_pair (s : ℂ) (hs : Complex.sin (π*s/2) ≠ 0)
+    (hc : Complex.cos (π*s/2) ≠ 0) : cotPair (π/2) s = 1 := by
+  rw [cotPair, Complex.ofReal_div, Complex.ofReal_ofNat,
+    show (π:ℂ)/2*s = π*s/2 by ring, show (π:ℂ)/2*(1-s) = π/2-π*s/2 by ring,
+    Complex.tan_eq_sin_div_cos, Complex.tan_eq_sin_div_cos,
+    Complex.sin_pi_div_two_sub, Complex.cos_pi_div_two_sub, inv_div, inv_div]
+  field_simp
+
+theorem fe_zero_obstruction {s : ℂ} (h : feRegular s) (hz : riemannZeta s = 0) :
+    riemannZeta (1-s) = 0 ∧ feBase s = 0 := by
+  rw [fe_cosine h]
+  simp [feBase, hz]
+
+def scaledArg (a : ℝ) (s : ℂ) := 2*(a:ℂ)*s/π
+def feTop (z : ℂ) := riemannZeta (1-z) * feBase (1-z)
+def feBottom (z : ℂ) := riemannZeta z * feBase z
+
+theorem scaled_cot_fe (a : ℝ) (s : ℂ)
+    (h : feRegular (scaledArg a s)) (hr : feRegular (1-scaledArg a s))
+    (hs : Complex.sin ((a:ℂ)*s) ≠ 0) :
+    (Complex.tan ((a:ℂ)*s))⁻¹ * feBottom (scaledArg a s) = feTop (scaledArg a s) := by
+  have hp : (π:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  have he : (π:ℂ)*scaledArg a s/2 = (a:ℂ)*s := by
+    unfold scaledArg
+    field_simp
+  rw [feBottom, feTop, fe_cosine h, fe_sine hr, he, Complex.tan_eq_sin_div_cos, inv_div]
+  field_simp
+
+theorem variable_pair_fe (a : ℝ) (s : ℂ)
+    (h : ∀ x ∈ ({s, 1-s} : Set ℂ), feRegular (scaledArg a x) ∧
+      feRegular (1-scaledArg a x) ∧ Complex.sin ((a:ℂ)*x) ≠ 0) :
+    cotPair a s * (feBottom (scaledArg a s) * feBottom (scaledArg a (1-s))) =
+      feTop (scaledArg a s) * feTop (scaledArg a (1-s)) := by
+  obtain ⟨h₁,h₂,h₃⟩ := h s (by simp)
+  obtain ⟨h₄,h₅,h₆⟩ := h (1-s) (by simp)
+  rw [cotPair, ← scaled_cot_fe a s h₁ h₂ h₃, ← scaled_cot_fe a (1-s) h₄ h₅ h₆]
+  ring
+
+#print axioms fe_cosine
+#print axioms fe_sine
+#print axioms figure_one_pair
+#print axioms fe_zero_obstruction
+#print axioms scaled_cot_fe
+#print axioms variable_pair_fe
+end Theorem11

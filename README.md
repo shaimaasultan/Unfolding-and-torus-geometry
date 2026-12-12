@@ -6,6 +6,7 @@ This project explores a complex-plane transformation as circular motion with a t
 
 ## Start here
 
+- [Lean 4 proofs and verification instructions](unfolding/ZetaLean/README.md) cover the lattice map and the [zeta functional equation](unfolding/ZetaLean/FunctionalKernel.md). The [remainder cancellation criterion](unfolding/ZetaLean/QuarterCancellation.md) is conditional. [Download the Lean source ZIP](unfolding/ZetaLean-source.zip).
 - [Session screenshots and recordings](unfolding/images). PNGs are available in the folder. MP4 recordings and the original ZIP use Git Large File Storage.
 
 - [Read the expanded 102-page illustrated PDF](unfolding/pdf/Unfolding_and_Torus_Geometry.pdf). Sections 17.10–17.14 connect the live signed squeeze to the fixed fold, odd remainder projection, and shifted sampling lattice used with Theorems 10–14.
