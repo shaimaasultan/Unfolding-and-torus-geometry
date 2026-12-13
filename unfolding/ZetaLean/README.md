@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 103 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](QuarterCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 121 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -243,4 +243,12 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Figure 1 and the functional equation
 
-[Functional equation and scaled cotangent kernel](FunctionalKernel.md) explains the final division on p. 12, the two scaled arguments at the first refinement, and the RH-independent identity variable_pair_fe. The full source now prints 103 axiom reports.
+[Functional equation and scaled cotangent kernel](FunctionalKernel.md) explains the final division on p. 12, the two scaled arguments at the first refinement, and the RH-independent identity variable_pair_fe. This stage brought the total to 103 axiom reports.
+
+## Odd derivative on the 2a-lattice
+
+[Centered phase, derivative and explicit formula](PhaseDerivative.md) tests a spectral weight built from the derivative of the normalized spatial kernel. The weight has the reflection symmetry of Lemma 16. With vanishing endpoints, it multiplies each mode by its centered frequency. Equations (5.6) and (5.7) require additional identification and interpolation arguments. A [numerical example](check_phase.py) uses a smooth interior profile and three regular spectral inputs. This stage brought the total to 113 axiom reports.
+
+## Testing the complete remainder with the derivative weight
+
+[Contour reflection, paired zeros and cancellation](XiCancellation.md) tests the exponential in (5.1) and (5.3) with the completed xi function. The earlier conditional cancellation proofs still pass. The new interpolation theorem forces every coefficient to vanish if the full complex reflection, interpolation and summation assumptions hold. Cancellation with nonzero spectral data remains open. See the [numerical check](check_zero_pairs.py). The full file passed with 121 axiom reports and no warnings.

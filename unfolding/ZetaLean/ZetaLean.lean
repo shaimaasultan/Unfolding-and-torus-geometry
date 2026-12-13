@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
@@ -1813,4 +1814,266 @@ theorem variable_pair_fe (a : ℝ) (s : ℂ)
 #print axioms fe_zero_obstruction
 #print axioms scaled_cot_fe
 #print axioms variable_pair_fe
+/-! The 2a-lattice and a candidate spectral weight for equation (5.1).
+The taper is applied to the normalized spatial kernel before differentiation. -/
+def phase2 (a x : ℝ) := 2*a*x-a
+def window2 (a : ℝ) (K : ℝ → ℝ) (u : ℝ) := K (1/2+u/(2*a))
+def normalized2 (a : ℝ) (N : ℝ → ℝ) (x : ℝ) := N x * bareReal a x
+
+theorem phase2_lattice (ha : 0 < a) (n : ℤ) (r : ℝ) :
+    phase2 a (((n:ℝ)+r)/(2*a)) = (n:ℝ)+r-a ∧
+    (∀ x, phase2 a (1-x) = -phase2 a x) ∧
+    phase2 a (1/2+refinedNode a 1 2) = π/2 := by
+  unfold phase2 refinedNode
+  refine ⟨by field_simp, fun x => by ring, ?_⟩
+  push_cast
+  field_simp
+  ring
+
+theorem window2_normalized (a : ℝ) (N : ℝ → ℝ)
+    (hn : ∀ x, N (1-x) = N x) (hc : N (1/2) * factor a (1/2)^2 = -1/2) :
+    window2 a (normalized2 a N) 0 = -1/2 ∧
+    ∀ u, window2 a (normalized2 a N) (-u) = window2 a (normalized2 a N) u := by
+  unfold window2 normalized2 bareReal
+  constructor
+  · rw [zero_div, add_zero, show (1:ℝ)-1/2 = 1/2 by norm_num, ← sq, hc]
+  · intro u
+    rw [show (1:ℝ)/2 + -u/(2*a) = 1-(1/2+u/(2*a)) by ring, hn, sub_sub_cancel]
+    ring
+
+variable {F : ℝ → ℝ}
+
+theorem phase_derivative_odd (he : ∀ u, F (-u) = F u) (hd : Differentiable ℝ F)
+    (u : ℝ) : deriv F (-u) = -deriv F u := by
+  have h := (hd (-u)).hasDerivAt.comp u (hasDerivAt_id' u).neg
+  change HasDerivAt (fun v => F (-v)) _ u at h
+  rw [show (fun v => F (-v)) = F from funext he] at h
+  linarith [h.deriv]
+
+def phaseWave (s : ℂ) (u : ℝ) := Complex.exp ((1/2-s)*(u:ℂ))
+def phaseWeight (a : ℝ) (F : ℝ → ℝ) (s : ℂ) :=
+  ∫ u in -a..a, (F u : ℂ) * phaseWave s u
+
+theorem odd_phase_weight (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (s : ℂ) :
+    phaseWeight a (deriv F) (1-s) = -phaseWeight a (deriv F) s := by
+  have h := intervalIntegral.integral_comp_neg (a := -a) (b := a)
+    (fun u : ℝ => ((deriv F u : ℝ) : ℂ) * phaseWave s u)
+  rw [neg_neg] at h
+  unfold phaseWeight
+  rw [← h, ← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro u _
+  simp only [phase_derivative_odd he hd, Complex.ofReal_neg, neg_mul, neg_neg]
+  unfold phaseWave
+  rw [Complex.ofReal_neg, show (1/2-(1-s))*(u:ℂ) = (1/2-s)* -(u:ℂ) by ring]
+
+theorem phase_weight_parts (a : ℝ) (hd : Differentiable ℝ F)
+    (hc : Continuous (deriv F)) (s : ℂ) :
+    phaseWeight a (deriv F) s =
+      (F a : ℂ)*phaseWave s a - (F (-a) : ℂ)*phaseWave s (-a) +
+      (s-1/2)*phaseWeight a F s := by
+  have hw (u : ℝ) : HasDerivAt (phaseWave s) (phaseWave s u * (1/2-s)) u := by
+    have h := (((hasDerivAt_id' u).ofReal_comp).const_mul (1/2-s)).cexp
+    simpa only [Complex.ofReal_one, mul_one, phaseWave] using h
+  have cw : Continuous (phaseWave s) := continuous_iff_continuousAt.mpr fun u =>
+    (hw u).continuousAt
+  have h₁ := ((Complex.continuous_ofReal.comp hc).mul cw).intervalIntegrable (-a) a
+    (μ := MeasureTheory.volume)
+  have h₂ := (((Complex.continuous_ofReal.comp hd.continuous).mul cw).mul
+    (continuous_const (y := (1/2-s)))).intervalIntegrable (-a) a (μ := MeasureTheory.volume)
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (f := fun u : ℝ => (F u : ℂ) * phaseWave s u)
+    (fun u _ => by
+      have hh := ((hd u).hasDerivAt.ofReal_comp).mul (hw u)
+      rw [← mul_assoc (F u : ℂ)] at hh
+      exact hh) (h₁.add h₂)
+  simp only [Function.comp_apply] at h₁ h₂ h
+  rw [intervalIntegral.integral_add h₁ h₂, intervalIntegral.integral_mul_const] at h
+  unfold phaseWeight
+  linear_combination h
+
+theorem derivative_spectral_term (a : ℝ) (hd : Differentiable ℝ F)
+    (hc : Continuous (deriv F)) (hp : F a = 0) (hn : F (-a) = 0)
+    (s C x : ℂ) :
+    let W := fun y : ℂ => phaseWeight a F s * C * Complex.exp (Complex.I*s*y)
+    phaseWeight a (deriv F) s * C * Complex.exp (Complex.I*s*x) =
+      -Complex.I * deriv W x - W x / 2 := by
+  intro W
+  have hW : deriv W x = phaseWeight a F s * C *
+      (Complex.exp (Complex.I*s*x) * (Complex.I*s)) := by
+    simpa only [W, mul_one] using
+      ((((hasDerivAt_id' x).const_mul (Complex.I*s)).cexp).const_mul
+        (phaseWeight a F s * C)).deriv
+  rw [phase_weight_parts a hd hc, hp, hn, Complex.ofReal_zero, zero_mul, zero_mul,
+    sub_zero, zero_add, hW]
+  unfold W
+  linear_combination phaseWeight a F s * C * Complex.exp (Complex.I*s*x) * s * Complex.I_sq
+
+#print axioms phase2_lattice
+#print axioms window2_normalized
+#print axioms phase_derivative_odd
+#print axioms odd_phase_weight
+#print axioms phase_weight_parts
+#print axioms derivative_spectral_term
+theorem xiSlope_reflect (s : ℂ) : xiSlope (1-s) = -xiSlope s := by
+  have hf : (fun z : ℂ => entireXi (1-z)) = entireXi := by
+    funext z
+    rw [entireXi, completedRiemannZeta₀_one_sub, entireXi]
+    ring
+  have hd := ((entireXi_diff (1-s)).hasDerivAt).comp s ((hasDerivAt_id' s).const_sub 1)
+  change HasDerivAt (fun z => entireXi (1-z)) _ s at hd
+  rw [hf] at hd
+  have he := hd.deriv
+  simp only [mul_neg, mul_one] at he
+  have hv : entireXi (1-s) = entireXi s := congrFun hf s
+  rw [xiSlope, xiSlope, hv, he, neg_div, neg_neg]
+
+theorem phase_xi_even (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (s : ℂ) :
+    xiSlope (1-s) * phaseWeight a (deriv F) (1-s) =
+      xiSlope s * phaseWeight a (deriv F) s := by
+  rw [xiSlope_reflect, odd_phase_weight a he hd, neg_mul_neg]
+
+theorem phase_ratio_test (a : ℝ) (hd : Differentiable ℝ F)
+    (hc : Continuous (deriv F)) (hp : F a = 0) (hn : F (-a) = 0)
+    (s Ahat : ℂ) (hs : xiSlope s ≠ 0) :
+    phaseWeight a (deriv F) s = Ahat / xiSlope s ↔
+    Ahat = xiSlope s * ((s-1/2) * phaseWeight a F s) := by
+  rw [phase_weight_parts a hd hc, hp, hn, Complex.ofReal_zero, zero_mul, zero_mul,
+    sub_zero, zero_add, eq_div_iff hs, mul_comm _ (xiSlope s), eq_comm]
+
+/-- If spatial symmetry also holds at the two spectral inputs of (5.7),
+    interpolating both values forces the coefficient to vanish. -/
+theorem phase_interpolation_obstruction (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (A : ℂ → ℂ) (ρ : ℂ)
+    (hs : A (1-ρ) = A ρ)
+    (hp : phaseWeight a (deriv F) ρ = A ρ)
+    (hn : phaseWeight a (deriv F) (1-ρ) = A (1-ρ)) :
+    phaseWeight a (deriv F) ρ = 0 ∧ A ρ = 0 := by
+  rw [odd_phase_weight a he hd, hp, hs] at hn
+  have hz : A ρ = 0 := by linear_combination (-1/2)*hn
+  exact ⟨hp.trans hz, hz⟩
+
+#print axioms xiSlope_reflect
+#print axioms phase_xi_even
+#print axioms phase_ratio_test
+#print axioms phase_interpolation_obstruction
+/-! Reflection for the actual exponential in (5.1) and (5.3).
+No contour shift or convergence of the infinite integral is presumed. -/
+def xiPhaseWave (a : ℝ) (F : ℝ → ℝ) (s x : ℂ) :=
+  xiSlope s * phaseWeight a (deriv F) s * Complex.exp (Complex.I*s*x)
+
+theorem xiPhase_reflect (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (s x : ℂ) :
+    xiPhaseWave a F (1-s) x = Complex.exp (Complex.I*x) * xiPhaseWave a F s (-x) := by
+  unfold xiPhaseWave
+  rw [phase_xi_even a he hd,
+    show Complex.I*(1-s)*x = Complex.I*x + Complex.I*s*(-x) by ring, Complex.exp_add]
+  ring
+
+def xiSegment (a : ℝ) (F : ℝ → ℝ) (c T : ℝ) (x : ℂ) :=
+  ∫ t in -T..T, xiPhaseWave a F ((c:ℂ)+(t:ℂ)*Complex.I) x
+
+theorem xiSegment_reflect (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (c T : ℝ) (x : ℂ) :
+    xiSegment a F (1-c) T x = Complex.exp (Complex.I*x) * xiSegment a F c T (-x) := by
+  have h := intervalIntegral.integral_comp_neg (a := -T) (b := T)
+    (fun t : ℝ => xiPhaseWave a F ((c:ℂ)+(t:ℂ)*Complex.I) (-x))
+  rw [neg_neg] at h
+  unfold xiSegment
+  rw [← h, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro t _
+  simp only [Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_neg]
+  rw [show 1-(c:ℂ)+(t:ℂ)*Complex.I = 1-((c:ℂ) + -(t:ℂ)*Complex.I) by ring,
+    xiPhase_reflect a he hd]
+
+/-- The same contour relation holds for any two actual limits. -/
+theorem xiSegment_limit (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (c : ℝ) (x L R : ℂ)
+    (hl : Tendsto (fun T => xiSegment a F (1-c) T x) atTop (𝓝 L))
+    (hr : Tendsto (fun T => xiSegment a F c T (-x)) atTop (𝓝 R)) :
+    L = Complex.exp (Complex.I*x) * R := by
+  simp only [xiSegment_reflect a he hd] at hl
+  exact tendsto_nhds_unique hl (hr.const_mul _)
+
+def zeroWave (a : ℝ) (F : ℝ → ℝ) (ρ x : ℂ) :=
+  phaseWeight a (deriv F) ρ * Complex.exp (Complex.I*ρ*x)
+
+theorem zeroWave_pair (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (ρ x : ℂ) :
+    zeroWave a F ρ x + zeroWave a F (1-ρ) x =
+    phaseWeight a (deriv F) ρ *
+      (Complex.exp (Complex.I*ρ*x) - Complex.exp (Complex.I*(1-ρ)*x)) := by
+  unfold zeroWave
+  rw [odd_phase_weight a he hd]
+  ring
+
+theorem zeroWave_pair_test (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (ρ : ℂ) (hi : ρ.im ≠ 0) :
+    (zeroWave a F ρ 1 + zeroWave a F (1-ρ) 1 =
+     zeroWave a F ρ 0 + zeroWave a F (1-ρ) 0) ↔ phaseWeight a (deriv F) ρ = 0 := by
+  have hne : Complex.exp (Complex.I*ρ) ≠ Complex.exp (Complex.I*(1-ρ)) := by
+    intro h
+    have ht := congrArg (fun z : ℂ => ‖z‖) h
+    dsimp only at ht
+    rw [Complex.norm_exp, Complex.norm_exp, Real.exp_injective.eq_iff] at ht
+    simp [Complex.mul_re] at ht
+    apply hi
+    linarith
+  rw [zeroWave_pair a he hd, zeroWave_pair a he hd]
+  simp only [mul_one, mul_zero, sub_self, mul_eq_zero, sub_eq_zero, or_iff_left hne]
+
+/-- Reflected nontrivial zeros are available independently of RH. -/
+theorem xi_zero_reflected (ρ : ℂ) (hz : entireXi ρ = 0) : entireXi (1-ρ) = 0 := by
+  have h : entireXi (1-ρ) = entireXi ρ := by
+    rw [entireXi, completedRiemannZeta₀_one_sub, entireXi]
+    ring
+  exact h.trans hz
+
+/-- Test (5.3) on an arbitrary family of actual xi zeros, with repetitions
+    allowed. HasSum is a hypothesis, not a contour convergence claim. -/
+theorem xi_remainder_test {ι : Type} (a : ℝ) (F : ℝ → ℝ) (ρ : ι → ℂ)
+    (A M : ℂ → ℂ)
+    (hs : ∀ x, HasSum (fun j => zeroWave a F (ρ j) x) (A x - M x))
+    (x : ℂ) :
+    M (1-x) = M x ↔
+    HasSum (fun j => zeroWave a F (ρ j) (1-x) - zeroWave a F (ρ j) x)
+      (A (1-x) - A x) := by
+  have h := (hs (1-x)).sub (hs x)
+  constructor
+  · intro hm
+    rw [hm, show A (1-x) - M x - (A x - M x) = A (1-x) - A x by ring] at h
+    exact h
+  · intro ht
+    have he := h.unique ht
+    linear_combination -he
+
+/-- Conditional cancellation under (5.7) with symmetry at the complex zeros.
+    This mechanism kills every coefficient, not just the odd projection. -/
+theorem xi_interpolation_cancel {ι : Type} (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (ρ : ι → ℂ) (hz : ∀ j, entireXi (ρ j) = 0)
+    (A M : ℂ → ℂ) (ha : ∀ x, A (1-x) = A x)
+    (hint : ∀ z, entireXi z = 0 → phaseWeight a (deriv F) z = A z)
+    (hs : ∀ x, HasSum (fun j => zeroWave a F (ρ j) x) (A x - M x)) :
+    (∀ j, phaseWeight a (deriv F) (ρ j) = 0) ∧
+    (∀ x, M x = A x) ∧ (∀ x, M (1-x) = M x) := by
+  have hk (j : ι) : phaseWeight a (deriv F) (ρ j) = 0 :=
+    (phase_interpolation_obstruction a he hd A (ρ j) (ha _)
+      (hint _ (hz j)) (hint _ (xi_zero_reflected _ (hz j)))).1
+  have hm (x : ℂ) : M x = A x := by
+    have h := hs x
+    simp only [zeroWave, hk, zero_mul] at h
+    exact (sub_eq_zero.mp (h.unique hasSum_zero)).symm
+  exact ⟨hk, hm, fun x => by rw [hm, hm, ha]⟩
+
+#print axioms xiPhase_reflect
+#print axioms xiSegment_reflect
+#print axioms xiSegment_limit
+#print axioms zeroWave_pair
+#print axioms zeroWave_pair_test
+#print axioms xi_zero_reflected
+#print axioms xi_remainder_test
+#print axioms xi_interpolation_cancel
 end Theorem11

@@ -55,3 +55,25 @@ $$
 Their difference is an odd integer. Their angles differ by $\pi/2$ modulo $\pi$, so the cotangents multiply to $-1$ wherever both are defined. At $a=\pi/2,j=0$ the inputs become 1 and 0. The raw product is singular there. Holding $a=\pi/2$ fixed gives the constant extension $+1$ in s, while following the moving quarter-turn as a varies gives $-1$. The two paths differ.
 
 The scaled arguments need not be zeros even when s is a zero. This representation therefore leaves the [tail cancellation equation](QuarterCancellation.md) to be established from the actual remainder. See [Lean source](ZetaLean.lean).
+## Where the framework evaluates zeros
+
+Figure 1 motivates the bare cotangent pair from the functional equation. In the preceding calculation the symbol $K_a$ denotes only that bare pair. In the notation of §§4–5 of the JMR paper the same pair is $D_a$. The scaled quotient above is a representation of $D_a$ and is unnecessary for evaluating zeros.
+
+Definition 1 (pp. 17–18) uses a function $N_a(x)$ fixed independently of the zeros. It sets
+
+$$
+K_a(x)=N_a(x)D_a(x),\qquad K_a(1-x)=K_a(x),\qquad
+N_a(1/2)=-\frac{1}{2\cot^2(a/2)}.
+$$
+
+This gives $K_a(1/2)=-1/2$ when the midpoint cotangent is finite and nonzero. The text on p. 19 also mentions a positive sign. Here we use Definition 1. Since $D_a$ is symmetric, the multiplier must agree at reflected regular points where $D_a$ is nonzero. At the first refinement $x_\pm=1/2\pm\pi/(4a)$, the earlier result now reads $K_a(x_\pm)=-N_a(x_\pm)$ where defined. This requires an extension if the samples lie outside the window. The midpoint value alone does not specify either sample.
+
+In §5.1, equations (5.1)–(5.3), the zero-sensitive object is the transform $A_a$, with spectral weight written here as $H_a(s)$ to distinguish it from the spatial kernel. The paper's proposed test (Corollary 2) is
+
+$$
+A_a(1/2)=0\quad\Longleftrightarrow\quad\zeta(1/2+i\gamma(a))=0.
+$$
+
+This equivalence remains to be proved for a specified transform. In particular, Lemma 13 on p. 21 imposes $H_a(1-s)=-H_a(s)$ and $H_a(1/2)=-1/2$ on the same function. Substitution forces $H_a(1/2)=0$. A candidate revision keeps the nonzero calibration on the spatial kernel alone and derives the spectral symmetry separately. That requires a specific map from the spatial kernel to the spectral weight and a justification of the chosen transform (p. 20 uses $x^{-s}$ and (5.1) uses $e^{isx}$). No such map or zero test follows from Figure 1 alone.
+
+The follow-up [2a-lattice derivative calculation](PhaseDerivative.md) constructs one candidate spectral weight, checks its reflection law against the logarithmic derivative of xi, and tests the compatibility of (5.7) with reflected values.
