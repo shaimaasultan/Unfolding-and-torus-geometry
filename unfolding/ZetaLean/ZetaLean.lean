@@ -3087,4 +3087,115 @@ theorem cycle_mid_angle (L : ℝ) (hL : 0 < L) (n : ℕ) :
   ring
 
 #print axioms cycle_mid_angle
+/-! Successive cycle selection. The heat weights are additional structure.
+The observable uses only integer modes, Mellin integration and the lattice height. -/
+open HurwitzZeta
+
+def cycleHeat (x : ℝ) : ℝ :=
+  if 0 < x then ∑' k : ℤ, Real.exp (-π * (k : ℝ)^2 * x) else 0
+
+theorem cycle_heat_eq (x : ℝ) : cycleHeat x = evenKernel 0 x := by
+  by_cases hx : 0 < x
+  · rw [cycleHeat, if_pos hx]
+    simpa using (hasSum_int_evenKernel 0 hx).tsum_eq
+  · rw [cycleHeat, if_neg hx, evenKernel_undef _ (le_of_not_gt hx)]
+
+def heatWindow : ℝ → ℂ :=
+  (Ioi 1).indicator (fun x => (cycleHeat x : ℂ) - 1) +
+  (Ioo 0 1).indicator (fun x => (cycleHeat x : ℂ) - ↑(x ^ (-(1/2 : ℝ))))
+
+theorem heat_window_eq : heatWindow = (hurwitzEvenFEPair 0).f_modif := by
+  simp only [heatWindow, WeakFEPair.f_modif, hurwitzEvenFEPair, cycle_heat_eq,
+    Function.comp_def, if_true, one_mul, smul_eq_mul, mul_one]
+
+def heatScore (t : ℝ) : ℂ :=
+  let s := line t
+  s*(1-s)*(mellin heatWindow (s/2)/2)
+
+theorem heat_score_identity (t : ℝ) :
+    heatScore t = 1 - 2 * entireXi (line t) := by
+  rw [heatScore, heat_window_eq, entireXi]
+  change line t * (1-line t) * completedRiemannZeta₀ (line t) = _
+  ring
+
+theorem heat_score_one_iff (t : ℝ) :
+    heatScore t = 1 ↔ riemannZeta (line t) = 0 := by
+  have hp : 0 < (line t).re := by rw [line_re]; norm_num
+  have h0 : line t ≠ 0 := by
+    intro h
+    rw [h, Complex.zero_re] at hp
+    exact lt_irrefl _ hp
+  have h1 : line t ≠ 1 := by
+    intro h
+    have he := congrArg Complex.re h
+    rw [line_re, Complex.one_re] at he
+    norm_num at he
+  rw [heat_score_identity, entireXi_agrees h0 h1, riemannZeta_def_of_ne_zero h0]
+  have hn := Complex.Gammaℝ_ne_zero_of_re_pos hp
+  simp [sub_eq_self, mul_eq_zero, div_eq_zero_iff, h0, sub_ne_zero.mpr h1, hn]
+
+def heatRefinement (a : ℝ) (j : ℕ) := heatScore (height (sampledAngle a j))
+
+theorem heat_refinement_limit (ha : a ∈ Ioo 0 π) :
+    Tendsto (heatRefinement a) atTop (𝓝 (heatScore (height a))) := by
+  have hl : Continuous line := by unfold line; fun_prop
+  have hc : Continuous heatScore := by
+    rw [show heatScore = fun t => 1 - 2 * entireXi (line t) from funext heat_score_identity]
+    exact continuous_const.sub (continuous_const.mul (entireXi_diff.continuous.comp hl))
+  exact hc.continuousAt.tendsto.comp (sampled_height_limit ha)
+
+theorem heat_successive_gap (ha : a ∈ Ioo 0 π) :
+    Tendsto (fun j => heatRefinement a (j+1) - heatRefinement a j) atTop (𝓝 0) := by
+  have h := heat_refinement_limit ha
+  simpa [Function.comp_def] using (h.comp (tendsto_add_atTop_nat 1)).sub h
+
+theorem heat_cycle_selection (ha : a ∈ Ioo 0 π) :
+    Tendsto (heatRefinement a) atTop (𝓝 1) ↔ riemannZeta (line (height a)) = 0 := by
+  rw [← heat_score_one_iff]
+  have h := heat_refinement_limit ha
+  exact ⟨fun h' => tendsto_nhds_unique h h', fun he => by rwa [he] at h⟩
+
+#print axioms cycle_heat_eq
+#print axioms heat_window_eq
+#print axioms heat_score_identity
+#print axioms heat_score_one_iff
+#print axioms heat_refinement_limit
+#print axioms heat_successive_gap
+#print axioms heat_cycle_selection
+/-! The extra local rule is a normalized second derivative on a cycle.
+Take its refinement limit for each fixed mode before summing. -/
+def cycleWave (k : ℤ) (u : ℝ) := Real.cos ((k:ℝ)*π*u)
+
+theorem cycle_curvature (k : ℤ) (u : ℝ) :
+    deriv (deriv (cycleWave k)) u = -((k:ℝ)*π)^2 * cycleWave k u := by
+  have hd (v : ℝ) : HasDerivAt (fun y : ℝ => (k:ℝ)*π*y) ((k:ℝ)*π) v := by
+    simpa using (hasDerivAt_id' v).const_mul ((k:ℝ)*π)
+  have he : deriv (cycleWave k) =
+      fun v => -Real.sin ((k:ℝ)*π*v) * ((k:ℝ)*π) := by
+    funext v
+    exact (hd v).cos.deriv
+  rw [he, cycleWave]
+  refine (((hd u).sin.neg).mul_const ((k:ℝ)*π)).deriv.trans ?_
+  ring
+
+def cycleSteps (k : ℤ) (x : ℝ) (N : ℕ) : ℝ :=
+  (1 + (x * deriv (deriv (cycleWave k)) 0 / π) / N)^N
+
+theorem cycle_steps_limit (k : ℤ) (x : ℝ) :
+    Tendsto (cycleSteps k x) atTop (𝓝 (Real.exp (-π*(k:ℝ)^2*x))) := by
+  have he : x * deriv (deriv (cycleWave k)) 0 / π = -π*(k:ℝ)^2*x := by
+    rw [cycle_curvature, cycleWave, mul_zero, Real.cos_zero, mul_one]
+    field_simp [Real.pi_ne_zero]
+  unfold cycleSteps
+  simp_rw [he]
+  exact Real.tendsto_one_add_div_pow_exp _
+
+theorem cycle_heat_reciprocal (x : ℝ) :
+    cycleHeat x = 1 / x ^ (1/2 : ℝ) * cycleHeat (1/x) := by
+  rw [cycle_heat_eq, cycle_heat_eq, evenKernel_functional_equation,
+    evenKernel_eq_cosKernel_of_zero]
+
+#print axioms cycle_curvature
+#print axioms cycle_steps_limit
+#print axioms cycle_heat_reciprocal
 end Theorem11

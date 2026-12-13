@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 200 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 210 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -279,4 +279,8 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Integer pi resonance and height selection
 
-[Integer cycles and the half-angle map](IntegerPiCycles.md) derives $W_L(a)=-in\pi$ when $La=n\pi$, including the exact $-10\pi i$ example. Lean proves that the recovered angles approximate any principal angle and that the resulting zeta values converge to zero exactly at critical-line zero heights. Selecting a height still requires a zeta test. The [grid search](check_integer_cycles.py) produced [14 numerical candidates](cycle_candidates.csv) between heights 10 and 65 without a list of known zeros. The full file includes 200 axiom reports.
+[Integer cycles and the half-angle map](IntegerPiCycles.md) derives $W_L(a)=-in\pi$ when $La=n\pi$, including the exact $-10\pi i$ example. Lean proves that the recovered angles approximate any principal angle and that the resulting zeta values converge to zero exactly at critical-line zero heights. That search uses a Hardy Z test. The heat test below replaces it with a real cycle integral. The [grid search](check_integer_cycles.py) produced [14 numerical candidates](cycle_candidates.csv) between heights 10 and 65 without a list of known zeros. This stage brought the total to 200 axiom reports.
+
+## Successive refinements and heat-weighted cycles
+
+[The level-one test](HeatCycles.md) uses a normalized second derivative on each integer mode and a Mellin integral. Lean proves that successive score differences vanish for every interior angle. The scores themselves converge to one exactly when $1/2+i\Gamma(a)$ is a zero. The heat rule and Mellin weighting are additional inputs. The [search](check_heat_cycles.py) found [14 candidates](heat_candidates.csv) between heights 10 and 65 without calling zeta or importing zero heights. The full file includes 210 axiom reports.
