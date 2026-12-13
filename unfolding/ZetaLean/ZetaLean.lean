@@ -2212,4 +2212,119 @@ theorem collective_quarter_real {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem)
 
 #print axioms collective_real_value
 #print axioms collective_quarter_real
+/-! Smooth multiplier on the 2a-lattice. E can be a Gaussian or a tapered window. -/
+def smoothN (a : ℝ) (E : ℝ → ℝ) (x : ℝ) :=
+  -E (phase2 a x) * Real.sin (a*x) * Real.sin (a*(1-x)) / (1 + Real.cos a)
+
+theorem smoothN_product (a : ℝ) (E : ℝ → ℝ) (x : ℝ)
+    (hp : Real.sin (a*x) ≠ 0) (hn : Real.sin (a*(1-x)) ≠ 0)
+    (hc : 1 + Real.cos a ≠ 0) :
+    normalized2 a (smoothN a E) x =
+    -E (phase2 a x) * (Real.cos (phase2 a x) + Real.cos a) / (2*(1+Real.cos a)) := by
+  have h : Real.cos (phase2 a x) + Real.cos a =
+      2*Real.cos (a*x)*Real.cos (a*(1-x)) := by
+    calc
+      _ = Real.cos (a*x-a*(1-x)) + Real.cos (a*x+a*(1-x)) := by
+        unfold phase2; congr 2 <;> ring
+      _ = _ := by rw [Real.cos_sub, Real.cos_add]; ring
+  rw [h]
+  simp only [normalized2, smoothN, bareReal, factor, Real.tan_eq_sin_div_cos, inv_div]
+  field_simp
+
+
+theorem smoothN_midpoint (a : ℝ) (E : ℝ → ℝ) (hE : E 0 = 1)
+    (hs : Real.sin (a/2) ≠ 0) (hc : 1+Real.cos a ≠ 0) :
+    normalized2 a (smoothN a E) (1/2) = -1/2 := by
+  rw [smoothN_product a E _ (by rwa [show a*(1/2) = a/2 by ring])
+    (by rwa [show a*(1-1/2) = a/2 by ring]) hc,
+    show phase2 a (1/2) = 0 by unfold phase2; ring, hE, Real.cos_zero]
+  field_simp
+
+/-- Real contribution of frequencies 1/2 ± it with coefficients ∓iw. -/
+def pairSize (t x : ℝ) :=
+  Real.sin (x/2) * (Real.exp (t*x) - Real.exp (-(t*x)))
+
+theorem imaginary_pair_real (t w x : ℝ) :
+    (-Complex.I * (w:ℂ) * Complex.exp (Complex.I*line t*x) +
+      Complex.I * (w:ℂ) * Complex.exp (Complex.I*line (-t)*x)).re = -w * pairSize t x := by
+  have he (v : ℝ) : (Complex.exp (Complex.I*line v*x)).im =
+      Real.exp (-(v*x)) * Real.sin (x/2) := by
+    rw [Complex.exp_im]
+    simp [Complex.mul_re, Complex.mul_im, div_eq_mul_inv, mul_comm]
+  simp only [Complex.add_re, Complex.mul_re]
+  rw [he t, he (-t)]
+  simp [Complex.mul_im, pairSize]
+  ring
+
+theorem pairSize_strict (ht : 0 < t) {x y : ℝ} (hy : 0 ≤ y) (hxy : y < x)
+    (hx : x < π) : pairSize t y < pairSize t x := by
+  have hs : Real.sin (y/2) < Real.sin (x/2) :=
+    Real.strictMonoOn_sin ⟨by linarith [Real.pi_pos], by linarith⟩
+      ⟨by linarith [Real.pi_pos], by linarith⟩ (by linarith)
+  have hp := Real.sin_pos_of_pos_of_lt_pi (show 0 < x/2 by linarith)
+    (by linarith [Real.pi_pos])
+  have hty : 0 ≤ t*y := mul_nonneg ht.le hy
+  have hm := mul_lt_mul_of_pos_left hxy ht
+  have hn : 0 ≤ Real.exp (t*y) - Real.exp (-(t*y)) :=
+    sub_nonneg.mpr (Real.exp_le_exp.mpr (by linarith))
+  unfold pairSize
+  exact lt_of_le_of_lt (mul_le_mul_of_nonneg_right hs.le hn)
+    (mul_lt_mul_of_pos_left (sub_lt_sub (Real.exp_lt_exp.mpr hm)
+      (Real.exp_lt_exp.mpr (neg_lt_neg hm))) hp)
+
+theorem pairSize_gap (ht : 0 < t) {x y : ℝ} (hxy : |y| < x) (hx : x < π) :
+    pairSize t y < pairSize t x := by
+  have h := pairSize_strict ht (abs_nonneg y) hxy hx
+  rcases le_total 0 y with h0 | h0
+  · rwa [abs_of_nonneg h0] at h
+  · rw [abs_of_nonpos h0] at h
+    have he : pairSize t (-y) = pairSize t y := by
+      simp only [pairSize, neg_div, Real.sin_neg, mul_neg, neg_neg]
+      ring
+    rwa [he] at h
+
+/-- Positive mixture of three Gaussian frequency profiles on the critical line. -/
+def gaussianMass (a σ t : ℝ) :=
+  Real.cos a * Real.exp (-(σ*t)^2/2) +
+  (Real.exp (-(σ*(t-1))^2/2) + Real.exp (-(σ*(t+1))^2/2))/2
+
+theorem gaussianMass_pos (ha : 0 ≤ Real.cos a) (σ t : ℝ) :
+    0 < gaussianMass a σ t := by
+  unfold gaussianMass
+  positivity
+
+theorem calibrated_gap (ht : 0 < t) {w u : ℝ} (hw : 0 < w) (hu : 0 < u)
+    (hx : 1/2+u < π) :
+    0 < w * (pairSize t (1/2+u) - pairSize t (1/2-u)) := by
+  exact mul_pos hw (sub_pos.mpr (pairSize_gap ht (abs_lt.mpr ⟨by linarith, by linarith⟩) hx))
+
+/-- An increasing sequence of cutoffs with one strictly positive gap cannot
+    tend to zero. This does not assume convergence. -/
+theorem gap_limit_ne_zero (g : ℕ → ℝ) (hg : Monotone g) (h0 : 0 < g 1) :
+    ¬ Tendsto g atTop (𝓝 0) := by
+  intro h
+  have he := (h.eventually (gt_mem_nhds h0)).and (eventually_ge_atTop 1)
+  obtain ⟨n, hn, hle⟩ := he.exists
+  exact (not_lt_of_ge (hg hle)) hn
+
+#print axioms smoothN_product
+#print axioms smoothN_midpoint
+#print axioms imaginary_pair_real
+#print axioms pairSize_strict
+#print axioms pairSize_gap
+#print axioms gaussianMass_pos
+#print axioms calibrated_gap
+#print axioms gap_limit_ne_zero
+/-- One mixing parameter balances two samples only when their two
+    response vectors are linearly dependent. -/
+theorem two_sample_mix (b p q r s : ℝ) (hp : b*p+(1-b)*q = 0)
+    (hr : b*r+(1-b)*s = 0) : p*s-q*r = 0 := by
+  linear_combination (s-r)*hp + (p-q)*hr
+
+theorem tail_preserves_gap {g e B : ℝ} (hg : B < g) (he : |e| ≤ B) :
+    0 < g + e := by
+  linarith [(abs_le.mp he).1]
+
+#print axioms two_sample_mix
+#print axioms tail_preserves_gap
 end Theorem11

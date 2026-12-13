@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 130 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 140 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -255,4 +255,8 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Collective cancellation at fixed a
 
-[Phase constraints on symmetric spectral cutoffs](CollectiveCancellation.md) separates complex cancellation from the real first-refinement test. The proofs cover finite sums and their pointwise limits when they exist. The [fixed-scale experiment](check_collective.py) tests up to 20 pairs. Establishing convergence and cancellation for the actual remainder remains open. Lean passed with 130 axiom reports and no warnings.
+[Phase constraints on symmetric spectral cutoffs](CollectiveCancellation.md) separates complex cancellation from the real first-refinement test. The proofs cover finite sums and their pointwise limits when they exist. The [fixed-scale experiment](check_collective.py) tests up to 20 pairs. Establishing convergence and cancellation for the actual remainder remains open. This stage brought the total to 130 axiom reports.
+
+## Decay and half-angle balance
+
+[Normalization and decay](NormalizationDecay.md) compares two finite windows with a whole-line Gaussian extension. The latter provides absolute convergence but fails balance for the tested positive family. The [numerical experiment](check_normalization.py) also checks a signed combination fitted to one refinement. The document distinguishes the written tail argument from the formalized sign and calibration lemmas. Lean passed with 140 axiom reports and no warnings.
