@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 140 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 161 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -259,4 +259,12 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Decay and half-angle balance
 
-[Normalization and decay](NormalizationDecay.md) compares two finite windows with a whole-line Gaussian extension. The latter provides absolute convergence but fails balance for the tested positive family. The [numerical experiment](check_normalization.py) also checks a signed combination fitted to one refinement. The document distinguishes the written tail argument from the formalized sign and calibration lemmas. Lean passed with 140 axiom reports and no warnings.
+[Normalization and decay](NormalizationDecay.md) compares two finite windows with a whole-line Gaussian extension. The latter provides absolute convergence but fails balance for the tested positive family. The [numerical experiment](check_normalization.py) also checks a signed combination fitted to one refinement. The document distinguishes the written tail argument from the formalized sign and calibration lemmas. This stage brought the total to 140 axiom reports.
+
+## Signed normalization across successive refinements
+
+[Signed cell normalization](SignedCells.md) derives a zero-independent family with exact spatial cell balance at any chosen finite set of levels. The [spectral experiment](check_signed_cells.py) tests the Gaussian and modulated versions. Spatial compatibility does not ensure spectral compatibility. This stage brought the total to 152 axiom reports.
+
+## Spatial and spectral determinant transfer
+
+[Transfer identity and counterexample](DeterminantTransfer.md) explains why the signed Gaussian at levels 4 and 5 has zero spatial determinant and negative spectral determinant in the whole-line model. Lean verifies the transfer algebra, finite pair expansion, sign criterion and perturbation bound. The infinite-spectrum sign proof is written separately. The [numerical check](check_transfer.py) compares three ways of computing the determinant. The full file passed with 161 axiom reports and no warnings.

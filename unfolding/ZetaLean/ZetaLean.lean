@@ -2327,4 +2327,278 @@ theorem tail_preserves_gap {g e B : ℝ} (hg : B < g) (he : |e| ≤ B) :
 
 #print axioms two_sample_mix
 #print axioms tail_preserves_gap
+/-! Signed cell calibration in the phase u = 2ax-a. G is a freely chosen
+    smooth taper, g its derivative. B is the regularized cotangent factor. -/
+def cellB (a u : ℝ) := (Real.cos u + Real.cos a) / (1 + Real.cos a)
+def cellD (a u : ℝ) := -Real.sin u / (1 + Real.cos a)
+
+def cellPrimitive (a L : ℝ) (G : ℝ → ℝ) (u : ℝ) :=
+  G u * cellB a u ^ 2 * (Real.sin (L*u) / L)
+
+def cellCarrier (a L : ℝ) (G : ℝ → ℝ) (u : ℝ) :=
+  G u * cellB a u * Real.cos (L*u)
+
+def cellCorrection (a L : ℝ) (G g : ℝ → ℝ) (u : ℝ) :=
+  (g u * cellB a u + 2 * G u * cellD a u) * (Real.sin (L*u) / L)
+
+def cellEnvelope (a L : ℝ) (G g : ℝ → ℝ) (u : ℝ) :=
+  cellCarrier a L G u + cellCorrection a L G g u
+
+def signedN (a L : ℝ) (G g : ℝ → ℝ) := smoothN a (cellEnvelope a L G g)
+
+theorem cell_midpoint (a L : ℝ) (G g : ℝ → ℝ) (h0 : G 0 = 1)
+    (hs : Real.sin (a/2) ≠ 0) (hc : 1+Real.cos a ≠ 0) :
+    normalized2 a (signedN a L G g) (1/2) = -1/2 := by
+  refine smoothN_midpoint a _ ?_ hs hc
+  simp [cellEnvelope, cellCarrier, cellCorrection, cellB, h0, div_self hc]
+
+theorem cell_even (a L : ℝ) (G g : ℝ → ℝ) (he : ∀ u, G (-u) = G u)
+    (ho : ∀ u, g (-u) = -g u) (u : ℝ) :
+    cellEnvelope a L G g (-u) = cellEnvelope a L G g u := by
+  simp only [cellEnvelope, cellCarrier, cellCorrection, cellB, cellD, he, ho,
+    Real.cos_neg, Real.sin_neg, mul_neg]
+  ring
+
+theorem cell_sign (a L : ℝ) (G g : ℝ → ℝ) (hL : L ≠ 0)
+    (hg : 0 < G (π/L)) (hb : 0 < cellB a (π/L)) :
+    cellEnvelope a L G g (π/L) < 0 := by
+  simp only [cellEnvelope, cellCarrier, cellCorrection, mul_div_cancel₀ _ hL,
+    Real.sin_pi, Real.cos_pi, zero_div, mul_zero, add_zero, mul_neg_one]
+  exact neg_neg_of_pos (mul_pos hg hb)
+
+theorem cell_derivative (a L : ℝ) (G g : ℝ → ℝ) (hL : L ≠ 0)
+    (hd : ∀ u, HasDerivAt G (g u) u) (u : ℝ) :
+    HasDerivAt (cellPrimitive a L G) (cellB a u * cellEnvelope a L G g u) u := by
+  have hb : HasDerivAt (cellB a) (cellD a u) u := by
+    simpa only [cellB, cellD, mul_one] using
+      (((hasDerivAt_id' u).cos.add_const (Real.cos a)).div_const (1+Real.cos a))
+  have hw : HasDerivAt (fun v => Real.sin (L*v)/L) (Real.cos (L*u)) u := by
+    simpa only [mul_one, mul_div_cancel_right₀ _ hL] using
+      (((hasDerivAt_id' u).const_mul L).sin.div_const L)
+  have h := ((hd u).mul (hb.pow 2)).mul hw
+  convert h using 1
+  unfold cellEnvelope cellCarrier cellCorrection
+  norm_num
+  ring
+
+theorem cell_phase (ha : 0 < a) (n : ℤ) (m : ℕ) :
+    phase2 a (1/2 + refinedNode a n m) = refinedNode (1/2) n m := by
+  unfold phase2 refinedNode
+  by_cases hm : m = 0
+  · subst m
+    simp
+    ring
+  · field_simp
+    ring
+
+theorem cell_node (a L : ℝ) (G : ℝ → ℝ) (n : ℤ) (m k : ℕ)
+    (hm : 0 < m) (hk : L = (k:ℝ)*m) :
+    cellPrimitive a L G (refinedNode (1/2) n m) = 0 := by
+  have hp : L * refinedNode (1/2) n m = ((k*n : ℤ):ℝ)*π := by
+    unfold refinedNode
+    rw [hk]
+    push_cast
+    field_simp
+
+  rw [cellPrimitive, hp, Real.sin_int_mul_pi, zero_div, mul_zero]
+
+theorem cell_integral (a L : ℝ) (G g : ℝ → ℝ) (hL : L ≠ 0)
+    (hd : ∀ u, HasDerivAt G (g u) u) (hg : Continuous g)
+    (n j : ℤ) (m k : ℕ) (hm : 0 < m) (hk : L = (k:ℝ)*m) :
+    (∫ u in refinedNode (1/2) n m..refinedNode (1/2) j m,
+      cellB a u * cellEnvelope a L G g u) = 0 := by
+  have hG : Continuous G := continuous_iff_continuousAt.mpr fun u => (hd u).continuousAt
+  have hc : Continuous (fun u => cellB a u * cellEnvelope a L G g u) := by
+    unfold cellEnvelope cellCarrier cellCorrection cellB cellD
+    fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun u _ => cell_derivative a L G g hL hd u) (hc.intervalIntegrable _ _),
+    cell_node a L G j m k hm hk, cell_node a L G n m k hm hk, sub_zero]
+
+theorem cell_two_three (a : ℝ) (G g : ℝ → ℝ)
+    (hd : ∀ u, HasDerivAt G (g u) u) (hg : Continuous g) (n : ℤ) :
+    let f := fun u => cellB a u * cellEnvelope a 6 G g u
+    (∫ u in refinedNode (1/2) n 2..refinedNode (1/2) (n+1) 2, f u) = 0 ∧
+    (∫ u in refinedNode (1/2) n 3..refinedNode (1/2) (n+1) 3, f u) = 0 := by
+  exact ⟨cell_integral a 6 G g (by norm_num) hd hg n (n+1) 2 3 (by norm_num) (by norm_num),
+    cell_integral a 6 G g (by norm_num) hd hg n (n+1) 3 2 (by norm_num) (by norm_num)⟩
+
+theorem cell_compatibility (p q r s : ℝ) (h : p+q = 0) (h' : r+s = 0) :
+    p*s-q*r = 0 ∧ ∀ b : ℝ, p ≠ 0 → p+b*q = 0 → b = 1 := by
+  constructor
+  · linear_combination s*h - q*h'
+  · intro b hp hb
+    apply mul_right_cancel₀ hp
+    linear_combination b*h - hb
+
+theorem all_cell_obstruction (P : ℝ → ℝ) (hc : Continuous P)
+    (hn : ∀ n : ℤ, ∀ m : ℕ, 0 < m → P (refinedNode (1/2) n m) = 0)
+    (hd : HasDerivAt P 1 0) : False := by
+  have h : P = fun _ => 0 := refinement_unique (a := 1/2) (by norm_num) hc continuous_const hn
+  rw [h] at hd
+  have he := hd.unique (hasDerivAt_const (0:ℝ) (0:ℝ))
+  norm_num at he
+
+#print axioms cell_midpoint
+#print axioms cell_even
+#print axioms cell_sign
+#print axioms cell_derivative
+#print axioms cell_phase
+#print axioms cell_node
+#print axioms cell_integral
+#print axioms cell_two_three
+#print axioms cell_compatibility
+#print axioms all_cell_obstruction
+/-- Each shifted Gaussian difference has one sign for positive heights. -/
+def gaussShift (σ t d : ℝ) :=
+  Real.exp (-(σ*(t-d))^2/2) - Real.exp (-(σ*(t+d))^2/2)
+
+theorem gaussShift_pos {σ d : ℝ} (hσ : 0 < σ) (ht : 0 < t) (hd : 0 < d) :
+    0 < gaussShift σ t d := by
+  apply sub_pos.mpr
+  apply Real.exp_lt_exp.mpr
+  nlinarith [show 0 < σ^2*t*d by positivity]
+
+def signedMass (a L σ t : ℝ) :=
+  (Real.cos a ^ 2 + 1/2) * gaussShift σ t L +
+  Real.cos a * (gaussShift σ t (L-1) + gaussShift σ t (L+1)) +
+  (gaussShift σ t (L-2) + gaussShift σ t (L+2))/4
+
+theorem signedMass_pos {L σ : ℝ} (ha : 0 ≤ Real.cos a) (hL : 2 < L)
+    (hσ : 0 < σ) (ht : 0 < t) : 0 < signedMass a L σ t := by
+  have h0 := gaussShift_pos hσ ht (show 0 < L by linarith)
+  have h1 := gaussShift_pos hσ ht (show 0 < L-1 by linarith)
+  have h2 := gaussShift_pos hσ ht (show 0 < L+1 by linarith)
+  have h3 := gaussShift_pos hσ ht (show 0 < L-2 by linarith)
+  have h4 := gaussShift_pos hσ ht (show 0 < L+2 by linarith)
+  unfold signedMass
+  positivity
+
+#print axioms gaussShift_pos
+#print axioms signedMass_pos
+/-! Transfer from two spatial measurements to two spectral measurements. -/
+def detPair (p q r s : ℝ) := p*s-q*r
+
+theorem exact_row_transfer (p q r s α β γ δ : ℝ) :
+    detPair (α*p+β*r) (α*q+β*s) (γ*p+δ*r) (γ*q+δ*s) =
+    detPair α β γ δ * detPair p q r s := by
+  unfold detPair
+  ring
+
+/-- Two spatial columns summing to zero. e,f record the spectral response
+    of their sum, so that they measure failure to preserve that relation. -/
+theorem cell_transfer_defect (p q r s α β γ δ e f : ℝ)
+    (h : p+q = 0) (h' : r+s = 0) :
+    detPair (α*p+β*r) (α*q+β*s+e) (γ*p+δ*r) (γ*q+δ*s+f) =
+      (α*p+β*r)*f - (γ*p+δ*r)*e := by
+  unfold detPair
+  have hz := (cell_compatibility p q r s h h').1
+  linear_combination (α*δ-β*γ)*hz
+
+theorem spectral_defect_iff (P Q R S : ℝ) :
+    detPair P Q R S = 0 ↔ P*(R+S) = R*(P+Q) := by
+  unfold detPair
+  constructor <;> intro h <;> linear_combination h
+
+theorem spectral_mix_iff (P Q R S : ℝ) (hq : Q ≠ 0) :
+    (∃ b : ℝ, P+b*Q = 0 ∧ R+b*S = 0) ↔ detPair P Q R S = 0 := by
+  unfold detPair
+  constructor
+  · rintro ⟨b,h,k⟩
+    linear_combination S*h - Q*k
+  · intro h
+    refine ⟨-P/Q, ?_, ?_⟩
+    · rw [div_mul_cancel₀ _ hq, add_neg_cancel]
+    · field_simp
+      linear_combination -h
+
+theorem spatial_kernel_transfer_iff (p q r s P Q R S : ℝ) (hp : p ≠ 0)
+    (h : p+q = 0) (h' : r+s = 0) :
+    (∃ α β γ δ : ℝ, P = α*p+β*r ∧ Q = α*q+β*s ∧
+      R = γ*p+δ*r ∧ S = γ*q+δ*s) ↔ P+Q = 0 ∧ R+S = 0 := by
+  constructor
+  · rintro ⟨α,β,γ,δ,rfl,rfl,rfl,rfl⟩
+    constructor
+    · linear_combination α*h + β*h'
+    · linear_combination γ*h + δ*h'
+  · rintro ⟨h1,h2⟩
+    refine ⟨P/p,0,R/p,0,?_⟩
+    rw [show q = -p by linarith, mul_neg, mul_neg,
+      div_mul_cancel₀ _ hp, div_mul_cancel₀ _ hp]
+    simp only [zero_mul, add_zero]
+    exact ⟨trivial, by linarith, trivial, by linarith⟩
+
+def modeSum {ι : Type} (I : Finset ι) (A U : ι → ℝ) :=
+  ∑ i ∈ I, A i * U i
+
+def crossMode {ι : Type} (A B U V : ι → ℝ) (i j : ι) :=
+  (A i * B j - A j * B i) * (U i * V j - U j * V i)
+
+/-- Finite Cauchy–Binet formula. Indices include repetitions if required. -/
+theorem spectral_minor_sum {ι : Type} (I : Finset ι) (A B U V : ι → ℝ) :
+    2 * detPair (modeSum I A U) (modeSum I A V) (modeSum I B U) (modeSum I B V) =
+      ∑ i ∈ I, ∑ j ∈ I, crossMode A B U V i j := by
+  have h (i j : ι) : crossMode A B U V i j =
+      A i * U i * (B j * V j) - A i * V i * (B j * U j) +
+      B i * V i * (A j * U j) - B i * U i * (A j * V j) := by
+    unfold crossMode
+    ring
+  simp only [h, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
+    ← Finset.sum_mul, modeSum, detPair]
+  ring
+
+theorem crossMode_negative {ι : Type} (A B U V : ι → ℝ) (i j : ι)
+    (hbi : 0 < B i) (hbj : 0 < B j) (hui : 0 < U i) (huj : 0 < U j)
+    (ha : A i / B i < A j / B j) (hv : V i / U i < V j / U j) :
+    crossMode A B U V i j < 0 := by
+  unfold crossMode
+  apply mul_neg_of_neg_of_pos
+  · exact sub_neg.mpr ((div_lt_div_iff₀ hbi hbj).mp ha)
+  · have h := (div_lt_div_iff₀ hui huj).mp hv
+    exact sub_pos.mpr (by linarith)
+
+theorem spectral_det_negative {ι : Type} (I : Finset ι) (A B U V : ι → ℝ)
+    (h : ∀ i ∈ I, ∀ j ∈ I, crossMode A B U V i j ≤ 0)
+    (k l : ι) (hk : k ∈ I) (hl : l ∈ I) (hne : crossMode A B U V k l < 0) :
+    detPair (modeSum I A U) (modeSum I A V) (modeSum I B U) (modeSum I B V) < 0 := by
+  have hrow (i : ι) (hi : i ∈ I) : (∑ j ∈ I, crossMode A B U V i j) ≤ 0 :=
+    Finset.sum_nonpos (h i hi)
+  have hstrict : (∑ j ∈ I, crossMode A B U V k j) < 0 := by
+    have hh := Finset.sum_lt_sum (s := I) (f := crossMode A B U V k)
+      (g := fun _ => (0:ℝ)) (h k hk) ⟨l,hl,hne⟩
+    simpa using hh
+  have hh := Finset.sum_lt_sum (s := I) (f := fun i => ∑ j ∈ I, crossMode A B U V i j)
+    (g := fun _ => (0:ℝ)) hrow ⟨k,hk,hstrict⟩
+  rw [Finset.sum_const_zero, ← spectral_minor_sum] at hh
+  linarith
+
+#print axioms exact_row_transfer
+#print axioms cell_transfer_defect
+#print axioms spectral_defect_iff
+#print axioms spectral_mix_iff
+#print axioms spatial_kernel_transfer_iff
+#print axioms spectral_minor_sum
+#print axioms crossMode_negative
+#print axioms spectral_det_negative
+/-- Stability of a strictly negative determinant under entrywise tails. -/
+theorem determinant_tail_bound {M ε : ℝ} (p q r s u v w z : ℝ)
+    (hp : |p| ≤ M) (hq : |q| ≤ M) (hr : |r| ≤ M) (hs : |s| ≤ M)
+    (hu : |u| ≤ ε) (hv : |v| ≤ ε) (hw : |w| ≤ ε) (hz : |z| ≤ ε) :
+    |detPair (p+u) (q+v) (r+w) (s+z) - detPair p q r s| ≤ 4*M*ε+2*ε^2 := by
+
+
+  have prod (x y A B : ℝ) (hx : |x| ≤ A) (hy : |y| ≤ B) : |x*y| ≤ A*B := by
+    rw [abs_mul]
+    exact mul_le_mul hx hy (abs_nonneg _) ((abs_nonneg x).trans hx)
+  have aux (x y i j : ℝ) (hx : |x| ≤ M) (hy : |y| ≤ M) (hi : |i| ≤ ε) (hj : |j| ≤ ε) :
+      |x*j + y*i + i*j| ≤ M*ε + M*ε + ε*ε := by
+    exact (abs_add_le _ _).trans (add_le_add
+      ((abs_add_le _ _).trans (add_le_add (prod _ _ _ _ hx hj) (prod _ _ _ _ hy hi)))
+      (prod _ _ _ _ hi hj))
+  rw [show detPair (p+u) (q+v) (r+w) (s+z) - detPair p q r s =
+    (p*z+s*u+u*z) - (q*w+r*v+v*w) by unfold detPair; ring]
+  have h := (abs_sub _ _).trans (add_le_add (aux p s u z hp hs hu hz) (aux q r v w hq hr hv hw))
+  linarith
+
+#print axioms determinant_tail_bound
 end Theorem11
