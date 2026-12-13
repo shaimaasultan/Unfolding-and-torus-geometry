@@ -2601,4 +2601,490 @@ theorem determinant_tail_bound {M ε : ℝ} (p q r s u v w z : ℝ)
   linarith
 
 #print axioms determinant_tail_bound
+/-! Interior weighted moments in the original finite phase window. -/
+def interiorJ (L : ℝ) (W : ℝ → ℝ) (u : ℝ) := W u * (Real.sin (L*u) / L)
+
+theorem finite_interior_parts (a : ℝ) (J : ℝ → ℝ)
+    (hd : Differentiable ℝ J) (hd' : Differentiable ℝ (deriv J))
+    (hc : Continuous (deriv (deriv J))) (s : ℂ) :
+    phaseWeight a (deriv (deriv J)) s =
+      ((deriv J a : ℝ) : ℂ)*phaseWave s a -
+      ((deriv J (-a) : ℝ) : ℂ)*phaseWave s (-a) +
+      (s-1/2)*((J a : ℂ)*phaseWave s a - (J (-a) : ℂ)*phaseWave s (-a)) +
+      (s-1/2)^2 * phaseWeight a J s := by
+  rw [phase_weight_parts a hd' hc, phase_weight_parts a hd hd'.continuous]
+  ring
+
+theorem finite_interior_zero_iff (a : ℝ) (J : ℝ → ℝ)
+    (hd : Differentiable ℝ J) (hd' : Differentiable ℝ (deriv J))
+    (hc : Continuous (deriv (deriv J)))
+    (hp : J a = 0) (hn : J (-a) = 0)
+    (hp' : deriv J a = 0) (hn' : deriv J (-a) = 0)
+    (s : ℂ) (hs : s ≠ 1/2) :
+    phaseWeight a (deriv (deriv J)) s = 0 ↔ phaseWeight a J s = 0 := by
+  rw [finite_interior_parts a J hd hd' hc, hp, hn, hp', hn']
+  simp only [Complex.ofReal_zero, zero_mul, sub_zero, mul_zero, zero_add, mul_eq_zero, or_iff_right (pow_ne_zero 2 (sub_ne_zero.mpr hs))]
+
+theorem interior_line_im (a L : ℝ) (W : ℝ → ℝ) (hw : Continuous W) :
+    (phaseWeight a (interiorJ L W) (line L)).im =
+      -((∫ u in -a..a, W u * Real.sin (L*u)^2) / L) := by
+  let f := fun u : ℝ => ((interiorJ L W u : ℝ) : ℂ) * phaseWave (line L) u
+  have hf : Continuous f := by
+    unfold f interiorJ phaseWave
+    fun_prop
+  have he (u : ℝ) : Complex.imCLM (f u) = -(W u * Real.sin (L*u)^2 / L) := by
+    have hi : (phaseWave (line L) u).im = -Real.sin (L*u) := by
+      rw [phaseWave, show (1/2-line L)*(u:ℂ) = ((↑(-(L*u)) : ℂ)*Complex.I) by
+        unfold line
+        push_cast
+        ring, Complex.exp_ofReal_mul_I_im, Real.sin_neg]
+    change (((interiorJ L W u : ℝ) : ℂ) * phaseWave (line L) u).im = _
+    rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hi, interiorJ]
+    ring
+  change Complex.imCLM (∫ u in -a..a, f u) = _
+  rw [← Complex.imCLM.intervalIntegral_comp_comm (hf.intervalIntegrable _ _)]
+  simp_rw [he]
+  rw [intervalIntegral.integral_neg, intervalIntegral.integral_div]
+
+theorem interior_resonance (ha : 0 < a) {L : ℝ} (hL : 0 < L)
+    (W : ℝ → ℝ) (hw : Continuous W) (hn : ∀ u, 0 ≤ W u)
+    (hx : π/(2*L) ≤ a) (hp : 0 < W (π/(2*L))) :
+    phaseWeight a (interiorJ L W) (line L) ≠ 0 := by
+  have hg : Continuous (fun u : ℝ => W u * Real.sin (L*u)^2) := by fun_prop
+  have h := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+    (f := fun _ : ℝ => (0:ℝ)) (g := fun u => W u * Real.sin (L*u)^2)
+    (show -a < a by linarith) continuousOn_const hg.continuousOn
+    (fun u _ => mul_nonneg (hn u) (sq_nonneg _))
+    ⟨π/(2*L), ⟨by linarith [show 0 < π/(2*L) by positivity], hx⟩, by
+      dsimp only
+      rw [show L*(π/(2*L)) = π/2 by field_simp, Real.sin_pi_div_two, one_pow, mul_one]
+      exact hp⟩
+  simp only [intervalIntegral.integral_zero] at h
+  intro hz
+  have hi := interior_line_im a L W hw
+  rw [hz, Complex.zero_im] at hi
+  exact (neg_lt_zero.mpr (div_pos h hL)).ne hi.symm
+
+/-- At two heights the determinant separates into the sampling and
+    response determinants. V denotes the total interior response. -/
+theorem interior_two_modes (A B C D U V X Y : ℝ) :
+    (A*U+C*X)*(B*V+D*Y)-(B*U+D*X)*(A*V+C*Y) =
+    (A*D-C*B)*(U*Y-X*V) := by ring
+
+theorem universal_transfer_iff {ι : Type} (A B U V : ι → ℝ) (t : ι)
+    (hu : U t ≠ 0) (ha : ∀ z, z ≠ t → A t * B z - A z * B t ≠ 0) :
+    (∀ z, (A t*U t+A z*U z)*(B t*V t+B z*V z) =
+      (B t*U t+B z*U z)*(A t*V t+A z*V z)) ↔
+    ∀ z, V z = V t / U t * U z := by
+  constructor
+  · intro h z
+    by_cases he : z = t
+    · rw [he, div_mul_cancel₀ _ hu]
+    have hh := sub_eq_zero.mpr (h z)
+    rw [interior_two_modes] at hh
+    have hk := (mul_eq_zero.mp hh).resolve_left (ha z he)
+    field_simp
+    linear_combination hk
+  · intro h z
+    apply sub_eq_zero.mp
+    rw [interior_two_modes, h z, show U t * (V t / U t * U z) - U z * V t = 0 by
+      field_simp
+      ring, mul_zero]
+
+#print axioms finite_interior_parts
+#print axioms finite_interior_zero_iff
+#print axioms interior_line_im
+#print axioms interior_resonance
+#print axioms interior_two_modes
+#print axioms universal_transfer_iff
+/-! A zero-independent determinant solution on the finite window.
+    The two components are scaled by -1/2 from the start. -/
+def lockP (L u : ℝ) := -(Real.cos (L*u)^2)/2
+def lockQ (L u : ℝ) := Real.sin (L*u)^2/2
+def lockN (a L x : ℝ) :=
+  -(Real.cos (2*L*phase2 a x)/2) * Real.tan (a*x) * Real.tan (a*(1-x))
+
+theorem lock_product (a L x : ℝ) (hx : Real.tan (a*x) ≠ 0)
+    (hy : Real.tan (a*(1-x)) ≠ 0) :
+    normalized2 a (lockN a L) x = -(Real.cos (2*L*phase2 a x)/2) := by
+  unfold normalized2 lockN bareReal factor
+  field_simp
+
+theorem lock_components (L u : ℝ) :
+    lockP L u + lockQ L u = -(Real.cos (2*L*u)/2) ∧
+    lockP L u - lockQ L u = -1/2 := by
+  unfold lockP lockQ
+  rw [mul_assoc, Real.cos_two_mul]
+  constructor <;> linarith [Real.sin_sq_add_cos_sq (L*u)]
+
+theorem lock_cell_integral (L : ℝ) (hL : L ≠ 0) (n j : ℤ) (m k : ℕ)
+    (hm : 0 < m) (hk : L = (k:ℝ)*m) :
+    (∫ u in refinedNode (1/2) n m..refinedNode (1/2) j m,
+      lockP L u + lockQ L u) = 0 := by
+  let J := fun u : ℝ => -Real.sin (2*L*u)/(4*L)
+  have hd (u : ℝ) : HasDerivAt J (lockP L u + lockQ L u) u := by
+    rw [(lock_components L u).1]
+    have h := ((((hasDerivAt_id' u).const_mul (2*L)).sin).neg).div_const (4*L)
+    convert h using 1
+    field_simp
+    ring
+  have hz (i : ℤ) : J (refinedNode (1/2) i m) = 0 := by
+    have hp : 2*L*refinedNode (1/2) i m = ((2*k*i : ℤ):ℝ)*π := by
+      unfold refinedNode
+      rw [hk]
+      push_cast
+      field_simp
+
+    unfold J
+    rw [hp, Real.sin_int_mul_pi, neg_zero, zero_div]
+  have hc : Continuous (fun u => lockP L u + lockQ L u) := by
+    unfold lockP lockQ
+    fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+    (hc.intervalIntegrable _ _), hz, hz, sub_zero]
+
+theorem lock_derivative (L : ℝ) : deriv (lockP L) = deriv (lockQ L) := by
+  have h : lockP L = fun u => lockQ L u + (-1/2) := by
+    funext u
+    linarith [(lock_components L u).2]
+  rw [h]
+  funext u
+  have hd : Differentiable ℝ (lockQ L) := by unfold lockQ; fun_prop
+  exact ((hd u).hasDerivAt.add_const (-1/2)).deriv
+
+theorem lock_spectral_weight (a L : ℝ) (s : ℂ) :
+    phaseWeight a (deriv (lockP L)) s = phaseWeight a (deriv (lockQ L)) s := by
+  rw [lock_derivative]
+
+/-- Any two identical response rules for both columns give Pf = Re.
+    The responses may include zero sums, projections, or finite cutoffs. -/
+theorem lock_Pf_Re (a L : ℝ) (T₁ T₂ : (ℂ → ℂ) → ℝ) :
+    let U := phaseWeight a (deriv (lockP L))
+    let V := phaseWeight a (deriv (lockQ L))
+    T₁ U * (T₂ U + T₂ V) = T₂ U * (T₁ U + T₁ V) := by
+  dsimp only
+  rw [lock_derivative]
+  ring
+
+theorem lock_mix_value {P b : ℝ} (hp : P ≠ 0) :
+    P+b*P = 0 ↔ b = -1 := by
+  constructor
+  · intro h
+    apply mul_right_cancel₀ hp
+    linarith
+  · intro h
+    rw [h]
+    ring
+
+theorem lock_mix_silent (a L : ℝ) (s : ℂ) :
+    phaseWeight a (deriv (fun u => lockP L u + (-1)*lockQ L u)) s = 0 := by
+  have h : (fun u => lockP L u + (-1)*lockQ L u) = fun _ => (-1/2 : ℝ) := by
+    funext u
+    linarith [(lock_components L u).2]
+  rw [h]
+  simp [phaseWeight]
+
+#print axioms lock_product
+#print axioms lock_components
+#print axioms lock_cell_integral
+#print axioms lock_derivative
+#print axioms lock_spectral_weight
+#print axioms lock_Pf_Re
+#print axioms lock_mix_value
+#print axioms lock_mix_silent
+/-! A relative quarter-turn in the L-phase, keeping the window fixed. -/
+def lockTotal (L u : ℝ) := lockP L u + lockQ L u
+def turnQ (L u : ℝ) := lockQ L (u + π/(2*L))
+def rephasedLock (L u : ℝ) := lockP L u - turnQ L u + 1/2
+
+theorem turn_lattice_step (ha : 0 < a) (L : ℕ) (hL : 0 < L) (x : ℝ) :
+    phase2 a (x + refinedNode a 1 (2*L)) = phase2 a x + π/(2*(L:ℝ)) := by
+  unfold phase2 refinedNode
+  push_cast
+  field_simp
+  ring
+
+theorem first_step_even_harmonic (k : ℕ) (u : ℝ) :
+    lockQ (2*(k:ℝ)) (u+π/2) = lockQ (2*(k:ℝ)) u := by
+  rw [lockQ, lockQ, show 2*(k:ℝ)*(u+π/2) = 2*(k:ℝ)*u + (k:ℝ)*π by ring,
+    Real.sin_add_nat_mul_pi]
+  rw [mul_pow, ← pow_mul, mul_comm k 2, pow_mul]
+  norm_num
+
+theorem turnQ_identity {L : ℝ} (hL : 0 < L) (u : ℝ) :
+    turnQ L u = -lockP L u ∧ turnQ L u = 1/2-lockQ L u := by
+  unfold turnQ lockQ lockP
+  rw [show L*(u+π/(2*L)) = L*u+π/2 by field_simp, Real.sin_add_pi_div_two]
+  constructor <;> linarith [Real.sin_sq_add_cos_sq (L*u)]
+
+theorem turn_preserves_profile {L : ℝ} (hL : 0 < L) :
+    rephasedLock L = lockTotal L := by
+  funext u
+  rw [rephasedLock, (turnQ_identity hL u).2, lockTotal]
+  ring
+
+theorem turn_plus_silent {L : ℝ} (hL : 0 < L) :
+    (fun u => lockP L u + turnQ L u) = fun _ => 0 := by
+  funext u
+  rw [(turnQ_identity hL u).1, add_neg_cancel]
+
+theorem turn_weight_neg (a : ℝ) {L : ℝ} (hL : 0 < L) (s : ℂ) :
+    phaseWeight a (deriv (turnQ L)) s = -phaseWeight a (deriv (lockP L)) s := by
+  have h : turnQ L = fun u => -lockP L u := funext fun u => (turnQ_identity hL u).1
+  have hd : Differentiable ℝ (lockP L) := by unfold lockP; fun_prop
+  have hh : deriv (turnQ L) = fun u => -deriv (lockP L) u := by
+    rw [h]
+    funext u
+    exact (hd u).hasDerivAt.neg.deriv
+  unfold phaseWeight
+  rw [hh]
+  simp only [Complex.ofReal_neg, neg_mul, intervalIntegral.integral_neg]
+
+theorem lockTotal_deriv (L u : ℝ) :
+    deriv (lockTotal L) u = L * Real.sin (2*L*u) := by
+  have h : lockTotal L = fun v => -(Real.cos (2*L*v)/2) :=
+    funext fun v => (lock_components L v).1
+  have hd := ((((hasDerivAt_id' u).const_mul (2*L)).cos).div_const 2).neg
+  change HasDerivAt (fun v : ℝ => -(Real.cos (2*L*v)/2)) _ u at hd
+  rw [h, hd.deriv]
+  ring
+
+theorem rephased_nonzero (ha : 0 < a) {L : ℝ} (hL : 0 < L)
+    (hx : π/(2*(2*L)) ≤ a) :
+    phaseWeight a (deriv (rephasedLock L)) (line (2*L)) ≠ 0 := by
+  have h : deriv (lockTotal L) = interiorJ (2*L) (fun _ => 2*L^2) := by
+    funext u
+    rw [lockTotal_deriv, interiorJ]
+    field_simp
+
+  rw [turn_preserves_profile hL, h]
+  exact interior_resonance ha (by positivity) _ continuous_const
+    (fun _ => by positivity) hx (by positivity)
+
+/-- A common linear response cannot distinguish equal input derivatives. -/
+theorem common_phase_iff (L : ℝ) (T : (ℝ → ℝ) → ℂ) :
+    T (deriv (lockP L)) + T (deriv (lockQ L)) = 0 ↔ T (deriv (lockP L)) = 0 := by
+  rw [lock_derivative, ← two_mul, mul_eq_zero, or_iff_right (by norm_num : (2:ℂ) ≠ 0)]
+
+/-- The sum and difference together are an invertible change of coordinates. -/
+theorem two_outputs (U V : ℂ) :
+    ((U+V)+(U-V))/2 = U ∧ ((U+V)-(U-V))/2 = V := by
+  constructor <;> ring
+
+theorem matched_outputs (a L : ℝ) (s : ℂ) :
+    let U := phaseWeight a (deriv (lockP L)) s
+    let V := phaseWeight a (deriv (lockQ L)) s
+    U-V = 0 ∧ U+V = 2*U := by
+  dsimp only
+  rw [lock_derivative, sub_self, two_mul]
+  exact ⟨rfl,rfl⟩
+
+#print axioms turn_lattice_step
+#print axioms first_step_even_harmonic
+#print axioms turnQ_identity
+#print axioms turn_preserves_profile
+#print axioms turn_plus_silent
+#print axioms turn_weight_neg
+#print axioms lockTotal_deriv
+#print axioms rephased_nonzero
+#print axioms common_phase_iff
+#print axioms two_outputs
+#print axioms matched_outputs
+/-! Resonance is evaluated at frequency 2L. Its coefficient records La.
+    The gamma height is evaluated at the recovered angle, not at 2L. -/
+def resonanceWeight (a L : ℝ) :=
+  phaseWeight a (deriv (rephasedLock L)) (line (2*L))
+
+theorem resonance_real_zero (a : ℝ) {L : ℝ} (hL : 0 < L) :
+    (resonanceWeight a L).re = 0 := by
+  have he (u : ℝ) : lockTotal L (-u) = lockTotal L u := by
+    simp [lockTotal, lockP, lockQ, mul_neg, Real.sin_neg, Real.cos_neg]
+  have hd : Differentiable ℝ (lockTotal L) := by
+    unfold lockTotal lockP lockQ
+    fun_prop
+  have h := odd_phase_weight a he hd (line (2*L))
+  have hs : 1 - line (2*L) = conj (line (2*L)) := by
+    apply Complex.ext <;> simp
+    norm_num
+  rw [hs, phaseWeight_conj] at h
+  have hr := congrArg Complex.re h
+  rw [Complex.conj_re, Complex.neg_re] at hr
+  rw [resonanceWeight, turn_preserves_profile hL]
+  linarith
+
+theorem resonance_imag (a : ℝ) {L : ℝ} (hL : 0 < L) :
+    (resonanceWeight a L).im = -L*a + Real.sin (4*L*a)/4 := by
+  have h : deriv (lockTotal L) = interiorJ (2*L) (fun _ => 2*L^2) := by
+    funext u
+    rw [lockTotal_deriv, interiorJ]
+    field_simp
+  rw [resonanceWeight, turn_preserves_profile hL, h, interior_line_im _ _ _ continuous_const]
+  let B := fun u : ℝ => L^2*u - L*Real.sin (4*L*u)/4
+  have hd (u : ℝ) : HasDerivAt B (2*L^2 * Real.sin (2*L*u)^2) u := by
+    have he := ((hasDerivAt_id' u).const_mul (L^2)).sub
+      (((((hasDerivAt_id' u).const_mul (4*L)).sin).const_mul L).div_const 4)
+    convert he using 1
+    rw [show 4*L*u = 2*(2*L*u) by ring, Real.cos_two_mul]
+    linear_combination 2*L^2 * (Real.sin_sq_add_cos_sq (2*L*u))
+  have hc : Continuous (fun u : ℝ => 2*L^2 * Real.sin (2*L*u)^2) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+    (hc.intervalIntegrable _ _)]
+  unfold B
+  rw [mul_neg (4*L), Real.sin_neg]
+  field_simp
+  ring
+
+theorem integer_pi_resonance {L : ℝ} (hL : 0 < L) (n : ℕ)
+    (hn : L*a = (n:ℝ)*π) :
+    resonanceWeight a L = -((n:ℂ)*π)*Complex.I := by
+  have hsin : Real.sin (4*L*a) = 0 := by
+    rw [mul_assoc, hn, show 4*((n:ℝ)*π) = ((↑(4*n : ℕ) : ℝ)*π) by push_cast; ring,
+      Real.sin_nat_mul_pi]
+  apply Complex.ext
+  · rw [resonance_real_zero a hL]
+    simp
+  · rw [resonance_imag a hL, hsin, neg_mul, hn]
+    simp
+
+theorem third_cycle (m n : ℕ) (hm : 0 < m) (hn : m*(m+1) = 3*n) :
+    resonanceWeight (π/3) ((m:ℝ)*(m+1)) = -((n:ℂ)*π)*Complex.I := by
+  have he : (m:ℝ)*(m+1) = 3*(n:ℝ) := by exact_mod_cast hn
+  apply integer_pi_resonance (by positivity)
+  rw [he]
+  ring
+
+theorem ten_pi_resonance :
+    resonanceWeight (π/3) 30 = -(10*π : ℂ)*Complex.I := by
+  have h := third_cycle 5 10 (by norm_num) (by norm_num)
+  norm_num at h ⊢
+  exact h
+
+theorem third_height : height (π/3) = 3 + √3 := by
+  rw [height, c, show π/3/2 = π/6 by ring, Real.tan_pi_div_six, one_div, inv_inv]
+  nlinarith [Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
+
+theorem third_height_ne_frequency (m : ℕ) :
+    height (π/3) ≠ 2*((m:ℝ)*(m+1)) := by
+  rw [third_height]
+  have hr := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
+  have hn := Real.sqrt_nonneg (3:ℝ)
+  rcases lt_or_ge m 2 with h | h
+  · have hm : (m:ℝ) ≤ 1 := by exact_mod_cast (show m ≤ 1 by omega)
+    have hp : 0 ≤ (m:ℝ) := by positivity
+    nlinarith [show 1 < √3 by nlinarith]
+  · have hm : (2:ℝ) ≤ m := by exact_mod_cast h
+    nlinarith [show √3 < 2 by nlinarith]
+
+def cycleAngle (L : ℝ) (n : ℕ) := (n:ℝ)*π/L
+
+theorem cycle_angle_readout {L : ℝ} (hL : 0 < L) (n : ℕ) :
+    -(resonanceWeight (cycleAngle L n) L).im / L = cycleAngle L n := by
+  have h : L*cycleAngle L n = (n:ℝ)*π := by
+    rw [cycleAngle, mul_div_cancel₀ _ hL.ne']
+  rw [integer_pi_resonance hL n h]
+  simp [cycleAngle]
+
+theorem cycle_gamma_test {L : ℝ} (hL : 0 < L) (n : ℕ) (ht : 0 < t) :
+    let x := -(resonanceWeight (cycleAngle L n) L).im / L
+    x ∈ Ioo 0 π →
+    ((height x = t ∧ riemannZeta (line t) = 0) ↔
+      (L * principal t = (n:ℝ)*π ∧ C t = 0 ∧ D t = 0)) := by
+  intro x hx
+  rw [balance]
+  have he : L*x = (n:ℝ)*π := by
+    unfold x
+    rw [cycle_angle_readout hL, cycleAngle, mul_div_cancel₀ _ hL.ne']
+  constructor
+  · rintro ⟨rfl, hz⟩
+    exact ⟨by rw [inverse hx, he], hz⟩
+  · rintro ⟨h,hz⟩
+    have h' : principal t = x := mul_left_cancel₀ hL.ne' (h.trans he.symm)
+    exact ⟨by rw [← h', roundtrip ht], hz⟩
+
+#print axioms resonance_real_zero
+#print axioms resonance_imag
+#print axioms integer_pi_resonance
+#print axioms third_cycle
+#print axioms ten_pi_resonance
+#print axioms third_height
+#print axioms third_height_ne_frequency
+#print axioms cycle_angle_readout
+#print axioms cycle_gamma_test
+/-- Positive consecutive products enumerate increasingly fine harmonic grids. -/
+def cycleOrder (j : ℕ) : ℝ := ((j:ℝ)+1)*((j:ℝ)+2)
+def cycleIndex (a : ℝ) (j : ℕ) := ⌊cycleOrder j*a/π⌋₊
+def sampledAngle (a : ℝ) (j : ℕ) :=
+  -(resonanceWeight (cycleAngle (cycleOrder j) (cycleIndex a j)) (cycleOrder j)).im /
+    cycleOrder j
+
+theorem order_pos (j : ℕ) : 0 < cycleOrder j := by unfold cycleOrder; positivity
+
+theorem sampled_bounds (ha : 0 < a) (j : ℕ) :
+    a - π / cycleOrder j ≤ sampledAngle a j ∧ sampledAngle a j ≤ a := by
+  have hp := order_pos j
+  have h₁ := Nat.floor_le (show 0 ≤ cycleOrder j*a/π by positivity)
+  have h₂ := Nat.lt_floor_add_one (cycleOrder j*a/π)
+  rw [sampledAngle, cycle_angle_readout hp, cycleAngle, cycleIndex]
+  rw [le_div_iff₀ Real.pi_pos] at h₁
+  rw [div_lt_iff₀ Real.pi_pos] at h₂
+  constructor
+  · rw [le_div_iff₀ hp, sub_mul, div_mul_cancel₀ _ hp.ne']
+    linarith
+  · rw [div_le_iff₀ hp]
+    linarith
+
+theorem sampled_angle_limit (ha : 0 < a) :
+    Tendsto (sampledAngle a) atTop (𝓝 a) := by
+  have hL : Tendsto cycleOrder atTop atTop := by
+    refine tendsto_atTop_mono ?_ (show Tendsto (fun j : ℕ => (j:ℝ)) atTop atTop from tendsto_natCast_atTop_atTop)
+    intro j
+    unfold cycleOrder
+    nlinarith [Nat.cast_nonneg (α := ℝ) j]
+  have hl : Tendsto (fun j => a - π / cycleOrder j) atTop (𝓝 a) := by
+    simpa using (tendsto_const_nhds (x := a)).sub
+      ((tendsto_const_nhds (x := π)).div_atTop hL)
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hl tendsto_const_nhds
+    (fun j => (sampled_bounds ha j).1) (fun j => (sampled_bounds ha j).2)
+
+theorem sampled_height_limit (ha : a ∈ Ioo 0 π) :
+    Tendsto (fun j => height (sampledAngle a j)) atTop (𝓝 (height a)) := by
+  have hs := (Real.sin_pos_of_pos_of_lt_pi (show 0 < a/2 by linarith [ha.1])
+    (by linarith [ha.2, Real.pi_pos])).ne'
+  have hc : ContinuousAt c a := by
+    have he : c = fun x => Real.cos (x/2) / Real.sin (x/2) := by
+      funext x
+      rw [c, Real.tan_eq_sin_div_cos, inv_div]
+    rw [he]
+    exact (Real.continuous_cos.continuousAt.comp (continuousAt_id.div_const 2)).div
+      (Real.continuous_sin.continuousAt.comp (continuousAt_id.div_const 2)) hs
+  exact (hc.mul (hc.add continuousAt_const)).tendsto.comp (sampled_angle_limit ha.1)
+
+theorem cycle_zero_limit_iff (ht : 0 < t) :
+    Tendsto (fun j => riemannZeta (line (height (sampledAngle (principal t) j))))
+      atTop (𝓝 0) ↔ riemannZeta (line t) = 0 := by
+  have hh := sampled_height_limit (principal_mem ht)
+  rw [roundtrip ht] at hh
+  have hl : Continuous line := by unfold line; fun_prop
+  have hn : line t ≠ 1 := by
+    intro h
+    have hr := congrArg Complex.re h
+    rw [line_re, Complex.one_re] at hr
+    norm_num at hr
+  have hz : Tendsto (fun j => riemannZeta (line (height (sampledAngle (principal t) j))))
+      atTop (𝓝 (riemannZeta (line t))) :=
+    (differentiableAt_riemannZeta hn).continuousAt.tendsto.comp (hl.continuousAt.tendsto.comp hh)
+  exact ⟨fun h => tendsto_nhds_unique hz h, fun h => by rwa [h] at hz⟩
+
+#print axioms sampled_bounds
+#print axioms sampled_angle_limit
+#print axioms sampled_height_limit
+#print axioms cycle_zero_limit_iff
+theorem cycle_mid_angle (L : ℝ) (hL : 0 < L) (n : ℕ) :
+    (cycleAngle L n + cycleAngle L (n+1))/2 = cycleAngle (2*L) (2*n+1) := by
+  unfold cycleAngle
+  push_cast
+  field_simp
+  ring
+
+#print axioms cycle_mid_angle
 end Theorem11

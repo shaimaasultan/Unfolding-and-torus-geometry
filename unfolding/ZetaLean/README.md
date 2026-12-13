@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 161 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 200 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -267,4 +267,16 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Spatial and spectral determinant transfer
 
-[Transfer identity and counterexample](DeterminantTransfer.md) explains why the signed Gaussian at levels 4 and 5 has zero spatial determinant and negative spectral determinant in the whole-line model. Lean verifies the transfer algebra, finite pair expansion, sign criterion and perturbation bound. The infinite-spectrum sign proof is written separately. The [numerical check](check_transfer.py) compares three ways of computing the determinant. The full file passed with 161 axiom reports and no warnings.
+[Transfer identity and counterexample](DeterminantTransfer.md) explains why the signed Gaussian at levels 4 and 5 has zero spatial determinant and negative spectral determinant in the whole-line model. Lean verifies the transfer algebra, finite pair expansion, sign criterion and perturbation bound. The infinite-spectrum sign proof is written separately. The [numerical check](check_transfer.py) compares three ways of computing the determinant. This stage brought the total to 161 axiom reports.
+
+## Interior weighted moments
+
+[Finite-window analysis](InteriorMoments.md) constructs a signed normalization giving Pf = Re at every finite cutoff, independently of the heights. The coefficient that cancels the spectral columns removes the derivative signal and differs from the spatial coefficient. The note includes a separate written proof of nonconvergence for the raw cutoffs of this example. The [numerical check](check_interior.py) compares two profiles. This stage brought the total to 175 axiom reports.
+
+## Phase reconciliation on the 2a-lattice
+
+[Relative quarter-turn and spectral information](PhaseReconciliation.md) shows how a shift at level 2L rewrites the matched sum as a calibrated difference. It preserves the original spectral response. The cancelled difference alone carries no signal. The note includes a written classification of compatible relative shifts and a [numerical check](check_quarter_turn.py). This stage brought the total to 186 axiom reports.
+
+## Integer pi resonance and height selection
+
+[Integer cycles and the half-angle map](IntegerPiCycles.md) derives $W_L(a)=-in\pi$ when $La=n\pi$, including the exact $-10\pi i$ example. Lean proves that the recovered angles approximate any principal angle and that the resulting zeta values converge to zero exactly at critical-line zero heights. Selecting a height still requires a zeta test. The [grid search](check_integer_cycles.py) produced [14 numerical candidates](cycle_candidates.csv) between heights 10 and 65 without a list of known zeros. The full file includes 200 axiom reports.
