@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 121 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 130 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -251,4 +251,8 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Testing the complete remainder with the derivative weight
 
-[Contour reflection, paired zeros and cancellation](XiCancellation.md) tests the exponential in (5.1) and (5.3) with the completed xi function. The earlier conditional cancellation proofs still pass. The new interpolation theorem forces every coefficient to vanish if the full complex reflection, interpolation and summation assumptions hold. Cancellation with nonzero spectral data remains open. See the [numerical check](check_zero_pairs.py). The full file passed with 121 axiom reports and no warnings.
+[Contour reflection, paired zeros and cancellation](XiCancellation.md) tests the exponential in (5.1) and (5.3) with the completed xi function. The earlier conditional cancellation proofs still pass. The new interpolation theorem forces every coefficient to vanish if the full complex reflection, interpolation and summation assumptions hold. Cancellation with nonzero spectral data remains open. See the [numerical check](check_zero_pairs.py). This stage brought the total to 121 axiom reports.
+
+## Collective cancellation at fixed a
+
+[Phase constraints on symmetric spectral cutoffs](CollectiveCancellation.md) separates complex cancellation from the real first-refinement test. The proofs cover finite sums and their pointwise limits when they exist. The [fixed-scale experiment](check_collective.py) tests up to 20 pairs. Establishing convergence and cancellation for the actual remainder remains open. Lean passed with 130 axiom reports and no warnings.

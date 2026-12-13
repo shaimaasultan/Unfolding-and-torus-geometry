@@ -2076,4 +2076,140 @@ theorem xi_interpolation_cancel {ι : Type} (a : ℝ) (he : ∀ u, F (-u) = F u)
 #print axioms xi_zero_reflected
 #print axioms xi_remainder_test
 #print axioms xi_interpolation_cancel
+/-! Collective phase under the involution ρ ↦ 1 - conj ρ.
+Each cutoff may contain repetitions. No reordering of limits is needed. -/
+theorem phaseWeight_conj (a : ℝ) (F : ℝ → ℝ) (s : ℂ) :
+    phaseWeight a F (conj s) = conj (phaseWeight a F s) := by
+  have h (u : ℝ) : (F u : ℂ) * phaseWave (conj s) u =
+      conj ((F u : ℂ) * phaseWave s u) := by
+    unfold phaseWave
+    rw [map_mul, ← Complex.exp_conj]
+    simp [map_ofNat]
+  unfold phaseWeight
+  simp_rw [h]
+  unfold intervalIntegral
+  rw [map_sub, ← integral_conj, ← integral_conj]
+
+def spatialPhase (x : ℝ) := Complex.exp ((x:ℂ)*Complex.I)
+
+theorem zeroWave_partner (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) (ρ : ℂ) (x : ℝ) :
+    zeroWave a F (1-conj ρ) x = -spatialPhase x * conj (zeroWave a F ρ x) := by
+  unfold zeroWave spatialPhase
+  rw [odd_phase_weight a he hd, phaseWeight_conj, map_mul, ← Complex.exp_conj,
+    map_mul, map_mul, Complex.conj_I, Complex.conj_ofReal,
+    show Complex.I*(1-conj ρ)*(x:ℂ) =
+      (x:ℂ)*Complex.I + -Complex.I*conj ρ*(x:ℂ) by ring, Complex.exp_add]
+  ring
+
+def spectralCut (a : ℝ) (F : ℝ → ℝ) {n : ℕ} (ρ : Fin n → ℂ) (x : ℝ) :=
+  ∑ j, zeroWave a F (ρ j) x
+
+theorem spectralCut_phase (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) {n : ℕ} (ρ : Fin n → ℂ)
+    (p : Equiv.Perm (Fin n)) (hp : ∀ j, ρ (p j) = 1-conj (ρ j)) (x : ℝ) :
+    spectralCut a F ρ x = -spatialPhase x * conj (spectralCut a F ρ x) := by
+  unfold spectralCut
+  calc
+    _ = ∑ j, zeroWave a F (ρ (p j)) x :=
+      (Equiv.sum_comp p (fun j => zeroWave a F (ρ j) x)).symm
+    _ = _ := by
+      simp_rw [hp, zeroWave_partner a he hd]
+      rw [map_sum, Finset.mul_sum]
+
+/-- Each cutoff uses the same permutation for all spatial inputs. -/
+theorem spectrum_limit_phase (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) {count : ℕ → ℕ} (ρ : ∀ k, Fin (count k) → ℂ)
+    (p : ∀ k, Equiv.Perm (Fin (count k))) (hp : ∀ k j, ρ k (p k j) = 1-conj (ρ k j))
+    (x : ℝ) (z : ℂ) (hz : Tendsto (fun k => spectralCut a F (ρ k) x) atTop (𝓝 z)) :
+    z = -spatialPhase x * conj z := by
+  have ht := (Complex.continuous_conj.continuousAt.tendsto.comp hz).const_mul
+    (-spatialPhase x)
+  have hh : (fun k => spectralCut a F (ρ k) x) =
+      fun k => -spatialPhase x * conj (spectralCut a F (ρ k) x) :=
+    funext fun k => spectralCut_phase a he hd (ρ k) (p k) (hp k) x
+  exact tendsto_nhds_unique hz (by rw [hh]; exact ht)
+
+theorem spatialPhase_separate (u : ℝ) (hu : Real.sin u ≠ 0) :
+    spatialPhase (1/2+u) ≠ spatialPhase (1/2-u) := by
+  intro h
+  unfold spatialPhase at h
+  rw [Complex.ofReal_add, Complex.ofReal_sub, add_mul, sub_mul, sub_eq_add_neg,
+    Complex.exp_add, Complex.exp_add, mul_right_inj' (Complex.exp_ne_zero _)] at h
+  have hi := congrArg Complex.im h
+  rw [← neg_mul, ← Complex.ofReal_neg, Complex.exp_ofReal_mul_I_im,
+    Complex.exp_ofReal_mul_I_im, Real.sin_neg] at hi
+  apply hu
+  linarith
+
+theorem collective_balance_iff (u : ℝ) (hu : Real.sin u ≠ 0) (z w : ℂ)
+    (hz : z = -spatialPhase (1/2+u) * conj z)
+    (hw : w = -spatialPhase (1/2-u) * conj w) :
+    z = w ↔ z = 0 ∧ w = 0 := by
+  constructor
+  · intro h
+    subst w
+    have h0 : (-spatialPhase (1/2+u) - -spatialPhase (1/2-u)) * conj z = 0 := by
+      rw [sub_mul, ← hz, ← hw, sub_self]
+    have hne := sub_ne_zero.mpr (neg_injective.ne (spatialPhase_separate u hu))
+    have hc := (mul_eq_zero.mp h0).resolve_left hne
+    have hzero : z = 0 := by simpa using hc
+    exact ⟨hzero, hzero⟩
+  · rintro ⟨rfl, rfl⟩
+    rfl
+
+/-- A symmetric A makes complex remainder balance equivalent to two
+    collective zeros, without any spectral interpolation hypothesis. -/
+theorem collective_remainder_iff (a : ℝ) (he : ∀ u, F (-u) = F u)
+    (hd : Differentiable ℝ F) {count : ℕ → ℕ} (ρ : ∀ k, Fin (count k) → ℂ)
+    (p : ∀ k, Equiv.Perm (Fin (count k))) (hp : ∀ k j, ρ k (p k j) = 1-conj (ρ k j))
+    (A M : ℝ → ℂ) (u : ℝ) (hu : Real.sin u ≠ 0)
+    (ha : A (1/2+u) = A (1/2-u))
+    (hl : ∀ x : ℝ, Tendsto (fun k => spectralCut a F (ρ k) x) atTop (𝓝 (A x - M x))) :
+    M (1/2+u) = M (1/2-u) ↔ M (1/2+u) = A (1/2+u) ∧ M (1/2-u) = A (1/2-u) := by
+  have hs (x : ℝ) := spectrum_limit_phase a he hd ρ p hp x _ (hl x)
+  have h := collective_balance_iff u hu _ _ (hs (1/2+u)) (hs (1/2-u))
+  rw [ha, sub_right_inj, sub_eq_zero, sub_eq_zero] at h
+  rw [ha]
+  simpa only [eq_comm] using h
+
+#print axioms phaseWeight_conj
+#print axioms zeroWave_partner
+#print axioms spectralCut_phase
+#print axioms spectrum_limit_phase
+#print axioms spatialPhase_separate
+#print axioms collective_balance_iff
+#print axioms collective_remainder_iff
+/-- Real projection retains one degree of freedom at each sample. -/
+theorem collective_real_value (x : ℝ) (z : ℂ)
+    (hz : z = -spatialPhase x * conj z) (hx : 1 + Real.cos x ≠ 0) :
+    z.re = -(Real.sin x * z.im) / (1 + Real.cos x) := by
+  have h := congrArg Complex.re hz
+  rw [spatialPhase, neg_mul, Complex.neg_re, Complex.mul_re, Complex.conj_re,
+    Complex.conj_im, Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im] at h
+  rw [eq_div_iff hx]
+  linarith
+
+/-- Use the earlier first-refinement theorem for a real remainder only.
+    The phase condition can come from finite cuts or their paired limit. -/
+theorem collective_quarter_real {B : ℝ} (ha : 0 < a) (hm : OddMode a B rem)
+    (A : ℝ → ℝ) (Z : ℝ → ℂ) (j : ℤ)
+    (hz : ∀ x, Z x = -spatialPhase x * conj (Z x))
+    (hs : ∀ x, A x = (Z x).re + rem x) :
+    let u := refinedNode a (4*j+1) 2
+    let x := 1/2+u
+    let y := 1/2-u
+    A x = A y → 1 + Real.cos x ≠ 0 → 1 + Real.cos y ≠ 0 →
+    ((∀ v, oddAtHalf rem v = 0) ↔
+      Real.sin x * (Z x).im / (1 + Real.cos x) =
+      Real.sin y * (Z y).im / (1 + Real.cos y)) := by
+  intro u x y hA hx hy
+  rw [hs x, hs y, collective_real_value x _ (hz x) hx,
+    collective_real_value y _ (hz y) hy, neg_div, neg_div] at hA
+  rw [quarter_detect ha hm j]
+  change (rem x - rem y) / 2 = 0 ↔ _
+  constructor <;> intro h <;> linarith
+
+#print axioms collective_real_value
+#print axioms collective_quarter_real
 end Theorem11
