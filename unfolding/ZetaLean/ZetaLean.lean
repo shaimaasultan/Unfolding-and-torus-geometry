@@ -3485,4 +3485,1080 @@ theorem cycle_damping_unique (E : ℤ → ℝ → ℝ)
 #print axioms heat_reciprocal_standard
 #print axioms mode_exponential
 #print axioms cycle_damping_unique
+
+/-! Integer subdivision, equal pieces and the extra clock calibration. -/
+section EqualPieces
+variable {K : Type*} [Field K]
+
+def foldPieces (m : ℕ) (F : K → K) (x : K) := F (x / m) ^ m
+
+theorem fold_mn (F : K → K) (m n : ℕ) :
+    foldPieces m (foldPieces n F) = foldPieces (m*n) F := by
+  funext x
+  simp only [foldPieces, Nat.cast_mul, div_div, ← pow_mul]
+  rw [Nat.mul_comm n m]
+
+theorem adjacent_fixed (F : K → K) (x : K)
+    (h : ∀ m : ℕ, 0 < m → foldPieces m F x = foldPieces (m+1) F x)
+    (m : ℕ) (hm : 0 < m) : foldPieces m F x = F x := by
+  induction m, hm using Nat.le_induction with
+  | base => simp [foldPieces]
+  | succ n hn ih => exact (h n hn).symm.trans ih
+
+theorem integer_blocks [CharZero K] (F : K → K) (x : K) (m : ℕ) (hm : 0 < m)
+    (h : foldPieces m F ((m:K)*x) = F ((m:K)*x)) :
+    F ((m:K)*x) = F x ^ m := by
+  have hn : (m:K) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  simpa only [foldPieces, mul_div_cancel_left₀ _ hn] using h.symm
+end EqualPieces
+
+def timeAdjacent (E : ℝ → ℝ) : Prop :=
+  ∀ x, 0 ≤ x → ∀ m : ℕ, 0 < m → foldPieces m E x = foldPieces (m+1) E x
+
+theorem time_from_adjacent (E : ℝ → ℝ) (hc : ContinuousOn E (Ici 0))
+    (h0 : E 0 = 1) (ha : timeAdjacent E) (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    E (x+y) = E x * E y := by
+  have h (m : ℕ) (u : ℝ) (hu : 0 ≤ u) : E (m*u) = E u ^ m := by
+    by_cases hm : 0 < m
+    · exact integer_blocks E u m hm (adjacent_fixed E _ (ha _ (by positivity)) m hm)
+    · simp [show m = 0 by omega, h0]
+  let q (z : ℝ) (n : ℕ) := (⌊z*n⌋₊:ℝ)/n
+  have hq (z : ℝ) (hz : 0 ≤ z) : Tendsto (q z) atTop (𝓝 z) :=
+    (tendsto_nat_floor_mul_div_atTop hz).comp tendsto_natCast_atTop_atTop
+  have ht {z : ℝ} (hz : 0 ≤ z) {f : ℕ → ℝ} (hf : Tendsto f atTop (𝓝 z))
+      (hp : ∀ n, 0 ≤ f n) : Tendsto (fun n => E (f n)) atTop (𝓝 (E z)) :=
+    (hc z hz).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨hf, Eventually.of_forall hp⟩)
+  have hp (z : ℝ) (n : ℕ) : 0 ≤ q z n := by unfold q; positivity
+  have hl := ht (add_nonneg hx hy) ((hq x hx).add (hq y hy))
+    (fun n => add_nonneg (hp x n) (hp y n))
+  have hr := (ht hx (hq x hx) (hp x)).mul (ht hy (hq y hy) (hp y))
+  apply tendsto_nhds_unique hl
+  apply hr.congr
+  intro n
+  have e (m l : ℕ) : E (m*(1/(n:ℝ))) * E (l*(1/(n:ℝ))) =
+      E (m*(1/(n:ℝ)) + l*(1/(n:ℝ))) := by
+    rw [← add_mul, ← Nat.cast_add, h _ _ (by positivity), h _ _ (by positivity),
+      h _ _ (by positivity), pow_add]
+  simpa [q, mul_one_div] using e ⌊x*n⌋₊ ⌊y*n⌋₊
+
+def spectralAdjacent (W : ℂ → ℂ) : Prop :=
+  ∀ z, ∀ m : ℕ, 0 < m → foldPieces m W z = foldPieces (m+1) W z
+
+theorem spectral_from_adjacent (W : ℂ → ℂ) (h0 : W 0 = 1)
+    (ha : spectralAdjacent W) {d : ℂ} (hd : HasDerivAt W d 0) (s t : ℂ) :
+    W (s+t) = W s * W t := by
+  have he (z : ℂ) : W z = Complex.exp (z*d) := by
+    by_cases hz : z = 0
+    · simp [hz,h0]
+    have hv : Tendsto (fun n : ℕ => z / n) atTop (𝓝[≠] (0:ℂ)) := by
+      refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+      · simpa [Function.comp_def, div_eq_mul_inv] using
+          ((Complex.continuous_ofReal.tendsto 0).comp tendsto_one_div_atTop_nhds_zero_nat).const_mul z
+      · filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+        exact div_ne_zero hz (Nat.cast_ne_zero.mpr hn.ne')
+    have hg : Tendsto (fun n : ℕ => (n:ℂ)*(W (z/n)-1)) atTop (𝓝 (z*d)) := by
+      apply ((hd.tendsto_slope_zero.comp hv).const_mul z).congr'
+      filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+      simp only [Function.comp_apply, zero_add, h0, smul_eq_mul]
+      field_simp
+    have hl := Complex.tendsto_one_add_pow_exp_of_tendsto (g := fun n => W (z/n)-1) hg
+    refine tendsto_nhds_unique (show Tendsto (fun _ : ℕ => W z) atTop (𝓝 (W z)) from tendsto_const_nhds) ?_
+    apply hl.congr'
+    filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+    simpa [foldPieces, add_comm] using adjacent_fixed W z (ha z) n hn
+  rw [he, he s, he t, add_mul, Complex.exp_add]
+
+
+/-- One centered second difference applied to a squared phase displacement. -/
+def squareResponse (u h : ℝ) := (u-h)^2 - 2*u^2 + (u+h)^2
+
+theorem square_response (u h : ℝ) : squareResponse u h = 2*h^2 := by
+  unfold squareResponse
+  ring
+
+theorem clock_from_cells {m h c : ℝ} (hm : m ≠ 0) (hh : h ≠ 0) (u : ℝ) :
+    c * squareResponse u (h/m) = squareResponse u h ↔ c = m^2 := by
+  rw [square_response, square_response]
+  field_simp
+
+
+theorem clock_mn (m n : ℝ) : (m*n)^2 = m^2*n^2 := mul_pow m n 2
+
+theorem linear_clock_also_composes :
+    (∀ m n : ℕ, ((m*n:ℕ):ℝ) = (m:ℝ)*n) ∧ (2:ℝ) ≠ 2^2 := by
+  exact ⟨fun m n => Nat.cast_mul m n, by norm_num⟩
+
+theorem fold_path_insufficient :
+    (∀ m n : ℕ, foldPieces m (foldPieces n (fun x : ℝ => 1/(1+x^2))) =
+      foldPieces (m*n) (fun x : ℝ => 1/(1+x^2))) ∧
+    1/(1+(1+1:ℝ)^2) ≠ (1/(1+(1:ℝ)^2))*(1/(1+1^2)) := by
+  exact ⟨fun m n => fold_mn _ m n, by norm_num⟩
+
+/-- Nested subdivisions of the actual angular lattice. -/
+theorem nested_nodes (a : ℝ) (i : ℤ) (m n : ℕ) :
+    refinedNode a i m / (n:ℝ) = refinedNode a i (m*n) := by
+  simp only [refinedNode, div_div, Nat.cast_mul, mul_assoc]
+
+theorem embedded_node (a : ℝ) (i : ℤ) (m n : ℕ) (hn : 0 < n) :
+    refinedNode a (i*n) (m*n) = refinedNode a i m := by
+  rw [← nested_nodes]
+  unfold refinedNode
+  push_cast
+  have he : (n:ℝ) ≠ 0 := by positivity
+  rw [mul_right_comm (i:ℝ) (n:ℝ), mul_div_right_comm, mul_div_cancel_right₀ _ he]
+
+/-- Start at level two. Squares and cubes together avoid choosing a complex root. -/
+theorem first_from_two {K : Type*} [Field K] [CharZero K] (F : K → K) (x : K)
+    (ha : ∀ y ∈ ({(2:K)*x, (3:K)*x} : Set K),
+      ∀ m : ℕ, 2 ≤ m → foldPieces m F y = foldPieces (m+1) F y) :
+    foldPieces 1 F x = foldPieces 2 F x := by
+  have h (r : ℕ) (hr : r = 2 ∨ r = 3) :
+      F x ^ r = (foldPieces 2 F x)^r := by
+    have hy : (r:K)*x ∈ ({(2:K)*x, (3:K)*x} : Set K) := by
+      rcases hr with rfl | rfl <;> simp
+    have hstep := ha _ hy
+    have he : foldPieces r F ((r:K)*x) = foldPieces (r*2) F ((r:K)*x) := by
+      rcases hr with rfl | rfl
+      · exact (hstep 2 le_rfl).trans (hstep 3 (by decide))
+      · exact (hstep 3 (by decide)).trans ((hstep 4 (by decide)).trans (hstep 5 (by decide)))
+    have hn : (r:K) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    rw [← fold_mn] at he
+    simpa only [foldPieces, mul_div_cancel_left₀ _ hn] using he
+  have h2 := h 2 (Or.inl rfl)
+  have h3 := h 3 (Or.inr rfl)
+  rw [show foldPieces 1 F x = F x by simp [foldPieces]]
+  by_cases hx : F x = 0
+  · rw [hx] at h2 ⊢
+    exact (sq_eq_zero_iff.mp (by simpa using h2.symm)).symm
+  · apply mul_left_cancel₀ (pow_ne_zero 2 hx)
+    rw [← pow_succ, h2, ← pow_succ, h3]
+
+theorem time_from_two (E : ℝ → ℝ)
+    (h : ∀ x, 0 ≤ x → ∀ m : ℕ, 2 ≤ m →
+      foldPieces m E x = foldPieces (m+1) E x) : timeAdjacent E := by
+  intro x hx m hm
+  by_cases he : m = 1
+  · subst m
+    apply first_from_two
+    intro y hy
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+    rcases hy with rfl | rfl <;> exact h _ (by positivity)
+  · exact h x hx m (by omega)
+
+theorem spectral_from_two (W : ℂ → ℂ)
+    (h : ∀ z, ∀ m : ℕ, 2 ≤ m → foldPieces m W z = foldPieces (m+1) W z) :
+    spectralAdjacent W := by
+  intro z m hm
+  by_cases he : m = 1
+  · subst m
+    exact first_from_two W z (fun y _ => h y)
+  · exact h z m (by omega)
+
+/-- Exact transfer of a nonzero signed spatial row to two fold totals.
+The weighted cancellation is an independent hypothesis. -/
+def rowTransfer {K : Type*} [Field K] (F : K → K) (x : K) : Prop :=
+  ∀ m : ℕ, 2 ≤ m → ∃ p q : K, p ≠ 0 ∧ p+q = 0 ∧
+    p*foldPieces m F x + q*foldPieces (m+1) F x = 0
+
+theorem row_transfer_iff {K : Type*} [Field K] (F : K → K) (x : K) :
+    rowTransfer F x ↔ ∀ m : ℕ, 2 ≤ m → foldPieces m F x = foldPieces (m+1) F x := by
+  constructor
+  · intro h m hm
+    obtain ⟨p,q,hp,he,hb⟩ := h m hm
+    apply mul_left_cancel₀ hp
+    linear_combination hb - foldPieces (m+1) F x * he
+  · intro h m hm
+    exact ⟨1,-1,one_ne_zero,by ring,by rw [h m hm]; ring⟩
+
+theorem spatial_without_transfer :
+    (1:ℝ)+(-1)=0 ∧ ¬ rowTransfer (fun x : ℝ => 1/(1+x^2)) 2 := by
+  refine ⟨by norm_num, fun h => ?_⟩
+  have he := (row_transfer_iff _ _).mp h 2 (by norm_num)
+  norm_num [foldPieces] at he
+
+theorem lattice_clock (ha : 0 < a) (m : ℕ) (hm : 0 < m) (x c : ℝ) :
+    c * squareResponse (phase2 a x)
+        (phase2 a (x+1/(2*a*m)) - phase2 a x) =
+      squareResponse (phase2 a x) 1 ↔ c = (m:ℝ)^2 := by
+  rw [phase_grid_shift ha, add_sub_cancel_left]
+  exact clock_from_cells (by positivity) one_ne_zero _
+
+theorem mellin_from_rows {x : ℝ} (hx : 0 < x) (W : ℂ → ℂ) (hw : W 0 = 1)
+    (ha : ∀ z, rowTransfer W z) (hd : ∃ d : ℝ, HasDerivAt W (d:ℂ) 0)
+    (hr : ∀ s, W s * W (1-s) = (↑(√x) : ℂ)) (s : ℂ) :
+    W s / (x:ℂ) = (x:ℂ) ^ (s/2-1) := by
+  apply mellin_weight_unique hx W hw _ hd hr s
+  obtain ⟨d,h⟩ := hd
+  exact spectral_from_adjacent W hw (spectral_from_two W (fun z => (row_transfer_iff W z).mp (ha z))) h
+
+theorem damping_from_rows (E : ℤ → ℝ → ℝ)
+    (hc : ∀ k, ContinuousOn (E k) (Ici 0))
+    (hp : ∀ k x, 0 ≤ x → 0 < E k x)
+    (hz : ∀ k, E k 0 = 1) (ha : ∀ k x, 0 ≤ x → rowTransfer (E k) x)
+    (hd : E 1 1 < 1) (hzero : E 0 1 = 1)
+    (clock : ℤ → ℝ)
+    (hcal : ∀ m : ℤ, m ≠ 0 →
+      clock m * squareResponse 0 (1/(m:ℝ)) = squareResponse 0 1)
+    (hmode : ∀ m k : ℤ, m ≠ 0 → E (m*k) 1 = E k (clock m))
+    (hr : reciprocalHeat (fun x => ∑' k, E k x))
+    (k : ℤ) (t : ℝ) (ht : 0 ≤ t) :
+    E k t = Real.exp (-π * (k:ℝ)^2 * t) := by
+  refine cycle_damping_unique E hc hp ?_ hd ?_ hr k t ht
+  · intro i
+    exact time_from_adjacent _ (hc i) (hz i)
+      (time_from_two _ (fun x hx => (row_transfer_iff _ _).mp (ha i x hx)))
+  · intro m i
+    by_cases hm : m = 0
+    · simp [hm, hzero, hz]
+    have he : clock m = (m:ℝ)^2 :=
+      (clock_from_cells (by exact_mod_cast hm) one_ne_zero 0).mp (hcal m hm)
+    rw [hmode m i hm, he]
+
+#print axioms fold_mn
+#print axioms adjacent_fixed
+#print axioms integer_blocks
+#print axioms time_from_adjacent
+#print axioms spectral_from_adjacent
+#print axioms square_response
+#print axioms clock_from_cells
+#print axioms clock_mn
+#print axioms linear_clock_also_composes
+#print axioms fold_path_insufficient
+#print axioms nested_nodes
+#print axioms embedded_node
+#print axioms first_from_two
+#print axioms time_from_two
+#print axioms spectral_from_two
+#print axioms row_transfer_iff
+#print axioms spatial_without_transfer
+#print axioms lattice_clock
+#print axioms mellin_from_rows
+#print axioms damping_from_rows
+
+/-! Level 6 with half-angle π/4 and constant taper. -/
+def sixJ := cellPrimitive (π/2) 6 (fun _ => 1)
+def sixK (u : ℝ) := -deriv sixJ u / 2
+def sixP (u : ℝ) := -(Real.cos u ^ 2 * Real.cos (6*u))/2
+def sixQ (u : ℝ) := sixK u - sixP u
+
+theorem six_half : c (π/2) = 1 ∧ height (π/2) = 2 := by
+  have h : c (π/2) = 1 := by
+    rw [c, show π/2/2 = π/4 by ring, Real.tan_pi_div_four, inv_one]
+  rw [height,h]
+  norm_num
+
+theorem six_primitive (u : ℝ) :
+    sixJ u = Real.sin (4*u)/24 + Real.sin (6*u)/12 + Real.sin (8*u)/24 := by
+  have e : Real.sin (4*u) + Real.sin (8*u) = 2*Real.sin (6*u)*Real.cos (2*u) := by
+    rw [Real.sin_add_sin, show (4*u+8*u)/2 = 6*u by ring,
+      show (4*u-8*u)/2 = -(2*u) by ring, Real.cos_neg]
+  rw [Real.cos_two_mul] at e
+  unfold sixJ cellPrimitive cellB
+  rw [Real.cos_pi_div_two]
+  ring_nf at e ⊢
+  linarith
+
+theorem six_profile (u : ℝ) :
+    sixK u = -(Real.cos (4*u)/12 + Real.cos (6*u)/4 + Real.cos (8*u)/6) := by
+  have h := (((((hasDerivAt_id' u).const_mul 4).sin.div_const 24).add
+    (((hasDerivAt_id' u).const_mul 6).sin.div_const 12)).add
+    (((hasDerivAt_id' u).const_mul 8).sin.div_const 24))
+  rw [sixK, funext six_primitive]
+  erw [h.deriv]
+  ring
+
+theorem six_derivative (u : ℝ) :
+    deriv sixK u = (1/3)*Real.sin (4*u) + (3/2)*Real.sin (6*u) +
+      (4/3)*Real.sin (8*u) := by
+  have h := (((((hasDerivAt_id' u).const_mul 4).cos.div_const 12).add
+    (((hasDerivAt_id' u).const_mul 6).cos.div_const 4)).add
+    (((hasDerivAt_id' u).const_mul 8).cos.div_const 6)).neg
+  rw [funext six_profile]
+  exact h.deriv.trans (by ring)
+
+theorem six_spatial (m k : ℕ) (hm : 0 < m) (hk : 6 = (k:ℝ)*m) (i j : ℤ) :
+    (∫ u in refinedNode (1/2) i m..refinedNode (1/2) j m, sixP u + sixQ u) = 0 := by
+  have hd (u : ℝ) : HasDerivAt (fun _ : ℝ => (1:ℝ)) 0 u := hasDerivAt_const u _
+  have he (u : ℝ) : sixP u + sixQ u =
+      -(cellB (π/2) u * cellEnvelope (π/2) 6 (fun _ => 1) (fun _ => 0) u)/2 := by
+    rw [sixQ, sixK, sixJ, (cell_derivative (π/2) 6 _ (fun _ => 0) (by norm_num) hd u).deriv]
+    ring
+  simp_rw [he]
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_neg,
+    cell_integral _ _ _ _ (by norm_num) hd continuous_const i j m k hm hk]
+  norm_num
+
+def sixMass (b : ℝ) := ∫ u in (0:ℝ)..b, sixP u
+
+theorem six_mass (b : ℝ) : sixMass b =
+    -(Real.sin (4*b)/32 + Real.sin (6*b)/24 + Real.sin (8*b)/64) := by
+  let A := fun u : ℝ => Real.sin (4*u)/32 + Real.sin (6*u)/24 + Real.sin (8*u)/64
+  have hd (u : ℝ) : HasDerivAt A (-sixP u) u := by
+    have h := (((((hasDerivAt_id' u).const_mul 4).sin.div_const 32).add
+      (((hasDerivAt_id' u).const_mul 6).sin.div_const 24)).add
+      (((hasDerivAt_id' u).const_mul 8).sin.div_const 64))
+    have e : Real.cos (4*u) + Real.cos (8*u) = 2*Real.cos (6*u)*Real.cos (2*u) := by
+      rw [Real.cos_add_cos, show (4*u+8*u)/2 = 6*u by ring,
+        show (4*u-8*u)/2 = -(2*u) by ring, Real.cos_neg]
+    rw [Real.cos_two_mul] at e
+    convert h using 1
+    unfold sixP
+    linarith
+  have hc : Continuous (fun u => -sixP u) := by unfold sixP; fun_prop
+  have e := intervalIntegral.integral_eq_sub_of_hasDerivAt
+    (fun u _ => hd u) (hc.intervalIntegrable 0 b)
+  rw [intervalIntegral.integral_neg] at e
+  simp [A] at e
+  unfold sixMass
+  linarith
+
+theorem six_mass_values :
+    sixMass (π/2) = 0 ∧ sixMass (π/3) = √3/128 ∧ sixMass (π/6) = -√3/128 := by
+  have h (n : ℕ) : Real.sin (n*π) = 0 := Real.sin_nat_mul_pi _
+  have e : Real.sin (2*(π/3)) = √3/2 := by
+    rw [show 2*(π/3) = π-π/3 by ring, Real.sin_pi_sub, Real.sin_pi_div_three]
+  simp only [six_mass]
+  rw [show 4*(π/2) = 2*π by ring, show 6*(π/2) = 3*π by ring,
+    show 8*(π/2) = 4*π by ring, show 6*(π/3) = 2*π by ring,
+    show 4*(π/3) = π/3+π by ring, show 8*(π/3) = 2*(π/3)+2*π by ring,
+    show 4*(π/6) = 2*(π/3) by ring, show 6*(π/6) = π by ring,
+    show 8*(π/6) = π/3+π by ring, Real.sin_add_two_pi, Real.sin_add_pi,
+    Real.sin_pi_div_three, e, Real.sin_pi]
+  have h2 := h 2
+  have h3 := h 3
+  have h4 := h 4
+  push_cast at h2 h3 h4
+  rw [h2,h3,h4]
+  constructor
+  · ring
+  constructor <;> ring
+
+def sixCosInt (r : ℝ) := ∫ u in -(π/2)..π/2, Real.cos (r*u)
+def sixPair (r t : ℝ) := ∫ u in -(π/2)..π/2, Real.sin (r*u)*Real.sin (t*u)
+
+theorem six_cos_int (n : ℤ) : sixCosInt (2*n) = if n = 0 then π else 0 := by
+  by_cases h : n = 0
+  · simp [h, sixCosInt]
+  rw [if_neg h, sixCosInt]
+  have hn : (n:ℝ) ≠ 0 := by exact_mod_cast h
+  have hd (u : ℝ) : HasDerivAt (fun x : ℝ => Real.sin (2*n*x)/(2*n))
+      (Real.cos (2*n*u)) u := by
+    convert (((hasDerivAt_id' u).const_mul (2*(n:ℝ))).sin.div_const (2*n)) using 1
+    field_simp
+  have hc : Continuous (fun u : ℝ => Real.cos (2*n*u)) := by fun_prop
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+    (hc.intervalIntegrable _ _), mul_neg, Real.sin_neg,
+    show 2*(n:ℝ)*(π/2) = n*π by ring, Real.sin_int_mul_pi]
+  simp
+
+theorem six_pair (k n : ℤ) :
+    sixPair (2*k) (2*n) =
+      ((if k-n = 0 then π else 0) - (if k+n = 0 then π else 0))/2 := by
+  have h (u : ℝ) : Real.sin (2*k*u) * Real.sin (2*n*u) =
+      (Real.cos (2*((↑(k-n : ℤ)):ℝ)*u) - Real.cos (2*((↑(k+n : ℤ)):ℝ)*u))/2 := by
+    push_cast
+    rw [show 2*((k:ℝ)-n)*u = 2*k*u-2*n*u by ring,
+      show 2*((k:ℝ)+n)*u = 2*k*u+2*n*u by ring, Real.cos_sub, Real.cos_add]
+    ring
+  have hc (j : ℤ) : Continuous (fun u : ℝ => Real.cos (2*j*u)) := by fun_prop
+  unfold sixPair
+  simp_rw [h]
+  rw [intervalIntegral.integral_div, intervalIntegral.integral_sub
+    ((hc (k-n)).intervalIntegrable _ _) ((hc (k+n)).intervalIntegrable _ _),
+    ← six_cos_int, ← six_cos_int]
+  rfl
+
+def sixSignal (t : ℝ) := -(phaseWeight (π/2) (deriv sixK) (line t)).im
+
+theorem six_signal (t : ℝ) : sixSignal t =
+    (1/3)*sixPair 4 t + (3/2)*sixPair 6 t + (4/3)*sixPair 8 t := by
+  let f := fun u : ℝ => ((deriv sixK u : ℝ) : ℂ) * phaseWave (line t) u
+  have hf : Continuous f := by
+    unfold f phaseWave
+    simp_rw [six_derivative]
+    fun_prop
+  have he (u : ℝ) : Complex.imCLM (f u) = -(
+      ((1/3)*(Real.sin (4*u)*Real.sin (t*u)) + (3/2)*(Real.sin (6*u)*Real.sin (t*u))) +
+      (4/3)*(Real.sin (8*u)*Real.sin (t*u))) := by
+    have hi : (phaseWave (line t) u).im = -Real.sin (t*u) := by
+      rw [phaseWave, show (1/2-line t)*(u:ℂ) = ((↑(-(t*u)) : ℂ)*Complex.I) by
+        unfold line
+        push_cast
+        ring, Complex.exp_ofReal_mul_I_im, Real.sin_neg]
+    change (((deriv sixK u : ℝ) : ℂ) * phaseWave (line t) u).im = _
+    rw [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hi, six_derivative]
+    ring
+  change -Complex.imCLM (∫ u in -(π/2)..π/2, f u) = _
+  rw [← Complex.imCLM.intervalIntegral_comp_comm (hf.intervalIntegrable _ _)]
+  simp_rw [he]
+  rw [intervalIntegral.integral_neg, neg_neg, intervalIntegral.integral_add,
+    intervalIntegral.integral_add, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  · rfl
+  all_goals apply Continuous.intervalIntegrable; fun_prop
+
+theorem six_signal_even (n : ℤ) : sixSignal (2*n) =
+    (1/3)*sixPair (2*(2:ℤ)) (2*n) + (3/2)*sixPair (2*(3:ℤ)) (2*n) +
+      (4/3)*sixPair (2*(4:ℤ)) (2*n) := by
+  rw [six_signal]
+  norm_num
+
+theorem six_signal_values :
+    sixSignal 2 = 0 ∧ sixSignal 4 = π/6 ∧ sixSignal 6 = 3*π/4 ∧
+    sixSignal 8 = 2*π/3 ∧ sixSignal 12 = 0 := by
+  have h (n : ℤ) := six_signal_even n
+  simp_rw [six_pair] at h
+  have a := h 1
+  have b := h 2
+  have c₁ := h 3
+  have d₁ := h 4
+  have e := h 6
+  norm_num at a b c₁ d₁ e
+  exact ⟨a, b.trans (by ring), c₁.trans (by ring), d₁.trans (by ring), e⟩
+
+def sixRatio (t : ℝ) := sixSignal t / sixSignal 6
+
+theorem six_ratios :
+    sixRatio 2 = 0 ∧ sixRatio 4 = 2/9 ∧ sixRatio 6 = 1 ∧
+    sixRatio 8 = 8/9 ∧ sixRatio 12 = 0 := by
+  obtain ⟨a,b,c₁,d₁,e⟩ := six_signal_values
+  unfold sixRatio
+  rw [a,b,c₁,d₁,e]
+  have hp := Real.pi_pos
+  constructor
+  · simp
+  constructor
+  · field_simp
+    norm_num
+  constructor
+  · exact div_self (by positivity)
+  constructor
+  · field_simp
+    norm_num
+  · simp
+
+theorem six_folds :
+    foldPieces 2 sixRatio 24 = 0 ∧ foldPieces 3 sixRatio 24 = (8/9)^3 ∧
+    foldPieces 4 sixRatio 24 = 1 ∧ foldPieces 6 sixRatio 24 = (2/9)^6 := by
+  obtain ⟨_,b,c₁,d₁,e⟩ := six_ratios
+  norm_num [foldPieces,b,c₁,d₁,e]
+
+theorem six_weighted_failure :
+    sixMass (π/3)*foldPieces 3 sixRatio 24 +
+      (-sixMass (π/3))*foldPieces 4 sixRatio 24 ≠ 0 ∧ ¬rowTransfer sixRatio 24 := by
+  obtain ⟨_,h3,h4,_⟩ := six_folds
+  constructor
+  · rw [six_mass_values.2.1,h3,h4]
+    have hp : 0 < √3 := by positivity
+    linarith
+  · intro h
+    have e := (row_transfer_iff _ _).mp h 3 (by decide)
+    rw [h3,show (3:ℕ)+1 = 4 by rfl,h4] at e
+    norm_num at e
+
+/-- Normalize at resonance and measure frequency offset, so the value at zero is one. -/
+def sixOffset (t : ℝ) := sixRatio (6+t)
+
+theorem six_offset_failure :
+    sixOffset 0 = 1 ∧ foldPieces 3 sixOffset 12 = 0 ∧
+    foldPieces 6 sixOffset 12 = (8/9)^6 ∧ ¬rowTransfer sixOffset 12 := by
+  obtain ⟨_,_,c₁,d₁,_⟩ := six_ratios
+  have he := six_signal_even 5
+  simp_rw [six_pair] at he
+  norm_num at he
+  have e : sixRatio 10 = 0 := by simp [sixRatio,he]
+  have h3 : foldPieces 3 sixOffset 12 = 0 := by norm_num [foldPieces,sixOffset,e]
+  have h6 : foldPieces 6 sixOffset 12 = (8/9)^6 := by norm_num [foldPieces,sixOffset,d₁]
+  refine ⟨by simpa [sixOffset] using c₁, h3,h6,?_⟩
+  intro h
+  have ha := (row_transfer_iff _ _).mp h
+  have hb := (ha 3 (by decide)).trans ((ha 4 (by decide)).trans (ha 5 (by decide)))
+  rw [h3,show (5:ℕ)+1 = 6 by rfl,h6] at hb
+  norm_num at hb
+
+theorem six_mode_failure :
+    sixRatio (2*2*1) ≠ sixRatio (2*2^2) ∧
+    sixOffset (2*1*1) ≠ sixOffset (1*2^2) := by
+  obtain ⟨_,b,_,d₁,_⟩ := six_ratios
+  have he := six_signal_even 5
+  simp_rw [six_pair] at he
+  norm_num at he
+  have e : sixRatio 10 = 0 := by simp [sixRatio,he]
+  norm_num [sixOffset,b,d₁,e]
+
+theorem six_phase_fixed (m : ℕ) (hm : 0 < m) (u t : ℝ) :
+    (phaseWave (line (t/m)) u)^m = phaseWave (line t) u := by
+  unfold phaseWave line
+  rw [← Complex.exp_nat_mul]
+  push_cast
+  congr 1
+  have hn : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  field_simp
+  ring
+
+theorem six_cont : Continuous sixK := by
+  rw [funext six_profile]
+  fun_prop
+
+theorem six_row (m k : ℕ) (hm : 0 < m) (hk : 6 = (k:ℝ)*m) :
+    (∫ u in (0:ℝ)..π/m, sixQ u) = -sixMass (π/m) := by
+  have hp : Continuous sixP := by unfold sixP; fun_prop
+  have hq : Continuous sixQ := six_cont.sub hp
+  have h := six_spatial m k hm hk 0 1
+  have e : refinedNode (1/2) 1 m = π/m := by
+    unfold refinedNode
+    push_cast
+    ring
+  rw [show refinedNode (1/2) 0 m = 0 by simp [refinedNode], e,
+    intervalIntegral.integral_add (hp.intervalIntegrable _ _) (hq.intervalIntegrable _ _)] at h
+  unfold sixMass
+  linarith
+
+theorem six_actual_row :
+    sixMass (π/3)*foldPieces 3 sixRatio 24 +
+    (∫ u in (0:ℝ)..π/3, sixQ u)*foldPieces 4 sixRatio 24 ≠ 0 := by
+  have h := six_row 3 2 (by decide) (by norm_num)
+  push_cast at h
+  rw [h]
+  exact six_weighted_failure.1
+
+/-- The cosine projection has a fixed sign on every first cell covering π/12.
+This statement also works for a nonnegative tapered window. -/
+theorem six_weighted_cell {b : ℝ} (hb : π/12 ≤ b)
+    (W J K : ℝ → ℝ) (hw : Continuous W) (hk : Continuous K)
+    (hn : ∀ u, 0 ≤ W u) (hp : 0 < W (π/12))
+    (hj : ∀ u, J u = W u * (Real.sin (6*u)/6))
+    (hd : ∀ u, HasDerivAt J (-2*K u) u) (hz : J b = 0) :
+    (∫ u in (0:ℝ)..b, K u * Real.cos (6*u)) < 0 := by
+  let A := fun u => K u * Real.cos (6*u)
+  let B := fun u => W u * Real.sin (6*u)^2 / 2
+  have ha : Continuous A := by unfold A; fun_prop
+  have hc : Continuous B := by unfold B; fun_prop
+  have he (u : ℝ) : HasDerivAt (fun v => -(J v * Real.cos (6*v))/2) (A u+B u) u := by
+    have h := (((hd u).mul ((hasDerivAt_id' u).const_mul 6).cos).neg).div_const 2
+    convert h using 1
+    unfold A B
+    rw [hj u]
+    ring
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => he u)
+    ((ha.add hc).intervalIntegrable 0 b)
+  have h0 : J 0 = 0 := by simp [hj]
+  simp only [hz, h0, zero_mul, neg_zero, zero_div, sub_zero] at h
+  rw [intervalIntegral.integral_add (ha.intervalIntegrable _ _) (hc.intervalIntegrable _ _)] at h
+  have hg := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
+    (f := fun _ : ℝ => (0:ℝ)) (g := B)
+    (show 0 < b by linarith [Real.pi_pos]) continuousOn_const hc.continuousOn
+    (fun u _ => div_nonneg (mul_nonneg (hn u) (sq_nonneg _)) (by norm_num))
+    ⟨π/12, ⟨by positivity, hb⟩, by
+      unfold B
+      rw [show 6*(π/12) = π/2 by ring, Real.sin_pi_div_two, one_pow, mul_one]
+      exact half_pos hp⟩
+  rw [intervalIntegral.integral_zero] at hg
+  change (∫ u in (0:ℝ)..b, A u) < 0
+  linarith
+
+theorem six_first_cell (m k : ℕ) (hm : 0 < m) (hk : 6 = (k:ℝ)*m)
+    (hb : π/12 ≤ π/m) :
+    (∫ u in (0:ℝ)..π/m, sixK u * Real.cos (6*u)) < 0 := by
+  have hd (u : ℝ) : HasDerivAt sixJ (-2*sixK u) u := by
+    have h : DifferentiableAt ℝ sixJ u := by
+      rw [funext six_primitive]
+      fun_prop
+    rw [sixK, show -2 * (-deriv sixJ u / 2) = deriv sixJ u by ring]
+    exact h.hasDerivAt
+  apply six_weighted_cell hb (fun u => Real.cos u ^ 2) sixJ sixK (by fun_prop)
+    six_cont (fun u => sq_nonneg _) _ _ hd
+  · have e : refinedNode (1/2) 1 m = π/m := by unfold refinedNode; push_cast; ring
+    rw [← e]
+    exact cell_node (π/2) 6 _ 1 m k hm hk
+  · exact pow_pos (Real.cos_pos_of_mem_Ioo
+      ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩) _
+  · intro u
+    simp [sixJ,cellPrimitive,cellB,Real.cos_pi_div_two]
+theorem six_normalized {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) :
+    normalized2 (π/2) (signedN (π/2) 6 (fun _ => 1) (fun _ => 0)) x =
+    sixK (phase2 (π/2) x) := by
+  have hp : Real.sin (π/2*x) ≠ 0 :=
+    (Real.sin_pos_of_pos_of_lt_pi (mul_pos (by positivity) hx.1)
+      (by nlinarith [hx.2, Real.pi_pos])).ne'
+  have hn : Real.sin (π/2*(1-x)) ≠ 0 :=
+    (Real.sin_pos_of_pos_of_lt_pi (mul_pos (by positivity) (sub_pos.mpr hx.2))
+      (by nlinarith [hx.1, Real.pi_pos])).ne'
+  have hd (u : ℝ) : HasDerivAt (fun _ : ℝ => (1:ℝ)) 0 u := hasDerivAt_const u _
+  rw [signedN, smoothN_product _ _ _ hp hn (by rw [Real.cos_pi_div_two]; norm_num),
+    sixK, sixJ, (cell_derivative (π/2) 6 _ (fun _ => 0) (by norm_num) hd _).deriv,
+    cellB, Real.cos_pi_div_two]
+  ring
+
+theorem six_weighted_236 :
+    (∫ u in (0:ℝ)..π/2, sixK u * Real.cos (6*u)) < 0 ∧
+    (∫ u in (0:ℝ)..π/3, sixK u * Real.cos (6*u)) < 0 ∧
+    (∫ u in (0:ℝ)..π/6, sixK u * Real.cos (6*u)) < 0 := by
+  have h2 := six_first_cell 2 3 (by decide) (by norm_num) (by push_cast; linarith [Real.pi_pos])
+  have h3 := six_first_cell 3 2 (by decide) (by norm_num) (by push_cast; linarith [Real.pi_pos])
+  have h6 := six_first_cell 6 1 (by decide) (by norm_num) (by push_cast; linarith [Real.pi_pos])
+  push_cast at h2 h3 h6
+  exact ⟨h2,h3,h6⟩
+
+#print axioms six_half
+#print axioms six_primitive
+#print axioms six_profile
+#print axioms six_derivative
+#print axioms six_spatial
+#print axioms six_mass
+#print axioms six_mass_values
+#print axioms six_cos_int
+#print axioms six_pair
+#print axioms six_signal
+#print axioms six_signal_even
+#print axioms six_signal_values
+#print axioms six_ratios
+#print axioms six_folds
+#print axioms six_weighted_failure
+#print axioms six_offset_failure
+#print axioms six_mode_failure
+#print axioms six_phase_fixed
+#print axioms six_cont
+#print axioms six_row
+#print axioms six_actual_row
+#print axioms six_weighted_cell
+#print axioms six_first_cell
+#print axioms six_normalized
+#print axioms six_weighted_236
+
+/-! Compose the centered phase at one spatial point, weighting the profile once. -/
+def insidePhase (m : ℕ) (s : ℂ) (u : ℝ) :=
+  phaseWave (1/2 + (s-1/2)/m) u ^ m
+
+theorem inside_phase_eq (m : ℕ) (hm : 0 < m) (s : ℂ) :
+    insidePhase m s = phaseWave s := by
+  funext u
+  unfold insidePhase phaseWave
+  rw [← Complex.exp_nat_mul]
+  have hn : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  congr 1
+  field_simp
+  ring
+
+theorem inside_nested (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (s : ℂ) (u : ℝ) :
+    insidePhase n (1/2 + (s-1/2)/m) u ^ m = insidePhase (m*n) s u := by
+  rw [inside_phase_eq n hn, inside_phase_eq _ (Nat.mul_pos hm hn)]
+  exact congrFun (inside_phase_eq m hm s) u
+
+def insideWeight (m : ℕ) (a : ℝ) (G : ℝ → ℝ) (s : ℂ) :=
+  ∫ u in -a..a, (G u : ℂ) * insidePhase m s u
+
+theorem inside_weight_eq (m : ℕ) (hm : 0 < m) (a : ℝ) (G : ℝ → ℝ) (s : ℂ) :
+    insideWeight m a G s = phaseWeight a G s := by
+  rw [insideWeight, inside_phase_eq m hm]
+  rfl
+
+theorem inside_shared_row (m n : ℕ) (hm : 0 < m) (hn : 0 < n)
+    (a : ℝ) (G : ℝ → ℝ) (s p q : ℂ) (h : p+q = 0) :
+    p*insideWeight m a G s + q*insideWeight n a G s = 0 := by
+  rw [inside_weight_eq m hm, inside_weight_eq n hn, ← add_mul, h, zero_mul]
+
+def insideSignal (m : ℕ) (t : ℝ) :=
+  -(insideWeight m (π/2) (deriv sixK) (line t)).im
+
+theorem inside_signal_eq (m : ℕ) (hm : 0 < m) : insideSignal m = sixSignal := by
+  funext t
+  rw [insideSignal, inside_weight_eq m hm, sixSignal]
+
+theorem inside_harmonics (m : ℕ) (hm : 0 < m) :
+    insideSignal m 4 = π/6 ∧ insideSignal m 6 = 3*π/4 ∧ insideSignal m 8 = 2*π/3 := by
+  rw [inside_signal_eq m hm]
+  exact ⟨six_signal_values.2.1, six_signal_values.2.2.1, six_signal_values.2.2.2.1⟩
+
+theorem inside_three_row (t : ℝ) :
+    sixMass (π/3)*insideSignal 3 t +
+    (∫ u in (0:ℝ)..π/3, sixQ u)*insideSignal 4 t = 0 := by
+  have h := six_row 3 2 (by decide) (by norm_num)
+  push_cast at h
+  rw [h, inside_signal_eq 3 (by decide), inside_signal_eq 4 (by decide)]
+  ring
+
+theorem inside_nontrivial :
+    sixMass (π/3)*insideSignal 3 6 = 3*π*√3/512 ∧
+    0 < sixMass (π/3)*insideSignal 3 6 := by
+  rw [six_mass_values.2.1, (inside_harmonics 3 (by decide)).2.1]
+  exact ⟨by ring, by positivity⟩
+
+def insideCell (m : ℕ) (b : ℝ) :=
+  ∫ u in (0:ℝ)..b, sixK u * (insidePhase m (line 6) u).re
+
+theorem inside_cell_eq (m : ℕ) (hm : 0 < m) (b : ℝ) :
+    insideCell m b = ∫ u in (0:ℝ)..b, sixK u * Real.cos (6*u) := by
+  have he (u : ℝ) : (phaseWave (line 6) u).re = Real.cos (6*u) := by
+    rw [phaseWave, show (1/2-line 6)*(u:ℂ) = ((↑(-(6*u)) : ℂ)*Complex.I) by
+      unfold line
+      push_cast
+      ring, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
+  rw [insideCell, inside_phase_eq m hm]
+  simp_rw [he]
+
+theorem inside_cell_negative (m : ℕ) (hm : 0 < m) :
+    insideCell m (π/2) < 0 ∧ insideCell m (π/3) < 0 ∧ insideCell m (π/6) < 0 := by
+  simp_rw [inside_cell_eq m hm]
+  exact six_weighted_236
+
+theorem inside_scaling_failure (m : ℕ) (hm : 0 < m) :
+    insideSignal m (2*2*1) ≠ insideSignal m (2*2^2) := by
+  rw [inside_signal_eq m hm]
+  norm_num
+  rw [six_signal_values.2.1, six_signal_values.2.2.2.1]
+  linarith [Real.pi_pos]
+
+theorem inside_not_multiplicative (m : ℕ) (hm : 0 < m) :
+    insideSignal m (2+2) ≠ insideSignal m 2 * insideSignal m 2 := by
+  rw [inside_signal_eq m hm, six_signal_values.1, show (2:ℝ)+2 = 4 by norm_num,
+    six_signal_values.2.1, zero_mul]
+  exact (by positivity : 0 < π/6).ne'
+
+/-- Differentiating the product requires the derivative of the phase too. -/
+theorem phased_primitive_cell (m : ℕ) (hm : 0 < m) (s : ℂ) (b : ℝ)
+    (hb : sixJ b = 0) :
+    (∫ u in (0:ℝ)..b,
+      ((sixK u : ℂ) + (s-1/2)/2 * (sixJ u : ℂ)) * insidePhase m s u) = 0 := by
+  rw [inside_phase_eq m hm]
+  have hj : Differentiable ℝ sixJ := by rw [funext six_primitive]; fun_prop
+  have hd (u : ℝ) : HasDerivAt (fun v => -((sixJ v : ℂ)*phaseWave s v)/2)
+      (((sixK u : ℂ) + (s-1/2)/2 * (sixJ u : ℂ)) * phaseWave s u) u := by
+    have hw : HasDerivAt (phaseWave s) (phaseWave s u * (1/2-s)) u := by
+      have h := (((hasDerivAt_id' u).ofReal_comp).const_mul (1/2-s)).cexp
+      simpa only [Complex.ofReal_one, mul_one, phaseWave] using h
+    have h := ((((hj u).hasDerivAt.ofReal_comp).mul hw).neg).div_const 2
+    convert h using 1
+    rw [sixK]
+    push_cast
+    ring
+  have hc : Continuous (fun u => ((sixK u : ℂ) + (s-1/2)/2 * (sixJ u : ℂ)) * phaseWave s u) := by
+    have hK := six_cont
+    have hJ := hj.continuous
+    unfold phaseWave
+    fun_prop
+  have h0 : sixJ 0 = 0 := by simp [six_primitive]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ => hd u)
+    (hc.intervalIntegrable _ _), hb, h0]
+  simp
+
+theorem phased_primitive_grid (m r k : ℕ) (hm : 0 < m) (hr : 0 < r)
+    (hk : 6 = (k:ℝ)*r) (s : ℂ) (j : ℤ) :
+    (∫ u in (0:ℝ)..refinedNode (1/2) j r,
+      ((sixK u : ℂ) + (s-1/2)/2 * (sixJ u : ℂ)) * insidePhase m s u) = 0 :=
+  phased_primitive_cell m hm s _ (cell_node (π/2) 6 _ j r k hr hk)
+
+/-- Curvature of the recombined phase at the spatial origin. -/
+def insideCurvature (m : ℕ) (t : ℝ) :=
+  -(deriv (deriv (insidePhase m (line t))) 0).re
+
+theorem inside_curvature (m : ℕ) (hm : 0 < m) (t : ℝ) :
+    insideCurvature m t = t^2 := by
+  let s := line t
+  have hd (u : ℝ) : HasDerivAt (phaseWave s) (phaseWave s u * (1/2-s)) u := by
+    have h := (((hasDerivAt_id' u).ofReal_comp).const_mul (1/2-s)).cexp
+    simpa only [Complex.ofReal_one, mul_one, phaseWave] using h
+  have h : deriv (phaseWave s) = fun u => phaseWave s u * (1/2-s) :=
+    funext (fun u => (hd u).deriv)
+  rw [insideCurvature, inside_phase_eq m hm]
+  change -(deriv (deriv (phaseWave s)) 0).re = _
+  rw [h, ((hd 0).mul_const (1/2-s)).deriv]
+  simp [phaseWave, s, line, Complex.mul_re, Complex.mul_im]
+  ring
+
+theorem inside_curvature_scale (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (r t : ℝ) :
+    insideCurvature (m*n) (r*t) = r^2 * insideCurvature m t := by
+  rw [inside_curvature _ (Nat.mul_pos hm hn), inside_curvature m hm, mul_pow]
+
+/-- Applying the previously calibrated heat rule is a separate operation. -/
+def phaseDamping (m : ℕ) (k : ℤ) (x : ℝ) :=
+  Real.exp (-(insideCurvature m (k*π)/π)*x)
+
+theorem phase_damping_eq (m : ℕ) (hm : 0 < m) (k : ℤ) (x : ℝ) :
+    phaseDamping m k x = Real.exp (-π*(k:ℝ)^2*x) := by
+  rw [phaseDamping, inside_curvature m hm]
+  congr 1
+  field_simp [Real.pi_ne_zero]
+
+theorem phase_damping_scale (m n : ℕ) (hm : 0 < m) (hn : 0 < n) (r k : ℤ) (x : ℝ) :
+    phaseDamping m (r*k) x = phaseDamping n k ((r:ℝ)^2*x) := by
+  rw [phase_damping_eq m hm, phase_damping_eq n hn]
+  push_cast
+  congr 1
+  ring
+
+theorem phase_damping_limit (m : ℕ) (hm : 0 < m) (k : ℤ) (x : ℝ) :
+    Tendsto (cycleSteps k x) atTop (𝓝 (phaseDamping m k x)) := by
+  rw [phase_damping_eq m hm]
+  exact cycle_steps_limit k x
+
+theorem phase_damping_sum (m : ℕ) (hm : 0 < m) {x : ℝ} (hx : 0 < x) :
+    HasSum (fun k : ℤ => phaseDamping m k x) (cycleHeat x) := by
+  simp_rw [phase_damping_eq m hm, cycle_heat_eq]
+  simpa using hasSum_int_evenKernel 0 hx
+
+#print axioms inside_phase_eq
+#print axioms inside_nested
+#print axioms inside_weight_eq
+#print axioms inside_shared_row
+#print axioms inside_signal_eq
+#print axioms inside_harmonics
+#print axioms inside_three_row
+#print axioms inside_nontrivial
+#print axioms inside_cell_eq
+#print axioms inside_cell_negative
+#print axioms inside_scaling_failure
+#print axioms inside_not_multiplicative
+#print axioms phased_primitive_cell
+#print axioms phased_primitive_grid
+#print axioms inside_curvature
+#print axioms inside_curvature_scale
+#print axioms phase_damping_eq
+#print axioms phase_damping_scale
+#print axioms phase_damping_limit
+#print axioms phase_damping_sum
+
+/-! The polynomial completion factor accounts for the centered correction.
+The pole-bearing completion Λ and entire ξ have different logarithmic derivatives. -/
+def poleFactor (s : ℂ) := s*(s-1)/2
+def lambdaSlope (s : ℂ) := deriv completedRiemannZeta s / completedRiemannZeta s
+def completionCorrection (s : ℂ) := poleFactor s / 2 * (xiSlope s - lambdaSlope s)
+
+theorem pole_factor_deriv (s : ℂ) : HasDerivAt poleFactor (s-1/2) s := by
+  convert (((hasDerivAt_id' s).mul ((hasDerivAt_id' s).sub_const 1)).div_const 2) using 1
+  ring
+
+theorem xi_product_deriv {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) :
+    deriv entireXi s = (s-1/2)*completedRiemannZeta s +
+      poleFactor s * deriv completedRiemannZeta s := by
+  have he : entireXi =ᶠ[𝓝 s] (fun z => poleFactor z * completedRiemannZeta z) := by
+    filter_upwards [eventually_ne_nhds h0, eventually_ne_nhds h1] with z hz hz'
+    exact entireXi_agrees hz hz'
+  rw [he.deriv_eq]
+  exact ((pole_factor_deriv s).mul (differentiableAt_completedZeta h0 h1).hasDerivAt).deriv
+
+theorem completion_correction_eq {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0) :
+    completionCorrection s = (s-1/2)/2 := by
+  have he : entireXi s = poleFactor s * completedRiemannZeta s := entireXi_agrees h0 h1
+  rw [he] at hx
+  have hp := left_ne_zero_of_mul hx
+  have hl := right_ne_zero_of_mul hx
+  rw [completionCorrection, xiSlope, lambdaSlope, xi_product_deriv h0 h1, he]
+  field_simp
+  ring
+
+theorem completion_correction_line (t : ℝ) (hx : entireXi (line t) ≠ 0) :
+    completionCorrection (line t) = Complex.I * (t:ℂ)/2 := by
+  have hn (z : ℂ) (hz : z.re ≠ 1/2) : line t ≠ z := by
+    intro h
+    exact hz (h ▸ line_re t)
+  rw [completion_correction_eq (hn 0 (by norm_num)) (hn 1 (by norm_num)) hx, line]
+  ring
+
+theorem xi_punctured_nonzero (w : ℂ) : ∀ᶠ z in 𝓝[≠] w, entireXi z ≠ 0 := by
+  rcases (entireXi_diff.analyticAt w).eventually_eq_zero_or_eventually_ne_zero with h | h
+  · have he : entireXi = (fun _ => (0:ℂ)) :=
+      AnalyticOnNhd.eq_of_eventuallyEq (fun z _ => entireXi_diff.analyticAt z)
+        (fun _ _ => analyticAt_const) h
+    have hz := (xi_endpoint_regular (s := 0) (.inl rfl)).1
+    rw [he] at hz
+    norm_num at hz
+  · exact h
+
+theorem completion_correction_limit (w : ℂ) :
+    Tendsto completionCorrection (𝓝[≠] w) (𝓝 ((w-1/2)/2)) := by
+  have hn (c : ℂ) : ∀ᶠ z in 𝓝[≠] w, z ≠ c := by
+    by_cases h : w = c
+    · subst c
+      exact self_mem_nhdsWithin
+    · exact eventually_ne_nhdsWithin h
+  have hc : Continuous (fun z : ℂ => (z-1/2)/2) := by fun_prop
+  apply (hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto.congr'
+  filter_upwards [hn 0, hn 1, xi_punctured_nonzero w] with z h0 h1 hx
+  exact (completion_correction_eq h0 h1 hx).symm
+
+theorem correction_no_residue (w : ℂ) : ResidueLimit completionCorrection w 0 := by
+  have hc : Continuous (fun z : ℂ => z-w) := by fun_prop
+  have h := (hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto.mul
+    (completion_correction_limit w)
+  simpa [ResidueLimit] using h
+
+theorem xi_simple_pole_limit {w : ℂ} (hw : entireXi w = 0) (hd : deriv entireXi w ≠ 0) :
+    ResidueLimit xiSlope w 1 := by
+  have h := quotient_limit (entireXi_diff.analyticAt w).deriv.continuousAt
+    (entireXi_diff w).hasDerivAt hw hd
+  rwa [div_self hd] at h
+
+theorem xi_only_endpoint : poleFactor 0 / 2 * xiSlope 0 ≠ ((0:ℂ)-1/2)/2 := by
+  norm_num [poleFactor]
+
+theorem completion_pole_pair {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0) :
+    xiSlope s - lambdaSlope s = 1/s + 1/(s-1) := by
+  have h := completion_correction_eq h0 h1 hx
+  rw [completionCorrection, poleFactor] at h
+  have hn := sub_ne_zero.mpr h1
+  field_simp
+  linear_combination 4*h
+
+theorem completion_split {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0)
+    (v : ℂ) :
+    poleFactor s / 2 * xiSlope s * v =
+    (s-1/2)/2 * v + poleFactor s / 2 * lambdaSlope s * v := by
+  rw [← completion_correction_eq h0 h1 hx, completionCorrection]
+  ring
+
+theorem scaled_xi_residue {w : ℂ} (hw : entireXi w = 0) (hd : deriv entireXi w ≠ 0) :
+    ResidueLimit (fun z => poleFactor z / 2 * xiSlope z) w (poleFactor w / 2) ∧
+      poleFactor w / 2 ≠ 0 := by
+  have hc : Continuous (fun z => poleFactor z / 2) := by unfold poleFactor; fun_prop
+  constructor
+  · have h := (xi_simple_pole_limit hw hd).times (hc.continuousAt (x := w))
+    simpa only [one_mul, mul_comm (xiSlope _)] using h
+  · have hn : ¬(w = 0 ∨ w = 1) := by
+      intro he
+      rw [(xi_endpoint_regular he).1] at hw
+      norm_num at hw
+    obtain ⟨h0,h1⟩ := not_or.mp hn
+    unfold poleFactor
+    exact div_ne_zero (div_ne_zero (mul_ne_zero h0 (sub_ne_zero.mpr h1))
+      (by norm_num)) (by norm_num)
+
+theorem correction_grid_from_slopes (m r k : ℕ) (hm : 0 < m) (hr : 0 < r)
+    (hk : 6 = (k:ℝ)*r) {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0)
+    (j : ℤ) :
+    (∫ u in (0:ℝ)..refinedNode (1/2) j r,
+      ((sixK u : ℂ) + completionCorrection s * (sixJ u : ℂ)) * insidePhase m s u) = 0 := by
+  rw [completion_correction_eq h0 h1 hx]
+  exact phased_primitive_grid m r k hm hr hk s j
+
+theorem six_primitive_transform (s : ℂ) :
+    phaseWeight (π/2) sixK s = -((s-1/2)/2 * phaseWeight (π/2) sixJ s) := by
+  have hj : Differentiable ℝ sixJ := by rw [funext six_primitive]; fun_prop
+  have he : deriv sixJ = fun u => -2*sixK u := by funext u; rw [sixK]; ring
+  have hc : Continuous (deriv sixJ) := by rw [he]; exact continuous_const.mul six_cont
+  have hz (u : ℝ) (h : Real.cos u = 0) : sixJ u = 0 := by
+    simp [sixJ, cellPrimitive, cellB, h, Real.cos_pi_div_two]
+  have h := phase_weight_parts (π/2) hj hc s
+  rw [hz _ Real.cos_pi_div_two, hz _ (by rw [Real.cos_neg,Real.cos_pi_div_two]),
+    Complex.ofReal_zero, zero_mul, zero_mul, sub_zero, zero_add, he] at h
+  have hf : phaseWeight (π/2) (fun u => -2*sixK u) s =
+      -2*phaseWeight (π/2) sixK s := by
+    unfold phaseWeight
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u _
+    push_cast
+    ring
+  rw [hf] at h
+  linear_combination (-1/2)*h
+
+theorem xi_only_transform_remainder {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0) :
+    phaseWeight (π/2) sixK s + poleFactor s / 2 * xiSlope s * phaseWeight (π/2) sixJ s =
+    poleFactor s / 2 * lambdaSlope s * phaseWeight (π/2) sixJ s := by
+  rw [completion_split h0 h1 hx, six_primitive_transform]
+  ring
+
+theorem six_derivative_transform (s : ℂ) :
+    phaseWeight (π/2) (deriv sixK) s =
+      -(s-1/2)^2/2 * phaseWeight (π/2) sixJ s := by
+  have hd : Differentiable ℝ sixK := by rw [funext six_profile]; fun_prop
+  have hc : Continuous (deriv sixK) := by rw [funext six_derivative]; fun_prop
+  have hz (u : ℝ) (h : Real.cos u = 0) : sixK u = 0 := by
+    rw [sixK, sixJ]
+    have e : cellB (π/2) u = 0 := by simp [cellB,h,Real.cos_pi_div_two]
+    have hd' (v : ℝ) : HasDerivAt (fun _ : ℝ => (1:ℝ)) 0 v := hasDerivAt_const v _
+    rw [(cell_derivative (π/2) 6 _ (fun _ => 0) (by norm_num) hd' u).deriv, e]
+    ring
+  rw [phase_weight_parts (π/2) hd hc, hz _ Real.cos_pi_div_two,
+    hz _ (by rw [Real.cos_neg,Real.cos_pi_div_two]), six_primitive_transform]
+  push_cast
+  ring
+
+theorem six_explicit_integrand {s : ℂ} (h0 : s ≠ 0) (h1 : s ≠ 1) (hx : entireXi s ≠ 0)
+    (x : ℂ) :
+    xiPhaseWave (π/2) sixK s x =
+    -xiSlope s * (s-1/2) * completionCorrection s *
+      phaseWeight (π/2) sixJ s * Complex.exp (Complex.I*s*x) := by
+  rw [xiPhaseWave, six_derivative_transform, completion_correction_eq h0 h1 hx]
+  ring
+
+/-- The paper's synthesis factor is retained. The derivative acts on x, not on s. -/
+theorem corrected_synthesis_mode (s x v : ℂ) :
+    let A := fun y : ℂ => xiSlope s * v * Complex.exp (Complex.I*s*y)
+    (-Complex.I/2) * deriv A x - A x/4 =
+      xiSlope s * ((s-1/2)/2 * v) * Complex.exp (Complex.I*s*x) := by
+  intro A
+  have hd : deriv A x = xiSlope s * v * (Complex.exp (Complex.I*s*x) * (Complex.I*s)) := by
+    simpa only [A, mul_one] using
+      ((((hasDerivAt_id' x).const_mul (Complex.I*s)).cexp).const_mul (xiSlope s * v)).deriv
+  rw [hd]
+  unfold A
+  linear_combination -(xiSlope s * v * Complex.exp (Complex.I*s*x) * s/2) * Complex.I_sq
+
+theorem centered_fourier_analysis {a : ℝ} (ha : 0 < a) (t u : ℝ) :
+    Complex.exp (-Complex.I*(2*a*t)*(1/2+(u:ℂ)/(2*a))) =
+    Complex.exp (-Complex.I*(a:ℂ)*t) * phaseWave (line t) u := by
+  rw [phaseWave, line, ← Complex.exp_add]
+  congr 1
+  have hn : (a:ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  field_simp
+  ring
+
+theorem analysis_frequency_iff {a : ℝ} (ha : 0 < a) (ν t : ℝ) :
+    Complex.I*(ν:ℂ)/(4*a) = Complex.I*(t:ℂ)/2 ↔ ν = 2*a*t := by
+  have hn : (a:ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  constructor
+  · intro h
+    apply Complex.ofReal_injective
+    push_cast
+    field_simp at h
+    linear_combination h/2
+  · intro h
+    rw [h]
+    push_cast
+    field_simp
+    ring
+
+theorem same_variable_obstruction {a : ℝ} (ha : 0 < a) (t : ℝ) :
+    Complex.I*line t/(4*a) ≠ Complex.I*(t:ℂ)/2 := by
+  have hn : (a:ℂ) ≠ 0 := by exact_mod_cast ha.ne'
+  intro h
+  have he : line t = 2*(a:ℂ)*t := by
+    field_simp at h
+    linear_combination h/2
+  have hr := congrArg Complex.re he
+  have hi := congrArg Complex.im he
+  simp at hi
+  simp [hi] at hr
+
+
+theorem six_formula_ratio_iff (s Ahat : ℂ) (hs : xiSlope s ≠ 0) :
+    phaseWeight (π/2) (deriv sixK) s = Ahat / xiSlope s ↔
+      Ahat = -xiSlope s * (s-1/2)^2/2 * phaseWeight (π/2) sixJ s := by
+  rw [six_derivative_transform, eq_div_iff hs, eq_comm]
+  rw [show -(s-1/2)^2/2 * phaseWeight (π/2) sixJ s * xiSlope s =
+      -xiSlope s * (s-1/2)^2/2 * phaseWeight (π/2) sixJ s by ring]
+
+#print axioms pole_factor_deriv
+#print axioms xi_product_deriv
+#print axioms completion_correction_eq
+#print axioms completion_correction_line
+#print axioms xi_punctured_nonzero
+#print axioms completion_correction_limit
+#print axioms correction_no_residue
+#print axioms xi_simple_pole_limit
+#print axioms xi_only_endpoint
+#print axioms completion_pole_pair
+#print axioms completion_split
+#print axioms scaled_xi_residue
+#print axioms correction_grid_from_slopes
+#print axioms six_primitive_transform
+#print axioms xi_only_transform_remainder
+#print axioms six_derivative_transform
+#print axioms six_explicit_integrand
+#print axioms corrected_synthesis_mode
+#print axioms centered_fourier_analysis
+#print axioms analysis_frequency_iff
+#print axioms same_variable_obstruction
+#print axioms six_formula_ratio_iff
 end Theorem11

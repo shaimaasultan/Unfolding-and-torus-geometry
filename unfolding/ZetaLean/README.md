@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 231 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 318 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -287,4 +287,20 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Uniqueness of the heat and Mellin rules
 
-[Refinement, composition and reciprocal symmetry](RefinementUniqueness.md) explains two conditional uniqueness proofs and two counterexamples. The mode rates are forced to be $\pi k^2$ under positive continuous time composition, first-mode damping, quadratic refinement and reciprocal trace symmetry. Normalized spectral composition, a real derivative at zero and pointwise reflection give the Mellin factor $x^{s/2}$ relative to $dx/x$. Integer refinement and reciprocity alone allow other choices. The full file includes 231 axiom reports.
+[Refinement, composition and reciprocal symmetry](RefinementUniqueness.md) explains two conditional uniqueness proofs and two counterexamples. The mode rates are forced to be $\pi k^2$ under positive continuous time composition, first-mode damping, quadratic refinement and reciprocal trace symmetry. Normalized spectral composition, a real derivative at zero and pointwise reflection give the Mellin factor $x^{s/2}$ relative to $dx/x$. Integer refinement and reciprocity alone allow other choices. This stage brought the total to 231 axiom reports.
+
+## Successive cycle compatibility from level two
+
+[Successive levels and the combined refinement](SuccessiveCompatibility.md) distinguishes the automatic identity $B_m B_n=B_{mn}$ from agreement of the totals at consecutive levels. The latter, starting at level two with the stated regularity, implies both composition laws. Matching the centered difference on the squared phase fixes the clock multiplier $m^2$. The note identifies the extra weighted cancellation and mode assumptions required to recover the heat and Mellin rules. This stage brought the total to 251 axiom reports.
+
+## Weighted test at levels 2, 3 and 6
+
+[The half-angle example](SixCellTest.md) uses the signed normalization with $a=\pi/2$, $G=1$ and $L=6$. All three spatial cells cancel. The cosine-weighted integrals are strictly negative and the level-3 row has a nonzero transfer defect for the normalized derivative transform. Pointwise phase composition survives. Two direct frequency substitutions fail quadratic time scaling. See the [numerical check](check_six_cells.py). This stage brought the total to 276 axiom reports.
+
+## Composing phases before integration
+
+[Pointwise phase composition](InsidePhase.md) preserves the three harmonic responses and cancels a balanced pair of cell masses multiplied by the same full-window signal. The actual phase-weighted cell integral stays nonzero at frequency 6. Differentiating the phased primitive instead gives a correction that cancels for every frequency. The phase curvature has quadratic frequency scaling and recovers the heat sum under the earlier heat rule. See the [quadrature check](check_inside_phase.py). This stage brought the total to 296 axiom reports.
+
+## Completion factor and the correction term
+
+[The logarithmic derivative calculation](CompletionCorrection.md) isolates the polynomial factor in $\xi=P\Lambda$. The scaled difference of the two logarithmic derivatives extends to $(s-1/2)/2$ everywhere. The scaled xi term alone leaves an explicit residual. The note distinguishes the paper's Fourier frequency from the centered transform and gives the remaining test for (5.6). See the [numerical cross-check](check_completion_correction.py). The full file includes 318 axiom reports.
