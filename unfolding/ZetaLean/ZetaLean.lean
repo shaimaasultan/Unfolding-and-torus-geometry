@@ -3198,4 +3198,291 @@ theorem cycle_heat_reciprocal (x : ℝ) :
 #print axioms cycle_curvature
 #print axioms cycle_steps_limit
 #print axioms cycle_heat_reciprocal
+
+/-! Uniqueness under explicit extra hypotheses. -/
+theorem cycle_heat_top : Tendsto cycleHeat atTop (𝓝 1) := by
+  obtain ⟨p,hp,h⟩ := isBigO_atTop_evenKernel_sub 0
+  have ht : Tendsto (fun x : ℝ => Real.exp (-p*x)) atTop (𝓝 0) := by
+    simpa [Function.comp_def, neg_mul] using
+      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hp)
+  have hh := h.trans_tendsto ht
+  rw [show cycleHeat = evenKernel 0 from funext cycle_heat_eq]
+  simpa using hh.add (tendsto_const_nhds (x := (1:ℝ)))
+
+def reciprocalHeat (H : ℝ → ℝ) : Prop :=
+  ∀ x : ℝ, 0 < x → H x = 1 / √x * H (1/x)
+
+theorem heat_dilate (b x : ℝ) (hb : 0 < b) (hx : 0 < x) :
+    1 / √x * cycleHeat (b*(1/x)) = 1 / √b * cycleHeat (b⁻¹*x) := by
+  rw [cycle_heat_reciprocal (b*(1/x)), ← Real.sqrt_eq_rpow,
+    show b*(1/x) = b/x by ring, Real.sqrt_div hb.le,
+    show 1/(b/x) = b⁻¹*x by field_simp]
+  have hb' := (Real.sqrt_pos.2 hb).ne'
+  have hx' := (Real.sqrt_pos.2 hx).ne'
+  field_simp
+
+theorem heat_scale_unique {b : ℝ} (hb : 0 < b)
+    (hr : reciprocalHeat (fun x => cycleHeat (b*x))) : b = 1 := by
+  have h := cycle_heat_top.comp (tendsto_id.const_mul_atTop hb)
+  have h' := (cycle_heat_top.comp (tendsto_id.const_mul_atTop (inv_pos.mpr hb))).const_mul (1 / √b)
+  have he : Tendsto (fun x => cycleHeat (b*x)) atTop (𝓝 ((1 / √b) * 1)) := by
+    apply h'.congr'
+    filter_upwards [eventually_gt_atTop (0:ℝ)] with x hx
+    exact ((hr x hx).trans (heat_dilate b x hb hx)).symm
+  have hs : 1 = (1 / √b) * 1 := tendsto_nhds_unique h he
+  rw [mul_one, eq_div_iff (Real.sqrt_pos.2 hb).ne', one_mul] at hs
+  nlinarith [Real.sq_sqrt hb.le]
+
+def rateHeat (R : ℤ → ℝ) (x : ℝ) :=
+  ∑' k : ℤ, Real.exp (-R k*x)
+
+theorem rate_unique (R : ℤ → ℝ) (hp : 0 < R 1)
+    (hscale : ∀ m k : ℤ, R (m*k) = (m:ℝ)^2 * R k)
+    (hr : reciprocalHeat (rateHeat R)) (k : ℤ) :
+    R k = π * (k:ℝ)^2 := by
+  have he (m : ℤ) : R m = (m:ℝ)^2 * R 1 := by simpa using hscale m 1
+  let b := R 1 / π
+  have hb : 0 < b := div_pos hp Real.pi_pos
+  have eq (x : ℝ) (hx : 0 < x) : rateHeat R x = cycleHeat (b*x) := by
+    rw [cycleHeat, if_pos (mul_pos hb hx), rateHeat]
+    apply tsum_congr
+    intro m
+    rw [he m]
+    congr 1
+    unfold b
+    field_simp [Real.pi_ne_zero]
+  have h : b = 1 := by
+    apply heat_scale_unique hb
+    intro x hx
+    change cycleHeat (b*x) = 1 / √x * cycleHeat (b*(1/x))
+    rw [← eq x hx, ← eq _ (by positivity)]
+    exact hr x hx
+  have ho : R 1 = π := (div_eq_one_iff_eq Real.pi_ne_zero).mp h
+  rw [he k, ho, mul_comm]
+
+theorem character_exp (W : ℂ → ℂ) (hw : W 0 = 1)
+    (hm : ∀ s t, W (s+t) = W s * W t)
+    {d : ℝ} (hd : HasDerivAt W (d:ℂ) 0) (s : ℂ) :
+    W s = Complex.exp ((d:ℂ)*s) := by
+  have h (z : ℂ) : HasDerivAt W (W z * (d:ℂ)) z := by
+    have hz : HasDerivAt W (d:ℂ) (z-z) := by rwa [sub_self]
+    have h1 := (hz.const_mul (W z)).comp (h := fun t : ℂ => t-z) z
+      (show HasDerivAt (fun t : ℂ => t-z) 1 z from (hasDerivAt_id' z).sub_const z)
+    simpa [Function.comp_def, ← hm, show ∀ t : ℂ, z + (t-z) = t by intro t; ring] using h1
+  let F (z : ℂ) := W z * Complex.exp (-(d:ℂ)*z)
+  have hf (z : ℂ) : HasDerivAt F 0 z := by
+    have he := (h z).mul (((hasDerivAt_id' z).const_mul (-(d:ℂ))).cexp)
+    convert he using 1
+    ring
+  have hz := is_const_of_deriv_eq_zero (fun z => (hf z).differentiableAt)
+    (fun z => (hf z).deriv) s 0
+  simpa [F, hw, neg_mul, Complex.exp_neg, ← div_eq_mul_inv,
+    div_eq_one_iff_eq (Complex.exp_ne_zero _)] using hz
+
+theorem mellin_weight_unique {x : ℝ} (hx : 0 < x) (W : ℂ → ℂ) (hw : W 0 = 1)
+    (hm : ∀ s t, W (s+t) = W s * W t)
+    (hd : ∃ d : ℝ, HasDerivAt W (d:ℂ) 0)
+    (hr : ∀ s, W s * W (1-s) = (↑(√x) : ℂ)) (s : ℂ) :
+    W s / (x:ℂ) = (x:ℂ) ^ (s/2-1) := by
+  obtain ⟨d,hd⟩ := hd
+  have he := hr 0
+  rw [hw, one_mul, sub_zero, character_exp W hw hm hd, mul_one, ← Complex.ofReal_exp,
+    Complex.ofReal_inj] at he
+  have hlog : Real.log x = 2*d := by
+    calc
+      Real.log x = Real.log ((Real.exp d)^2) := by rw [he, Real.sq_sqrt hx.le]
+      _ = 2*d := by rw [Real.log_pow, Real.log_exp]; norm_num
+  have hn : (x:ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  rw [character_exp W hw hm hd, Complex.cpow_sub _ _ hn, Complex.cpow_one,
+    Complex.cpow_def_of_ne_zero hn, ← Complex.ofReal_log hx.le, hlog]
+  push_cast
+  ring_nf
+
+/-- A normalized two-scale mixture retains the same reciprocal symmetry. -/
+def mixedHeat (x : ℝ) := (2 * cycleHeat (4*x) + cycleHeat ((4:ℝ)⁻¹*x))/3
+
+theorem mixed_heat_reciprocal : reciprocalHeat mixedHeat := by
+  intro x hx
+  have h := heat_dilate 4 x (by norm_num) hx
+  have g := heat_dilate (4⁻¹) x (by norm_num) hx
+  rw [Real.sqrt_inv, inv_inv] at g
+  have hs : √(4:ℝ) = 2 := by nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 4 by norm_num), Real.sqrt_nonneg 4]
+  rw [hs] at h g
+  unfold mixedHeat
+  linear_combination -(2/3)*h - (1/3)*g
+
+theorem mixed_heat_top : Tendsto mixedHeat atTop (𝓝 1) := by
+  have h := cycle_heat_top.comp (tendsto_id.const_mul_atTop (by norm_num : (0:ℝ)<4))
+  have g := cycle_heat_top.comp (tendsto_id.const_mul_atTop (by norm_num : (0:ℝ)<4⁻¹))
+  have e : (2*(1:ℝ)+1)/3 = 1 := by norm_num
+  simpa only [mixedHeat, Function.comp_def, id_eq, e] using
+    ((h.const_mul 2).add g).div_const 3
+
+def bentExponent (s : ℂ) := s/2 + s*(1-s)*(2*s-1)
+
+theorem bent_reflection (s : ℂ) :
+    bentExponent s + bentExponent (1-s) = 1/2 := by unfold bentExponent; ring
+
+theorem bent_not_additive :
+    bentExponent 0 = 0 ∧ bentExponent 1 = 1/2 ∧
+    bentExponent (1+1) ≠ bentExponent 1 + bentExponent 1 := by
+  norm_num [bentExponent]
+
+theorem bent_weight_reflection {x : ℝ} (hx : 0 < x) (s : ℂ) :
+    (x:ℂ)^bentExponent s * (x:ℂ)^bentExponent (1-s) = (x:ℂ)^(1/2 : ℂ) := by
+  have hn : (x:ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  rw [← Complex.cpow_add _ _ hn, bent_reflection]
+
+/-- The grid spacing in normalized coordinates is independent of a. -/
+theorem phase_grid_shift (ha : 0 < a) (m : ℕ) (x : ℝ) :
+    phase2 a (x + 1/(2*a*m)) = phase2 a x + 1/(m:ℝ) := by
+  unfold phase2
+  by_cases hm : (m:ℝ) = 0
+  · simp [hm]
+  field_simp
+  ring
+
+theorem symmetric_stencil {l c₀ r : ℝ} (hs : l = r) (hc : l+c₀+r = 0)
+    (u v w : ℝ) : l*u+c₀*v+r*w = r*(u-2*v+w) := by
+  rw [hs, show c₀ = -2*r by linarith]
+  ring
+
+theorem normalized_generator (R : ℤ → ℝ) (hp : 0 < R 1)
+    (hs : ∀ m k : ℤ, Real.exp (-R (m*k)) = Real.exp (-R k * (m:ℝ)^2))
+    (hr : reciprocalHeat (rateHeat R)) (k : ℤ) (u : ℝ) :
+    -R k * cycleWave k u = deriv (deriv (cycleWave k)) u / π := by
+  have hscale (m k : ℤ) : R (m*k) = (m:ℝ)^2 * R k := by
+    have h := Real.exp_injective (hs m k)
+    linarith
+  rw [rate_unique R hp hscale hr, cycle_curvature]
+  field_simp [Real.pi_ne_zero]
+
+
+def mixedMode (k : ℤ) (x : ℝ) :=
+  (2*Real.exp (-π * (k:ℝ)^2 * (4*x)) +
+    Real.exp (-π * (k:ℝ)^2 * ((4:ℝ)⁻¹*x)))/3
+
+theorem mixed_refines (m k : ℤ) (x : ℝ) :
+    mixedMode (m*k) x = mixedMode k ((m:ℝ)^2*x) := by
+  unfold mixedMode
+  push_cast
+  ring_nf
+
+theorem mixed_not_semigroup :
+    mixedMode 1 1 * mixedMode 1 1 < mixedMode 1 (1+1) := by
+  let u := -π * (1:ℝ)^2 * (4*1)
+  let v := -π * (1:ℝ)^2 * ((4:ℝ)⁻¹*1)
+  have h : Real.exp u < Real.exp v := Real.exp_lt_exp.mpr (by
+    unfold u v
+    linarith [Real.pi_pos])
+  unfold mixedMode
+  push_cast
+  rw [show -π * (1:ℝ)^2 * (4*(1+1)) = u+u by unfold u; ring,
+      show -π * (1:ℝ)^2 * ((4:ℝ)⁻¹*(1+1)) = v+v by unfold v; ring,
+      Real.exp_add, Real.exp_add]
+  change ((2*Real.exp u + Real.exp v)/3)*((2*Real.exp u + Real.exp v)/3) < _
+  nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr h.ne)]
+
+theorem bent_weight_differs :
+    (2:ℂ)^bentExponent 2 ≠ (2:ℂ)^((2:ℂ)/2) := by
+  rw [show bentExponent 2 = -(5:ℂ) by unfold bentExponent; norm_num,
+    Complex.cpow_neg, Complex.cpow_ofNat, show (2:ℂ)/2 = 1 by norm_num, Complex.cpow_one]
+  norm_num
+
+theorem mixed_has_sum {x : ℝ} (hx : 0 < x) :
+    HasSum (fun k : ℤ => mixedMode k x) (mixedHeat x) := by
+  have h (y : ℝ) (hy : 0 < y) :
+      HasSum (fun k : ℤ => Real.exp (-π*(k:ℝ)^2*y)) (cycleHeat y) := by
+    rw [cycle_heat_eq]
+    simpa using hasSum_int_evenKernel 0 hy
+  exact (((h (4*x) (by positivity)).mul_left 2).add
+    (h ((4:ℝ)⁻¹*x) (by positivity))).div_const 3
+
+theorem heat_reciprocal_standard : reciprocalHeat cycleHeat := by
+  intro x _
+  rw [Real.sqrt_eq_rpow]
+  exact cycle_heat_reciprocal x
+
+/-- Only nonnegative times enter the semigroup law. -/
+theorem mode_exponential (E : ℝ → ℝ) (hc : ContinuousOn E (Ici 0))
+    (hp : ∀ x, 0 ≤ x → 0 < E x)
+    (hm : ∀ x y, 0 ≤ x → 0 ≤ y → E (x+y) = E x * E y)
+    (t : ℝ) (ht : 0 ≤ t) : E t = Real.exp (Real.log (E 1)*t) := by
+  let g (x : ℝ) := Real.log (E x)
+  have ha (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) : g (x+y) = g x + g y := by
+    unfold g
+    rw [hm x y hx hy, Real.log_mul (hp x hx).ne' (hp y hy).ne']
+  have h0 : g 0 = 0 := by linarith [show g 0 = g 0 + g 0 by simpa using ha 0 0 le_rfl le_rfl]
+  let P (x : ℝ) := max x 0
+  have hP (x : ℝ) : 0 ≤ P x := le_max_right _ _
+  have hd (x : ℝ) : P x - P (-x) = x := by simp only [P, max_def]; split_ifs <;> linarith
+  let A : ℝ →+ ℝ := {
+    toFun := fun x => g (P x) - g (P (-x))
+    map_zero' := by simp
+    map_add' := by
+      intro x y
+      have e : P (x+y) + (P (-x)+P (-y)) = P (-(x+y)) + (P x + P y) := by
+        linarith [hd x, hd y, hd (x+y)]
+      have h := congrArg g e
+      rw [ha _ _ (hP _) (add_nonneg (hP _) (hP _)), ha _ _ (hP _) (hP _),
+        ha _ _ (hP _) (add_nonneg (hP _) (hP _)), ha _ _ (hP _) (hP _)] at h
+      linarith }
+  have hcg : Continuous (fun x => g (P x)) := by
+    have he : Continuous (E ∘ P) := hc.comp_continuous (by unfold P; fun_prop) (fun x => hP x)
+    exact he.log (fun x => (hp _ (hP x)).ne')
+  have hca : Continuous A := hcg.sub (hcg.comp continuous_neg)
+  have hv (x : ℝ) (hx : 0 ≤ x) : A x = g x := by
+    change g (max x 0) - g (max (-x) 0) = g x
+    rw [max_eq_left hx, max_eq_right (neg_nonpos.mpr hx), h0, sub_zero]
+  have h := map_real_smul A hca t 1
+  rw [smul_eq_mul, mul_one, smul_eq_mul, hv t ht, hv 1 zero_le_one, mul_comm] at h
+  exact (Real.exp_log (hp t ht)).symm.trans (congrArg Real.exp h)
+
+
+theorem cycle_damping_unique (E : ℤ → ℝ → ℝ)
+    (hc : ∀ k, ContinuousOn (E k) (Ici 0))
+    (hp : ∀ k x, 0 ≤ x → 0 < E k x)
+    (hm : ∀ k x y, 0 ≤ x → 0 ≤ y → E k (x+y) = E k x * E k y)
+    (hd : E 1 1 < 1)
+    (hs : ∀ m k : ℤ, E (m*k) 1 = E k ((m:ℝ)^2))
+    (hr : reciprocalHeat (fun x => ∑' k, E k x))
+    (k : ℤ) (t : ℝ) (ht : 0 ≤ t) :
+    E k t = Real.exp (-π * (k:ℝ)^2 * t) := by
+  let R (n : ℤ) := -Real.log (E n 1)
+  have hR : 0 < R 1 := neg_pos.mpr (Real.log_neg (hp 1 1 zero_le_one) hd)
+  have he (n : ℤ) (x : ℝ) (hx : 0 ≤ x) : E n x = Real.exp (-R n*x) := by
+    simpa only [R, neg_neg] using mode_exponential (E n) (hc n) (hp n) (hm n) x hx
+  have hscale (m n : ℤ) : R (m*n) = (m:ℝ)^2 * R n := by
+    have h := hs m n
+    rw [he _ 1 zero_le_one, he _ _ (sq_nonneg _), Real.exp_eq_exp] at h
+    linarith
+  have hsum (x : ℝ) (hx : 0 < x) : rateHeat R x = ∑' n, E n x :=
+    tsum_congr (fun n => (he n x hx.le).symm)
+  have hr' : reciprocalHeat (rateHeat R) := by
+    intro x hx
+    rw [hsum x hx, hsum _ (by positivity)]
+    exact hr x hx
+  rw [he k t ht, rate_unique R hR hscale hr', neg_mul π]
+
+#print axioms cycle_heat_top
+#print axioms heat_dilate
+#print axioms heat_scale_unique
+#print axioms rate_unique
+#print axioms character_exp
+#print axioms mellin_weight_unique
+#print axioms mixed_heat_reciprocal
+#print axioms mixed_heat_top
+#print axioms bent_reflection
+#print axioms bent_not_additive
+#print axioms bent_weight_reflection
+#print axioms phase_grid_shift
+#print axioms symmetric_stencil
+#print axioms normalized_generator
+#print axioms mixed_refines
+#print axioms mixed_not_semigroup
+#print axioms bent_weight_differs
+#print axioms mixed_has_sum
+#print axioms heat_reciprocal_standard
+#print axioms mode_exponential
+#print axioms cycle_damping_unique
 end Theorem11

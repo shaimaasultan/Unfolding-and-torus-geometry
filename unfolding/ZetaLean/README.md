@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 210 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 231 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -283,4 +283,8 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Successive refinements and heat-weighted cycles
 
-[The level-one test](HeatCycles.md) uses a normalized second derivative on each integer mode and a Mellin integral. Lean proves that successive score differences vanish for every interior angle. The scores themselves converge to one exactly when $1/2+i\Gamma(a)$ is a zero. The heat rule and Mellin weighting are additional inputs. The [search](check_heat_cycles.py) found [14 candidates](heat_candidates.csv) between heights 10 and 65 without calling zeta or importing zero heights. The full file includes 210 axiom reports.
+[The level-one test](HeatCycles.md) uses a normalized second derivative on each integer mode and a Mellin integral. Lean proves that successive score differences vanish for every interior angle. The scores themselves converge to one exactly when $1/2+i\Gamma(a)$ is a zero. The heat rule and Mellin weighting are additional inputs. The [search](check_heat_cycles.py) found [14 candidates](heat_candidates.csv) between heights 10 and 65 without calling zeta or importing zero heights. This stage brought the total to 210 axiom reports.
+
+## Uniqueness of the heat and Mellin rules
+
+[Refinement, composition and reciprocal symmetry](RefinementUniqueness.md) explains two conditional uniqueness proofs and two counterexamples. The mode rates are forced to be $\pi k^2$ under positive continuous time composition, first-mode damping, quadratic refinement and reciprocal trace symmetry. Normalized spectral composition, a real derivative at zero and pointwise reflection give the Mellin factor $x^{s/2}$ relative to $dx/x$. Integer refinement and reciprocity alone allow other choices. The full file includes 231 axiom reports.
