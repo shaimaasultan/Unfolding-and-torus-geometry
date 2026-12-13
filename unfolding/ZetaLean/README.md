@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 371 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 426 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -315,4 +315,20 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Phase measurement under successive refinements
 
-[The phase calculation](IndependentNormalization.md#5-measuring-the-real-part-under-successive-refinements) measures the real part using the same isolated nonzero mode. The centered imaginary product vanishes at a positive separation up to one exactly on the critical line. Its slope at zero is $|M_\rho(0)|^2(\Re\rho-1/2)$. Reciprocal phase composition alone permits nonzero slopes. The [numerical check](check_independent.py) compares successive subdivisions with the combined refinement. This stage brings the total to 371 axiom reports.
+[The phase calculation](IndependentNormalization.md#5-measuring-the-real-part-under-successive-refinements) measures the real part using the same isolated nonzero mode. The centered imaginary product vanishes at a positive separation up to one exactly on the critical line. Its slope at zero is $|M_\rho(0)|^2(\Re\rho-1/2)$. Reciprocal phase composition alone permits nonzero slopes. The [numerical check](check_independent.py) compares successive subdivisions with the combined refinement. This stage brought the total to 371 axiom reports.
+
+## Scaled limit on the 2a-lattice
+
+[The scaled limit](IndependentNormalization.md#6-the-scaled-limit-on-the-2a-lattice) is $|b|^2(\Re\rho-1/2)/(2a)$ for an isolated mode. An optional second real spatial weighting contributes its squared midpoint value. That extra weighting can cause finite sign changes. Even when the common amplitude varies with refinement, convergence to zero off the line requires loss of amplitude. The [numerical test](check_independent.py) checks the sign changes. This stage brought the total to 381 axiom reports.
+
+## Single normalization in equation (5.6)
+
+[The paper comparison](IndependentNormalization.md#7-where-the-normalization-enters) separates the spatial product in (5.2) from the spectral quotient in (5.6). With the calibrated product as Fourier input, the first-order coefficient $b=\widehat A_a(\rho)/m$ already includes normalization. The recovered mode gives $|b|^2(\Re\rho-1/2)/\pi$ at $a=\pi/2$. A denominator of $4\pi$ describes a second weighting of the samples. The [numerical check](check_independent.py) compares both with the same input. This stage brought the total to 389 axiom reports.
+
+## Translated lattice and simultaneous offsets
+
+[Translation and the offset average](IndependentNormalization.md#8-translated-lattice-and-simultaneous-offsets) give the exact local limit $(\Re\rho-1/2)/(2a)$ for a nonzero isolated mode. At every subdivision, all locally normalized forward measurements agree, even when the common limit is nonzero. The [numerical check](check_independent.py) tests moving bases and reflections. This stage brought the total to 406 axiom reports.
+
+## Offset averages and the complete remainder
+
+[The complete remainder calculation](RemainderOffsets.md) separates the interactions of $T_a,P_a,R_a$ with the zero sum using a common denominator. For a real nonvanishing total signal and a nonvanishing zero sum, the correction must tend to $-1/(4a)$ for the zero sum's local average to vanish. A separate energy-weighted calculation handles zeros in the signed spatial example. The [numerical checks](check_remainder_offsets.py) use model signals. The actual zeta coefficients and individual cancellation remain open. This stage brings the total to 426 axiom reports.

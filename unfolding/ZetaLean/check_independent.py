@@ -14,10 +14,84 @@ def xi_slope(s):
             + mp.zeta(s, derivative=1)/mp.zeta(s))
 
 
+def check_single_calibration():
+    """Compare the recovered mode with a second weighting of that same mode."""
+    half = mp.mpf("0.5")
+    for sigma in (half/2, half, 3*half/2):
+        w = mp.mpc(sigma, 1)  # algebraic probe, not a claimed zero
+        b = transform(w)  # trial multiplicity one
+        assert abs(b) > mp.mpf("1e-10")
+        target = abs(b)**2 * (sigma-half)/mp.pi
+        for n in (2, 3, 6, 100, 10**6, 10**12):
+            x = 1/(mp.pi*n)
+            mx = b * mp.exp(1j*w*x)
+            direct = n*(mp.exp(-0.5j*x)*mx*mp.conj(b)).imag
+            extra = n*(mp.exp(-0.5j*x)*K(mp.pi*x)*mx*mp.conj(K(0)*b)).imag
+            if sigma != half:
+                assert direct*target > 0
+                assert abs(extra/direct - K(0)*K(mp.pi*x)) < mp.mpf("1e-60")
+        assert abs(direct-target) < abs(b)**2 * mp.mpf("1e-12")
+        assert abs(extra-target/4) < abs(b)**2 * mp.mpf("1e-12")
+        print("sigma, direct/|b|^2, extra/|b|^2", mp.nstr(sigma, 3),
+              mp.nstr(direct/abs(b)**2, 14), mp.nstr(extra/abs(b)**2, 14))
+
+
+def check_extra_taper():
+    """Separate comparison with an extra real multiplier on each sample."""
+    half = mp.mpf("0.5")
+    for sigma in (half/2, half, 3*half/2):
+        w = mp.mpc(sigma, 1)
+        target = (sigma-half)/(4*mp.pi)
+        for n in (2, 3, 6, 100, 10**6, 10**12):
+            x = 1/(mp.pi*n)
+            # A common oscillation affects both samples.
+            b = (-1)**n * mp.exp(1j*n)
+            m0 = K(0)*b
+            mx = K(mp.pi*x)*b*mp.exp(1j*w*x)
+            scaled = n*(mp.exp(-0.5j*x)*mx*mp.conj(m0)).imag
+            if sigma == half:
+                assert abs(scaled) < mp.mpf("1e-60")
+            if n == 2 and sigma != half:
+                assert scaled*target < 0
+            print("extra taper", mp.nstr(sigma, 3), n, mp.nstr(scaled, 14))
+        assert abs(scaled-target) < mp.mpf("1e-13")
+
+
+def check_offsets(rho, value):
+    """Compare actual translated samples before and after local normalization."""
+    half = mp.mpf("0.5")
+    bases = [(-2, 0), (0, half), (3, 1-mp.mpf("1e-12"))]
+    probes = [(mp.mpc("0.25", 1), mp.mpc(2, -3)),
+              (mp.mpc("0.75", 1), mp.mpc(2, -3)), (rho, value)]
+    for w, b in probes:
+        for a in (mp.pi/2, mp.mpf("0.3"), mp.mpf(4)):
+            limit = (w.real-half)/(2*a)
+            for m in (2, 3, 6, 100, 10**10):
+                step = 1/(2*a*m)
+                expected = mp.exp(1j*(w-half)*step)
+                for n, r in bases + [(m, mp.mpf(1)/(m+1))]:
+                    x = (n+r)/(2*a)
+                    for y in (x, 1-x):
+                        left = b*mp.exp(1j*w*y)
+                        right = b*mp.exp(1j*w*(y+step))
+                        product = mp.exp(-0.5j*step)*right*mp.conj(left)
+                        local = product/abs(left)**2
+                        assert abs(local-expected) < mp.mpf("1e-55")
+                        raw = m*product.imag
+                        power = abs(b)**2*mp.exp(-2*w.imag*y)
+                        assert abs(raw/power-m*expected.imag) < mp.mpf("1e-45")
+            assert abs(m*local.imag-limit) < mp.mpf("1e-9")
+            print("offsets", mp.nstr(w, 6), "a", mp.nstr(a, 6),
+                  "scaled", mp.nstr(m*local.imag, 12), "limit", mp.nstr(limit, 12))
+
+
 def check():
     mp.mp.dps = 80
+    check_single_calibration()
+    check_extra_taper()
     rho = mp.mpc("0.5", mp.findroot(mp.siegelz, (14, 15)))
     value = transform(rho)
+    check_offsets(rho, value)
     print("F(rho)", mp.nstr(value, 18))
     assert abs(value) > 1
     for direction in [1, 1j]:

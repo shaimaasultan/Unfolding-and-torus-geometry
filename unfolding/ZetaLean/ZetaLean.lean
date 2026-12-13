@@ -5262,4 +5262,768 @@ theorem phase_test_slope (w b : ℂ) :
 #print axioms phase_refinement_counterexample
 #print axioms window_phase_from_limits
 #print axioms phase_test_slope
+
+/-- Refinement index n is independent of the multiplicity of a pole. -/
+def scaledPhase (a : ℝ) (M : ℝ → ℂ) (n : ℕ) :=
+  (n:ℝ) * phaseTest M (1/(2*a*n))
+
+def isolatedMode (w b : ℂ) (x : ℝ) := b * Complex.exp (Complex.I*w*x)
+
+theorem scaled_phase_limit {a : ℝ} (ha : 0 < a) (w b : ℂ) :
+    Tendsto (scaledPhase a (isolatedMode w b)) atTop
+      (𝓝 (Complex.normSq b * (w.re-1/2) / (2*a))) := by
+  have hv : Tendsto (fun n : ℕ => 1/(2*a*n)) atTop (𝓝[≠] (0:ℝ)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · simpa [div_eq_mul_inv, mul_comm] using
+        tendsto_one_div_atTop_nhds_zero_nat.const_mul (1/(2*a))
+    · filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+      exact (show 0 < 1/(2*a*n) by positivity).ne'
+  have h := hasDerivAt_iff_tendsto_slope.mp (phase_test_slope w b)
+  have hz : phaseTest (isolatedMode w b) 0 = 0 := by
+    unfold isolatedMode
+    rw [phase_test_formula]
+    simp
+  rw [slope_fun_def_field] at h
+  apply ((h.comp hv).div_const (2*a)).congr'
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
+  unfold isolatedMode at hz ⊢
+  simp only [Function.comp_apply, hz, sub_zero, scaledPhase]
+  field_simp
+
+theorem scaled_phase_lock {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0) :
+    Tendsto (scaledPhase a (isolatedMode w b)) atTop (𝓝 0) ↔ w.re = 1/2 := by
+  have h := scaled_phase_limit ha w b
+  constructor
+  · intro hz
+    have he := tendsto_nhds_unique h hz
+    have hn : 2*a ≠ 0 := by positivity
+    simpa [div_eq_zero_iff, hn, (Complex.normSq_pos.mpr hb).ne', sub_eq_zero] using he
+  · intro hw
+    simpa [hw] using h
+
+theorem scaled_phase_factor (a : ℝ) (w b : ℂ) (n : ℕ) :
+    scaledPhase a (isolatedMode w b) n =
+      Complex.normSq b * scaledPhase a (isolatedMode w 1) n := by
+  unfold scaledPhase isolatedMode
+  rw [phase_test_formula, phase_test_formula, map_one, one_mul]
+  ring
+
+/-- Even if the normalization changes with n, off-line cancellation requires
+    loss of the squared amplitude. -/
+theorem varying_phase_lock {a : ℝ} (ha : 0 < a) (w : ℂ) (b : ℕ → ℂ) :
+    Tendsto (fun n => scaledPhase a (isolatedMode w (b n)) n) atTop (𝓝 0) ↔
+      w.re = 1/2 ∨ Tendsto (fun n => Complex.normSq (b n)) atTop (𝓝 0) := by
+  have hu := scaled_phase_limit ha w 1
+  simp only [map_one, one_mul] at hu
+  constructor
+  · intro h
+    by_cases hw : w.re = 1/2
+    · exact Or.inl hw
+    right
+    have hn := div_ne_zero (sub_ne_zero.mpr hw) (show 2*a ≠ 0 by positivity)
+    have hd := h.div hu hn
+    rw [zero_div] at hd
+    apply hd.congr'
+    filter_upwards [hu.eventually (isOpen_ne.mem_nhds hn)] with n hne
+    exact (congrArg (fun z => z / scaledPhase a (isolatedMode w 1) n)
+      (scaled_phase_factor a w (b n) n)).trans (mul_div_cancel_right₀ _ hne)
+  · rintro (hw|hb)
+    · unfold isolatedMode
+      simp [scaledPhase, phase_test_formula, hw]
+    · have h := hb.mul hu
+      rw [zero_mul] at h
+      exact h.congr' (Eventually.of_forall fun n => (scaled_phase_factor a w (b n) n).symm)
+
+theorem six_scaled_phase_lock {w : ℂ} (hi : w.im ≠ 0) :
+    Tendsto (scaledPhase (π/2) (isolatedMode w (phaseWeight (π/2) (deriv sixK) w)))
+      atTop (𝓝 0) ↔ w.re = 1/2 := by
+  by_cases hw : w.re = 1/2
+  · simpa [hw] using scaled_phase_limit (show 0 < π/2 by positivity) w
+      (phaseWeight (π/2) (deriv sixK) w)
+  apply scaled_phase_lock (by positivity)
+  rw [six_derivative_transform]
+  have hn : w - 1/2 ≠ 0 := by
+    intro h
+    rw [sub_eq_zero.mp h] at hi
+    simp at hi
+  exact mul_ne_zero (div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hn)) (by norm_num))
+    (moment_ne_offline hi hw)
+
+theorem window_scaled_phase {a : ℝ} (ha : 0 < a) {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0) (hn : windowFourier A w ≠ 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s) :
+    ∃ M : ℝ → ℂ, (∀ x : ℝ, Tendsto
+      (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) ∧
+      (∀ x, M x ≠ 0) ∧ (Tendsto (scaledPhase a M) atTop (𝓝 0) ↔ w.re = 1/2) := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  have h : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  exact ⟨isolatedMode w (windowFourier A w / m),
+    pole_observation (window_fourier_cont hA).continuousAt hl h hq,
+    fun _ => mul_ne_zero (div_ne_zero hn h) (Complex.exp_ne_zero _),
+    scaled_phase_lock ha w (div_ne_zero hn h)⟩
+
+
+/-- Optional second spatial weighting of an already isolated mode. This changes the observation. -/
+def taperedMode (N : ℝ → ℝ) (w b : ℂ) (x : ℝ) :=
+  (N (1/2+x) : ℂ) * isolatedMode w b x
+
+theorem tapered_phase_limit {a : ℝ} (ha : 0 < a) (w b : ℂ) {N : ℝ → ℝ}
+    (hc : ContinuousAt N (1/2)) :
+    Tendsto (scaledPhase a (taperedMode N w b)) atTop
+      (𝓝 ((N (1/2))^2 * (Complex.normSq b * (w.re-1/2) / (2*a)))) := by
+  have hv : Tendsto (fun n : ℕ => 1/(2*a*n)) atTop (𝓝 (0:ℝ)) := by
+    simpa [div_eq_mul_inv, mul_comm] using
+      tendsto_one_div_atTop_nhds_zero_nat.const_mul (1/(2*a))
+  have ht := hv.const_add (1/2)
+  rw [add_zero] at ht
+  rw [pow_two]
+  apply (((hc.tendsto.comp ht).mul_const (N (1/2))).mul (scaled_phase_limit ha w b)).congr
+  intro n
+  simp only [Function.comp_apply, scaledPhase, phaseTest, taperedMode, add_zero, map_mul,
+    Complex.conj_ofReal, Complex.mul_im, Complex.mul_re, Complex.ofReal_im, Complex.ofReal_re]
+  ring
+
+theorem tapered_phase_lock {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    {N : ℝ → ℝ} (hc : ContinuousAt N (1/2)) (hn : N (1/2) ≠ 0) :
+    Tendsto (scaledPhase a (taperedMode N w b)) atTop (𝓝 0) ↔ w.re = 1/2 := by
+  have h := tapered_phase_limit ha w b hc
+  constructor
+  · intro hz
+    have he := tendsto_nhds_unique h hz
+    have hd : 2*a ≠ 0 := by positivity
+    replace he := (mul_eq_zero.mp he).resolve_left (pow_ne_zero 2 hn)
+    simpa [div_eq_zero_iff, hd, (Complex.normSq_pos.mpr hb).ne', sub_eq_zero] using he
+  · intro hw
+    simpa [hw] using h
+
+
+/-- The continued level-six spatial product, centered at x = 1/2. -/
+def sixSpatial (x : ℝ) := sixK (π*x-π/2)
+
+/-- Comparison only. The extra taper is absent from the first-order mode of (5.6). -/
+theorem six_spatial_limit (w b : ℂ) :
+    Tendsto (scaledPhase (π/2) (taperedMode sixSpatial w b)) atTop
+      (𝓝 (Complex.normSq b * (w.re-1/2) / (4*π))) := by
+  have hc : Continuous sixSpatial := by
+    unfold sixSpatial
+    simp only [six_profile]
+    fun_prop
+  have hm : sixSpatial (1/2) = -1/2 := by
+    rw [sixSpatial, show π*(1/2)-π/2 = 0 by ring, six_profile]
+    norm_num
+  have h := tapered_phase_limit (show 0 < π/2 by positivity) w b hc.continuousAt
+  rw [hm] at h
+  convert h using 2
+  ring
+
+theorem six_spatial_probe :
+    (∀ m : ℕ, 0 < m → ∀ u : ℝ,
+      insidePhase m (1/4+Complex.I) u * insidePhase m (1-(1/4+Complex.I)) u = 1) ∧
+    Tendsto (scaledPhase (π/2) (taperedMode sixSpatial (1/4+Complex.I) 1)) atTop
+      (𝓝 (-1/(16*π))) ∧
+    ¬ Tendsto (scaledPhase (π/2) (taperedMode sixSpatial (1/4+Complex.I) 1)) atTop (𝓝 0) := by
+  have h := six_spatial_limit (1/4+Complex.I) 1
+  have he : Complex.normSq 1 * ((1/4+Complex.I).re-1/2) / (4*π) = -1/(16*π) := by
+    norm_num
+    ring
+  rw [he] at h
+  exact ⟨fun m hm u => correction_pair_refinement m hm _ u, h, fun hz =>
+    (div_ne_zero (by norm_num) (by positivity)) (tendsto_nhds_unique h hz)⟩
+
+#print axioms scaled_phase_limit
+#print axioms scaled_phase_lock
+#print axioms scaled_phase_factor
+#print axioms varying_phase_lock
+#print axioms six_scaled_phase_lock
+#print axioms window_scaled_phase
+#print axioms tapered_phase_limit
+#print axioms tapered_phase_lock
+#print axioms six_spatial_limit
+#print axioms six_spatial_probe
+
+/-! Equation (5.6) with the spatial calibration inside the transform.
+    The coefficient is first-order. It is not the value of the quotient at a zero. -/
+def firstOrderAmplitude (A : ℝ → ℂ) (w : ℂ) (m : ℕ) := windowFourier A w / m
+
+theorem amplitude_calibrated {A : ℝ → ℂ} {N D : ℝ → ℝ}
+    (hcal : ∀ x ∈ Ioo (0:ℝ) 1, A x = ↑(N x * D x)) (w : ℂ) (m : ℕ) :
+    firstOrderAmplitude A w m =
+      (∫ x in (0:ℝ)..1, (↑(N x * D x) : ℂ) * Complex.exp (-Complex.I*w*x)) / m := by
+  unfold firstOrderAmplitude windowFourier
+  congr 1
+  rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+    MeasureTheory.integral_Ioc_eq_integral_Ioo, MeasureTheory.integral_Ioc_eq_integral_Ioo]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioo fun x hx => ?_
+  rw [hcal x hx]
+
+theorem observed_mode_unique {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} {m : ℕ} (hm : 0 < m) (hl : ResidueLimit xiSlope w m)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s)
+    {M : ℝ → ℂ} (hM : ∀ x : ℝ, Tendsto
+      (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) :
+    M = isolatedMode w (firstOrderAmplitude A w m) := by
+  funext x
+  exact tendsto_nhds_unique (hM x) (pole_observation (window_fourier_cont hA).continuousAt
+    hl (Nat.cast_ne_zero.mpr hm.ne') hq x)
+
+theorem observed_phase_limit {a : ℝ} (ha : 0 < a) {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s) :
+    ∃ m : ℕ, 0 < m ∧ ResidueLimit xiSlope w m ∧
+      ∀ M : ℝ → ℂ, (∀ x : ℝ, Tendsto
+        (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) →
+      Tendsto (scaledPhase a M) atTop
+        (𝓝 (Complex.normSq (firstOrderAmplitude A w m) * (w.re-1/2) / (2*a))) := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  refine ⟨m,hm,hl,?_⟩
+  intro M hM
+  rw [observed_mode_unique hA hm hl hq hM]
+  exact scaled_phase_limit ha _ _
+
+def sixInput (x : ℝ) : ℂ := sixSpatial x
+
+theorem six_input_continuous : Continuous sixInput := by
+  unfold sixInput sixSpatial
+  simp only [six_profile]
+  fun_prop
+
+theorem six_input_phase_limit (w : ℂ) (m : ℕ) :
+    Tendsto (scaledPhase (π/2) (isolatedMode w (firstOrderAmplitude sixInput w m))) atTop
+      (𝓝 (Complex.normSq (firstOrderAmplitude sixInput w m) * (w.re-1/2) / π)) := by
+  simpa only [show 2*(π/2) = π by ring] using
+    scaled_phase_limit (show 0 < π/2 by positivity) w (firstOrderAmplitude sixInput w m)
+
+theorem second_taper_changes_mode (w : ℂ) {b : ℂ} (hb : b ≠ 0) :
+    taperedMode sixSpatial w b ≠ isolatedMode w b := by
+  intro he
+  have hm : sixSpatial (1/2) = -1/2 := by
+    rw [sixSpatial, show π*(1/2)-π/2 = 0 by ring, six_profile]
+    norm_num
+  have h := congrFun he 0
+  simp only [taperedMode, isolatedMode, add_zero, hm, Complex.ofReal_zero, mul_zero,
+    Complex.exp_zero, mul_one] at h
+  have hc := mul_right_cancel₀ hb (h.trans (one_mul b).symm)
+  norm_num at hc
+
+theorem six_amplitude_normalized_once (w : ℂ) (m : ℕ) :
+    firstOrderAmplitude sixInput w m =
+      (∫ x in (0:ℝ)..1,
+        (↑(signedN (π/2) 6 (fun _ => 1) (fun _ => 0) x * bareReal (π/2) x) : ℂ) *
+          Complex.exp (-Complex.I*w*x)) / m := by
+  apply amplitude_calibrated (N := signedN (π/2) 6 (fun _ => 1) (fun _ => 0))
+    (D := bareReal (π/2))
+  intro x hx
+  have h := six_normalized hx
+  unfold normalized2 phase2 at h
+  rw [show 2*(π/2) = π by ring] at h
+  unfold sixInput sixSpatial
+  rw [h]
+
+theorem six_first_order_observation {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier sixInput s / xiSlope s) :
+    ∃ m : ℕ, 0 < m ∧ ResidueLimit xiSlope w m ∧
+      (∀ x : ℝ, Tendsto (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x))
+        (𝓝[≠] w) (𝓝 (isolatedMode w (firstOrderAmplitude sixInput w m) x))) ∧
+      Tendsto (scaledPhase (π/2) (isolatedMode w (firstOrderAmplitude sixInput w m)))
+        atTop (𝓝 (Complex.normSq (firstOrderAmplitude sixInput w m) * (w.re-1/2) / π)) := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  exact ⟨m,hm,hl,pole_observation (window_fourier_cont six_input_continuous).continuousAt hl
+    (Nat.cast_ne_zero.mpr hm.ne') hq, six_input_phase_limit w m⟩
+
+#print axioms amplitude_calibrated
+#print axioms observed_mode_unique
+#print axioms observed_phase_limit
+#print axioms six_input_continuous
+#print axioms six_input_phase_limit
+#print axioms second_taper_changes_mode
+#print axioms six_amplitude_normalized_once
+#print axioms six_first_order_observation
+
+/-! Translated 2a-lattice. The integer cell and real shift are independent of
+    the positive subdivision index. The recovered mode is normalized only locally. -/
+def latticeBase (a : ℝ) (n : ℤ) (r : ℝ) := ((n:ℝ)+r)/(2*a)
+
+def translatedPhase (a : ℝ) (M : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :=
+  scaledPhase a (fun h => M (latticeBase a n r + h)) m
+
+def localPhase (a : ℝ) (M : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :=
+  translatedPhase a M n r m / Complex.normSq (M (latticeBase a n r))
+
+theorem lattice_substep {a : ℝ} (ha : 0 < a) (n : ℤ) (r : ℝ) {m : ℕ} (hm : 0 < m) :
+    latticeBase a n (r+1/m) = latticeBase a n r + 1/(2*a*m) := by
+  unfold latticeBase
+  field_simp
+  ring
+
+theorem isolated_mode_translate (w b : ℂ) (x : ℝ) :
+    (fun h : ℝ => isolatedMode w b (x+h)) = isolatedMode w (isolatedMode w b x) := by
+  funext h
+  simp only [isolatedMode, Complex.ofReal_add, mul_add, Complex.exp_add, mul_assoc]
+
+theorem mode_local_power (w b : ℂ) (x : ℝ) :
+    Complex.normSq (isolatedMode w b x) = Complex.normSq b * Real.exp (-2*w.im*x) := by
+  rw [isolatedMode, map_mul, Complex.normSq_eq_norm_sq (Complex.exp _), Complex.norm_exp, sq,
+    ← Real.exp_add]
+  norm_num [Complex.mul_re, Complex.mul_im]
+  left
+  ring
+
+theorem translated_phase_limit {a : ℝ} (ha : 0 < a) (w b : ℂ) (n : ℤ) (r : ℝ) :
+    Tendsto (translatedPhase a (isolatedMode w b) n r) atTop
+      (𝓝 (Complex.normSq b * Real.exp (-2*w.im*latticeBase a n r) *
+        (w.re-1/2) / (2*a))) := by
+  unfold translatedPhase
+  rw [isolated_mode_translate, ← mode_local_power]
+  exact scaled_phase_limit ha w _
+
+/-- Offset independence holds before taking any limit. -/
+theorem local_phase_exact (a : ℝ) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    (n : ℤ) (r : ℝ) (m : ℕ) :
+    localPhase a (isolatedMode w b) n r m = scaledPhase a (isolatedMode w 1) m := by
+  have hn : isolatedMode w b (latticeBase a n r) ≠ 0 := mul_ne_zero hb (Complex.exp_ne_zero _)
+  rw [localPhase, translatedPhase, isolated_mode_translate, scaled_phase_factor,
+    mul_div_cancel_left₀ _ (Complex.normSq_pos.mpr hn).ne']
+
+theorem local_phase_moving_limit {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    (n : ℕ → ℤ) (r : ℕ → ℝ) :
+    Tendsto (fun m => localPhase a (isolatedMode w b) (n m) (r m) m) atTop
+      (𝓝 ((w.re-1/2)/(2*a))) := by
+  simp only [local_phase_exact a w hb]
+  simpa only [map_one, one_mul] using scaled_phase_limit ha w 1
+
+theorem local_phase_limit {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    (n : ℤ) (r : ℝ) :
+    Tendsto (localPhase a (isolatedMode w b) n r) atTop (𝓝 ((w.re-1/2)/(2*a))) :=
+  local_phase_moving_limit ha w hb (fun _ => n) (fun _ => r)
+
+theorem local_phase_lock {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    (n : ℤ) (r : ℝ) :
+    Tendsto (localPhase a (isolatedMode w b) n r) atTop (𝓝 0) ↔ w.re = 1/2 := by
+  rw [show localPhase a (isolatedMode w b) n r = scaledPhase a (isolatedMode w 1)
+    from funext (local_phase_exact a w hb n r)]
+  exact scaled_phase_lock ha w one_ne_zero
+
+theorem local_phase_average (a : ℝ) (w : ℂ) {b : ℂ} (hb : b ≠ 0) (n : ℤ) (m : ℕ) :
+    (∫ r in (0:ℝ)..1, localPhase a (isolatedMode w b) n r m) =
+      scaledPhase a (isolatedMode w 1) m := by
+  simp only [local_phase_exact a w hb, intervalIntegral.integral_const, sub_zero, one_smul]
+
+theorem offset_average_lock {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0) (n : ℤ) :
+    Tendsto (fun m => ∫ r in (0:ℝ)..1, localPhase a (isolatedMode w b) n r m)
+      atTop (𝓝 0) ↔ w.re = 1/2 := by
+  simp only [local_phase_average a w hb]
+  exact scaled_phase_lock ha w one_ne_zero
+
+/-- Every admissible offset agrees at every positive refinement. -/
+def offsetsAgree (a : ℝ) (M : ℝ → ℂ) : Prop :=
+  ∀ n k : ℤ, ∀ r s : ℝ, r ∈ Ico (0:ℝ) 1 → s ∈ Ico (0:ℝ) 1 →
+    ∀ m : ℕ, 0 < m → localPhase a M n r m = localPhase a M k s m
+
+theorem isolated_offsets_agree (a : ℝ) (w : ℂ) {b : ℂ} (hb : b ≠ 0) :
+    offsetsAgree a (isolatedMode w b) := by
+  intro n k r s _ _ m _
+  rw [local_phase_exact a w hb, local_phase_exact a w hb]
+
+theorem all_offsets_probe {a : ℝ} (ha : 0 < a) {b : ℂ} (hb : b ≠ 0) :
+    let w : ℂ := 1/4 + Complex.I
+    offsetsAgree a (isolatedMode w b) ∧
+    (∀ m : ℕ, 0 < m → ∀ u : ℝ, insidePhase m w u * insidePhase m (1-w) u = 1) ∧
+    (∀ x : ℝ, modeTransfer w x * modeTransfer (1-w) x = 1) ∧
+    (∀ x : ℝ, ∀ p q : ℕ, 0 < p → 0 < q →
+      (modeTransfer w (x/(p*q : ℕ)) ^ q) ^ p = modeTransfer w x) ∧
+    ∀ n : ℤ, ∀ r : ℝ,
+      Tendsto (localPhase a (isolatedMode w b) n r) atTop (𝓝 (-1/(8*a))) ∧
+      ¬ Tendsto (localPhase a (isolatedMode w b) n r) atTop (𝓝 0) := by
+  dsimp only
+  refine ⟨isolated_offsets_agree a _ hb, fun m hm u => correction_pair_refinement m hm _ u,
+    phase_reciprocal _, phase_refine_twice _, ?_⟩
+  intro n r
+  have h := local_phase_limit ha (1/4+Complex.I) hb n r
+  have he : ((1/4+Complex.I).re-1/2)/(2*a) = -1/(8*a) := by
+    norm_num
+    ring
+  rw [he] at h
+  exact ⟨h, fun hz => (div_ne_zero (by norm_num) (by positivity)) (tendsto_nhds_unique h hz)⟩
+
+theorem observed_offset_limit {a : ℝ} (ha : 0 < a) {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0) (hn : windowFourier A w ≠ 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s)
+    {M : ℝ → ℂ} (hM : ∀ x : ℝ, Tendsto
+      (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) :
+    offsetsAgree a M ∧ ∀ n : ℤ, ∀ r : ℝ,
+      Tendsto (localPhase a M n r) atTop (𝓝 ((w.re-1/2)/(2*a))) := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  rw [observed_mode_unique hA hm hl hq hM]
+  have hb := div_ne_zero hn (Nat.cast_ne_zero.mpr hm.ne' : (m:ℂ) ≠ 0)
+  exact ⟨isolated_offsets_agree a w hb, local_phase_limit ha w hb⟩
+
+
+/-- The whole centered complex transfer agrees, including its magnitude. -/
+theorem translated_transfer (w : ℂ) {b : ℂ} (hb : b ≠ 0) (x h : ℝ) :
+    Complex.exp (-Complex.I*h/2) * isolatedMode w b (x+h) / isolatedMode w b x =
+      modeTransfer w h := by
+  have hn : isolatedMode w b x ≠ 0 := mul_ne_zero hb (Complex.exp_ne_zero _)
+  rw [div_eq_iff hn, congrFun (isolated_mode_translate w b x) h]
+  change Complex.exp (-Complex.I*h/2) *
+    (isolatedMode w b x * Complex.exp (Complex.I*w*h)) = _
+  rw [modeTransfer, show Complex.I*(w-1/2)*h = -Complex.I*h/2 + Complex.I*w*h by ring,
+    Complex.exp_add]
+  ring
+
+/-- A mirrored pair with the same positive step adds rather than cancels. -/
+theorem mirrored_phase_limit {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0)
+    (n : ℤ) (r : ℝ) :
+    Tendsto (fun m => localPhase a (isolatedMode w b) n r m +
+      localPhase a (isolatedMode w b) (-n) (2*a-r) m) atTop (𝓝 ((w.re-1/2)/a)) := by
+  have h := (local_phase_limit ha w hb n r).add (local_phase_limit ha w hb (-n) (2*a-r))
+  rw [show (w.re-1/2)/(2*a) + (w.re-1/2)/(2*a) = (w.re-1/2)/a by ring] at h
+  exact h
+
+theorem lattice_mirror {a : ℝ} (ha : 0 < a) (n : ℤ) (r : ℝ) :
+    latticeBase a (-n) (2*a-r) = 1 - latticeBase a n r := by
+  unfold latticeBase
+  rw [Int.cast_neg]
+  field_simp
+  ring
+
+
+theorem every_offset_lock {a : ℝ} (ha : 0 < a) (w : ℂ) {b : ℂ} (hb : b ≠ 0) :
+    (∀ n : ℤ, ∀ r ∈ Ico (0:ℝ) 1, Tendsto (localPhase a (isolatedMode w b) n r)
+      atTop (𝓝 0)) ↔ w.re = 1/2 := by
+  constructor
+  · intro h
+    exact (local_phase_lock ha w hb 0 0).mp (h 0 0 ⟨le_rfl, zero_lt_one⟩)
+  · exact fun hw n r _ => (local_phase_lock ha w hb n r).mpr hw
+
+#print axioms lattice_substep
+#print axioms isolated_mode_translate
+#print axioms mode_local_power
+#print axioms translated_phase_limit
+#print axioms local_phase_exact
+#print axioms local_phase_moving_limit
+#print axioms local_phase_limit
+#print axioms local_phase_lock
+#print axioms local_phase_average
+#print axioms offset_average_lock
+#print axioms isolated_offsets_agree
+#print axioms all_offsets_probe
+#print axioms observed_offset_limit
+#print axioms translated_transfer
+#print axioms mirrored_phase_limit
+#print axioms lattice_mirror
+#print axioms every_offset_lock
+
+/-! The offset average for a complete signal A = Z + E. Here E represents
+    the remainder in (5.4), unrelated to Dirichlet eta. -/
+def offsetMean (a : ℝ) (F : ℝ → ℂ) (n : ℤ) (m : ℕ) :=
+  ∫ r in (0:ℝ)..1, localPhase a F n r m
+
+def remainderChange (a : ℝ) (A Z E : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :=
+  let x := latticeBase a n r
+  let h := 1/(2*a*m)
+  (m:ℝ) * (Complex.exp (-Complex.I*h/2) *
+    (E (x+h)*Z x - Z (x+h)*E x) / (A x * Z x)).im
+
+theorem local_phase_ratio (a : ℝ) (F : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    localPhase a F n r m =
+      let x := latticeBase a n r
+      let h := 1/(2*a*m)
+      (m:ℝ) * (Complex.exp (-Complex.I*h/2) * F (x+h) / F x).im := by
+  simp only [localPhase, translatedPhase, scaledPhase, phaseTest, add_zero,
+    Complex.div_im, Complex.mul_im, Complex.mul_re, Complex.conj_im, Complex.conj_re]
+  ring
+
+theorem remainder_phase_change (a : ℝ) {A Z E : ℝ → ℂ} (he : ∀ x, A x = Z x + E x)
+    (n : ℤ) (r : ℝ) (m : ℕ) (ha : A (latticeBase a n r) ≠ 0)
+    (hz : Z (latticeBase a n r) ≠ 0) :
+    localPhase a A n r m - localPhase a Z n r m = remainderChange a A Z E n r m := by
+  rw [local_phase_ratio, local_phase_ratio, remainderChange]
+  dsimp only
+  rw [← mul_sub, ← Complex.sub_im]
+  congr 2
+  field_simp
+  simp only [he]
+  ring
+
+theorem remainder_change_add (a : ℝ) (A Z E G : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    remainderChange a A Z (E+G) n r m =
+      remainderChange a A Z E n r m + remainderChange a A Z G n r m := by
+  simp only [remainderChange, Pi.add_apply]
+  rw [← mul_add, ← Complex.add_im, ← add_div]
+  congr 3
+  ring
+
+open MeasureTheory in
+theorem remainder_offset_identity (a : ℝ) {A Z E : ℝ → ℂ} (he : ∀ x, A x = Z x + E x)
+    (n : ℤ) (m : ℕ)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a n r) ≠ 0 ∧ Z (latticeBase a n r) ≠ 0)
+    (ia : IntervalIntegrable (fun r => localPhase a A n r m) volume 0 1)
+    (iz : IntervalIntegrable (fun r => localPhase a Z n r m) volume 0 1) :
+    offsetMean a A n m - offsetMean a Z n m =
+      ∫ r in (0:ℝ)..1, remainderChange a A Z E n r m := by
+  rw [offsetMean, offsetMean, ← intervalIntegral.integral_sub ia iz]
+  apply intervalIntegral.integral_congr
+  rw [uIcc_of_le zero_le_one]
+  exact fun r hr => remainder_phase_change a he n r m (hn r hr).1 (hn r hr).2
+
+theorem remainder_three_parts (a : ℝ) (A Z T P R : ℝ → ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    remainderChange a A Z (T+P+R) n r m =
+      remainderChange a A Z T n r m + remainderChange a A Z P n r m +
+        remainderChange a A Z R n r m := by
+  rw [remainder_change_add, remainder_change_add]
+
+theorem proportional_remainder (a : ℝ) (A Z : ℝ → ℂ) (c : ℂ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    remainderChange a A Z (fun x => c*Z x) n r m = 0 := by
+  unfold remainderChange
+  dsimp only
+  simp [mul_comm, mul_left_comm]
+
+theorem real_phase_ratio (a : ℝ) (F : ℝ → ℝ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    localPhase a (fun x => (F x : ℂ)) n r m =
+      scaledPhase a (isolatedMode 0 1) m *
+        (F (latticeBase a n r + 1/(2*a*m)) / F (latticeBase a n r)) := by
+  rw [local_phase_ratio, ← local_phase_exact a 0 one_ne_zero n r m, local_phase_ratio]
+  simp only [isolatedMode, mul_zero, zero_mul, Complex.exp_zero, mul_one, div_one,
+    mul_div_assoc, ← Complex.ofReal_div, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
+  ring
+
+theorem real_offset_limit {a : ℝ} (ha : 0 < a) {F : ℝ → ℝ} (hf : Continuous F)
+    (n : ℤ) (hn : ∀ r ∈ Icc (0:ℝ) 1, F (latticeBase a n r) ≠ 0) :
+    Tendsto (offsetMean a (fun x => (F x : ℂ)) n) atTop (𝓝 (-1/(4*a))) := by
+  let X := fun r : ℝ => latticeBase a n (max 0 (min 1 r))
+  have cx : Continuous X := by unfold X latticeBase; fun_prop
+  have hx (r : ℝ) : F (X r) ≠ 0 :=
+    hn _ ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+  let G := fun h : ℝ => ∫ r in (0:ℝ)..1, F (X r + h) / F (X r)
+  have cg : Continuous G := by
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun h r => F (X r + h) / F (X r))
+    unfold Function.uncurry
+    exact Continuous.div (by fun_prop) (by fun_prop) (fun p => hx p.2)
+  have g0 : G 0 = 1 := by
+    simp [G, hx, intervalIntegral.integral_const]
+  have hstep : Tendsto (fun m : ℕ => 1/(2*a*m)) atTop (𝓝 (0:ℝ)) := by
+    simpa [div_eq_mul_inv, mul_comm] using
+      tendsto_one_div_atTop_nhds_zero_nat.const_mul (1/(2*a))
+  have h := (scaled_phase_limit ha 0 1).mul ((cg.tendsto 0).comp hstep)
+  rw [g0, mul_one, map_one, Complex.zero_re, one_mul,
+    show ((0:ℝ)-1/2)/(2*a) = -1/(4*a) by ring] at h
+  apply h.congr
+  intro m
+  simp only [Function.comp_apply, G, offsetMean, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  rw [uIcc_of_le zero_le_one]
+  intro r hr
+  simp only [real_phase_ratio, X, min_eq_right hr.2, max_eq_right hr.1]
+
+open MeasureTheory in
+theorem local_phase_integrable (a : ℝ) {F : ℝ → ℂ} (hf : Continuous F)
+    (n : ℤ) (m : ℕ) (hn : ∀ r ∈ Icc (0:ℝ) 1, F (latticeBase a n r) ≠ 0) :
+    IntervalIntegrable (fun r => localPhase a F n r m) volume 0 1 := by
+  apply ContinuousOn.intervalIntegrable
+  rw [uIcc_of_le zero_le_one]
+  unfold localPhase
+  apply ContinuousOn.div
+  · unfold translatedPhase scaledPhase phaseTest latticeBase
+    fun_prop
+  · unfold latticeBase
+    fun_prop
+  · exact fun r hr => (Complex.normSq_pos.mpr (hn r hr)).ne'
+
+theorem real_mode_correction {a : ℝ} (ha : 0 < a) {F : ℝ → ℝ} (hf : Continuous F)
+    (n : ℤ) (hn : ∀ r ∈ Icc (0:ℝ) 1, F (latticeBase a n r) ≠ 0)
+    (w : ℂ) {b : ℂ} (hb : b ≠ 0) {E : ℝ → ℂ}
+    (he : ∀ x, (F x : ℂ) = isolatedMode w b x + E x) :
+    Tendsto (fun m => ∫ r in (0:ℝ)..1,
+      remainderChange a (fun x => (F x : ℂ)) (isolatedMode w b) E n r m)
+      atTop (𝓝 (-w.re/(2*a))) := by
+  have hz : Tendsto (offsetMean a (isolatedMode w b) n) atTop (𝓝 ((w.re-1/2)/(2*a))) := by
+    unfold offsetMean
+    simp only [local_phase_average a w hb]
+    simpa only [map_one, one_mul] using scaled_phase_limit ha w 1
+  have h := (real_offset_limit ha hf n hn).sub hz
+  rw [show -1/(4*a) - (w.re-1/2)/(2*a) = -w.re/(2*a) by ring] at h
+  have hnA : ∀ r ∈ Icc (0:ℝ) 1, (F (latticeBase a n r) : ℂ) ≠ 0 :=
+    fun r hr => Complex.ofReal_ne_zero.mpr (hn r hr)
+  have hnZ : ∀ r ∈ Icc (0:ℝ) 1, isolatedMode w b (latticeBase a n r) ≠ 0 :=
+    fun _ _ => mul_ne_zero hb (Complex.exp_ne_zero _)
+  apply h.congr
+  intro m
+  exact remainder_offset_identity a he n m (fun r hr => ⟨hnA r hr, hnZ r hr⟩)
+    (local_phase_integrable a (by fun_prop) n m hnA)
+    (local_phase_integrable a (by unfold isolatedMode; fun_prop) n m hnZ)
+
+/-- A real envelope with the half-frequency carrier gives zero forward test. -/
+theorem carrier_phase_zero (a : ℝ) (g : ℝ → ℝ) (n : ℤ) (r : ℝ) (m : ℕ) :
+    localPhase a (fun x => (g x : ℂ) * Complex.exp (Complex.I*x/2)) n r m = 0 := by
+  have key (x h : ℝ) :
+      Complex.exp (-Complex.I*h/2) * ((g (x+h) : ℂ) * Complex.exp (Complex.I*(↑(x+h):ℂ)/2)) =
+        (g (x+h) : ℂ) * Complex.exp (Complex.I*x/2) := by
+    rw [mul_left_comm, ← Complex.exp_add, Complex.ofReal_add,
+      show -Complex.I*h/2 + Complex.I*((x:ℂ)+h)/2 = Complex.I*x/2 by ring]
+  rw [local_phase_ratio]
+  dsimp only
+  rw [key, mul_div_mul_right _ _ (Complex.exp_ne_zero _), ← Complex.ofReal_div,
+    Complex.ofReal_im, mul_zero]
+
+theorem constant_remainder_factor (x : ℝ) :
+    isolatedMode 1 1 x + 1 =
+      (↑(2*Real.cos (x/2)) : ℂ) * Complex.exp (Complex.I*x/2) := by
+  simp only [isolatedMode, mul_one, one_mul, Complex.ofReal_mul, Complex.ofReal_ofNat,
+    Complex.ofReal_cos, Complex.ofReal_div, Complex.two_cos, add_mul,
+    ← Complex.exp_add]
+  rw [show (x:ℂ)/2*Complex.I + Complex.I*x/2 = Complex.I*x by ring,
+    show -((x:ℂ)/2)*Complex.I + Complex.I*x/2 = 0 by ring, Complex.exp_zero]
+
+theorem constant_remainder_example {a : ℝ} (ha : 0 < a) (n : ℤ) :
+    (∀ m, offsetMean a (fun x => isolatedMode 1 1 x + 1) n m = 0) ∧
+    ¬ Tendsto (offsetMean a (isolatedMode 1 1) n) atTop (𝓝 0) := by
+  constructor
+  · intro m
+    unfold offsetMean
+    rw [funext constant_remainder_factor]
+    simp only [carrier_phase_zero, intervalIntegral.integral_zero]
+  · unfold offsetMean
+    rw [offset_average_lock ha 1 one_ne_zero n]
+    norm_num
+
+/-- Target for the full remainder on a cell where A is real and A,Z never vanish. -/
+theorem complete_offset_criterion {a : ℝ} (ha : 0 < a) {F : ℝ → ℝ} (hf : Continuous F)
+    {Z T P R : ℝ → ℂ} (hz : Continuous Z)
+    (he : ∀ x, (F x : ℂ) = Z x + (T+P+R) x) (n : ℤ)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, F (latticeBase a n r) ≠ 0 ∧ Z (latticeBase a n r) ≠ 0) :
+    Tendsto (offsetMean a Z n) atTop (𝓝 0) ↔
+    Tendsto (fun m => ∫ r in (0:ℝ)..1,
+      remainderChange a (fun x => (F x : ℂ)) Z (T+P+R) n r m)
+      atTop (𝓝 (-1/(4*a))) := by
+  let A := fun x => (F x : ℂ)
+  have hna : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a n r) ≠ 0 :=
+    fun r hr => Complex.ofReal_ne_zero.mpr (hn r hr).1
+  have hnz := fun r hr => (hn r hr).2
+  have hi (m : ℕ) := remainder_offset_identity a he n m
+    (fun r hr => ⟨hna r hr, hnz r hr⟩)
+    (local_phase_integrable a (by fun_prop) n m hna) (local_phase_integrable a hz n m hnz)
+  have h := real_offset_limit ha hf n (fun r hr => (hn r hr).1)
+  constructor
+  · intro h0
+    have H := h.sub h0
+    rw [sub_zero] at H
+    exact H.congr hi
+  · intro hc
+    have H := h.sub hc
+    rw [sub_self] at H
+    apply H.congr
+    intro m
+    rw [← hi m, sub_sub_cancel]
+
+#print axioms local_phase_ratio
+#print axioms remainder_phase_change
+#print axioms remainder_change_add
+#print axioms remainder_offset_identity
+#print axioms remainder_three_parts
+#print axioms proportional_remainder
+#print axioms real_phase_ratio
+#print axioms real_offset_limit
+#print axioms local_phase_integrable
+#print axioms real_mode_correction
+#print axioms carrier_phase_zero
+#print axioms constant_remainder_factor
+#print axioms constant_remainder_example
+#print axioms complete_offset_criterion
+
+/-! Integrate before dividing when the real spatial signal has zeros. -/
+def cellEnergy (a : ℝ) (F : ℝ → ℂ) (n : ℤ) :=
+  ∫ r in (0:ℝ)..1, Complex.normSq (F (latticeBase a n r))
+
+def cellResponse (a : ℝ) (F : ℝ → ℂ) (n : ℤ) (m : ℕ) :=
+  ∫ r in (0:ℝ)..1, translatedPhase a F n r m
+
+theorem real_cell_response {a : ℝ} (ha : 0 < a) {F : ℝ → ℝ} (hf : Continuous F)
+    (n : ℤ) :
+    Tendsto (cellResponse a (fun x => (F x : ℂ)) n) atTop
+      (𝓝 ((-1/(4*a)) * cellEnergy a (fun x => (F x : ℂ)) n)) := by
+  let X := latticeBase a n
+  have cx : Continuous X := by unfold X latticeBase; fun_prop
+  let G := fun h : ℝ => ∫ r in (0:ℝ)..1, F (X r + h) * F (X r)
+  have cg : Continuous G := by
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun h r => F (X r + h) * F (X r))
+    unfold Function.uncurry
+    fun_prop
+  have g0 : G 0 = cellEnergy a (fun x => (F x : ℂ)) n := by
+    simp [G, X, cellEnergy, Complex.normSq_apply]
+  have hstep : Tendsto (fun m : ℕ => 1/(2*a*m)) atTop (𝓝 (0:ℝ)) := by
+    simpa [div_eq_mul_inv, mul_comm] using
+      tendsto_one_div_atTop_nhds_zero_nat.const_mul (1/(2*a))
+  have h := (scaled_phase_limit ha 0 1).mul ((cg.tendsto 0).comp hstep)
+  rw [g0, map_one, Complex.zero_re, one_mul,
+    show ((0:ℝ)-1/2)/(2*a) = -1/(4*a) by ring] at h
+  apply h.congr
+  intro m
+  simp only [Function.comp_apply, G, cellResponse, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro r _
+  unfold translatedPhase scaledPhase isolatedMode phaseTest
+  simp only [X, add_zero, mul_zero, zero_mul, Complex.exp_zero, mul_one, map_one,
+    Complex.conj_ofReal, Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re]
+  ring
+
+theorem real_energy_limit {a : ℝ} (ha : 0 < a) {F : ℝ → ℝ} (hf : Continuous F)
+    (n : ℤ) (hn : cellEnergy a (fun x => (F x : ℂ)) n ≠ 0) :
+    Tendsto (fun m => cellResponse a (fun x => (F x : ℂ)) n m /
+      cellEnergy a (fun x => (F x : ℂ)) n) atTop (𝓝 (-1/(4*a))) := by
+  simpa only [mul_div_cancel_right₀ _ hn] using
+    (real_cell_response ha hf n).div_const (cellEnergy a (fun x => (F x : ℂ)) n)
+
+theorem mode_energy_ratio (a : ℝ) (w b : ℂ) (n : ℤ)
+    (hn : cellEnergy a (isolatedMode w b) n ≠ 0) (m : ℕ) :
+    cellResponse a (isolatedMode w b) n m / cellEnergy a (isolatedMode w b) n =
+      scaledPhase a (isolatedMode w 1) m := by
+  rw [div_eq_iff hn, cellResponse, cellEnergy, ← intervalIntegral.integral_const_mul]
+  apply intervalIntegral.integral_congr
+  intro r _
+  dsimp only [translatedPhase]
+  rw [isolated_mode_translate, scaled_phase_factor, mul_comm]
+
+theorem mode_energy_limit {a : ℝ} (ha : 0 < a) (w b : ℂ) (n : ℤ)
+    (hn : cellEnergy a (isolatedMode w b) n ≠ 0) :
+    Tendsto (fun m => cellResponse a (isolatedMode w b) n m /
+      cellEnergy a (isolatedMode w b) n) atTop (𝓝 ((w.re-1/2)/(2*a))) := by
+  simp only [mode_energy_ratio a w b n hn]
+  simpa only [map_one, one_mul] using scaled_phase_limit ha w 1
+
+theorem six_cell_response (n : ℤ) :
+    Tendsto (cellResponse (π/2) sixInput n) atTop
+      (𝓝 ((-1/(2*π)) * cellEnergy (π/2) sixInput n)) := by
+  have hc : Continuous sixSpatial := by
+    unfold sixSpatial
+    simp only [six_profile]
+    fun_prop
+  rw [← show 4*(π/2) = 2*π by ring]
+  exact real_cell_response (by positivity) hc n
+
+
+/-- The two mixed products survive integration even when local division fails. -/
+def mixedResponse (Z E : ℝ → ℂ) (x h : ℝ) :=
+  (Complex.exp (-Complex.I*h/2) * (Z (x+h)*conj (E x) + E (x+h)*conj (Z x))).im
+
+theorem complete_response_split (a : ℝ) (Z E : ℝ → ℂ) (n : ℤ) (m : ℕ) :
+    cellResponse a (Z+E) n m = ∫ r in (0:ℝ)..1,
+      (translatedPhase a Z n r m + translatedPhase a E n r m +
+        m * mixedResponse Z E (latticeBase a n r) (1/(2*a*m))) := by
+  unfold cellResponse
+  apply intervalIntegral.integral_congr
+  intro r _
+  simp only [translatedPhase, scaledPhase, phaseTest, mixedResponse, add_zero,
+    Pi.add_apply, map_add]
+  rw [← mul_add, ← mul_add, ← Complex.add_im, ← Complex.add_im]
+  congr 2
+  ring
+
+#print axioms real_cell_response
+#print axioms real_energy_limit
+#print axioms mode_energy_ratio
+#print axioms mode_energy_limit
+#print axioms six_cell_response
+#print axioms complete_response_split
 end Theorem11

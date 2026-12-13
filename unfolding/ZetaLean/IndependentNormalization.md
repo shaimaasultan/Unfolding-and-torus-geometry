@@ -2,6 +2,8 @@
 
 A zero of the quotient can carry measurable information in its first-order limit. For the compact window in Lemma 19, the ordinary residue of the spectral integrand is zero. For a pair of surviving residues in the [signed level-six model](ResidueLock.md), a common normalization leaves their relative angle unchanged. These statements address different assumptions.
 
+**Normalization convention.** The recovered mode uses the transform coefficient once. At $2a=\pi$ its scaled limit has denominator $\pi$. The $4\pi$ example in §6 applies a second spatial weight. See [the paper comparison](#7-where-the-normalization-enters).
+
 ## 1. A spatial input chosen independently of the zeros
 
 Use §5.2 and equation (5.6) on p. 22 of Shaimaa Said Soltan's *A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis*. Take the compact support in Lemma 19 on p. 25 literally. Write
@@ -121,6 +123,167 @@ $$
 \lim_{p\to\infty}\frac{p\,T(d/p)}{d\,|M_\rho(0)|^2}=\sigma-\tfrac12.
 $$
 
-This last sequence formula follows by taking the difference quotient along $d/p$. The Lean theorem proves the derivative. For the next step one would need an independent estimate $T(d/p)=o(1/p)$ at each actual zero with nonzero amplitude. A bound proportional to $1/p$ holds even off the line. If the input changes with the refinement, control the amplitude separately or divide by its squared magnitude at each step.
+This last sequence formula follows by taking the difference quotient along $d/p$. Section 6 below also proves the scaled sequence limit in Lean. For the next step one would need an independent estimate $T(d/p)=o(1/p)$ at each actual zero with nonzero amplitude. A bound proportional to $1/p$ holds even off the line. If the input changes with the refinement, control the amplitude separately or divide by its squared magnitude at each step.
 
 The [numerical check](check_independent.py) tests the supplied first zero and probes $1/4+i$ and $3/4+i$. With $d=1$, $b=2-3i$ and a million subdivisions, the two probes give raw values near $\mp3.25\cdot10^{-6}$ and scaled values near $\mp0.24999975$. Their sum cancels although neither probe locks individually.
+
+## 6. The scaled limit on the 2a-lattice
+
+Fix $a>0$ and one mode $M(x)=b e^{i\rho x}$, with $\rho=\sigma+it$. Let $n$ denote the subdivision count, independently of the zero multiplicity $m$. The midpoint-centered measurement uses the positive separations $x_n=1/(2an)$. Since $T(0)=0$,
+
+$$
+nT(x_n)=\frac1{2a}\frac{T(x_n)-T(0)}{x_n}
+\longrightarrow\boxed{\frac{|b|^2}{2a}(\sigma-1/2)}.
+$$
+
+Theorems `scaled_phase_limit` and `scaled_phase_lock` in [Lean](ZetaLean.lean) prove this limit and its zero criterion. With $b=\widehat A_a(\rho)/m$, `window_scaled_phase` applies the result to the first-order limit of equation (5.6), assuming the Fourier value is nonzero. It does not assume RH.
+
+### Which changes of normalization can remove this limit?
+
+**A common amplitude at each refinement.** Allow $b_n$ to be any complex sequence. By `scaled_phase_factor` the measurement at step $n$ is $|b_n|^2$ times the corresponding unit-amplitude measurement. If $\sigma\ne1/2$ the latter tends to a nonzero constant, so division is legitimate for all sufficiently large $n$. The exact alternative proved in `varying_phase_lock` is
+
+$$
+nT_{b_n}(x_n)\to0
+\quad\Longleftrightarrow\quad
+\sigma=1/2\quad\text{or}\quad |b_n|^2\to0.
+$$
+
+Thus nonzero samples at every finite step can still lose all amplitude in the limit. This statement covers arbitrary phase rotations shared by the two samples. It does not assume that the sequence of amplitudes has a limit.
+
+**Comparison with an additional real spatial multiplier.** Test a real function $N$ continuous at the midpoint by sampling $N(1/2+x)M(x)$. The phase test is multiplied by $N(1/2+x)N(1/2)$. In `tapered_phase_limit` and `tapered_phase_lock` the limiting factor is exactly $N(1/2)^2$. Neither evenness nor differentiability of the taper is required. A zero midpoint would erase the reference sample. This calculation explicitly models multiplication of a recovered mode in space. Multiplication before a Fourier transform is a different operation.
+
+**Extra weighting of the recovered samples.** As a comparison only, use the continued spatial product $N(x)=K(\pi x-\pi/2)$ at $a=\pi/2$. Here $K=-J'/2$ and `six_normalized` identifies this product on the open window. Its midpoint value is $-1/2$. Theorem `six_spatial_limit` gives
+
+$$
+\lim_{n\to\infty} nT_N(1/(\pi n))
+=\frac{|b|^2(\sigma-1/2)}{4\pi}.
+$$
+
+At $\rho=1/4+i$ with unit amplitude, `six_spatial_probe` proves reciprocal phase compatibility at every refinement and a nonzero limit $-1/(16\pi)$. This is a counterexample to inferring cancellation from these geometric identities. It makes no assertion that the probe is a zeta zero.
+
+Separately, `six_scaled_phase_lock` uses the centered derivative transform $H(\rho)$ from the [residue calculation](ResidueLock.md) as the amplitude. For every nonreal parameter its scaled measurement tends to zero exactly on the critical line. The key input is that $H$ cannot vanish off the line by `moment_ne_offline`. This separate calculation does not identify $H$ with the independent Fourier numerator.
+
+### Numerical check of the sign change with extra weighting
+
+The [test script](check_independent.py) samples the signed product directly, with $b_n=(-1)^ne^{in}$ and $t=1$. The entries are the scaled measurements.
+
+| Subdivisions | $\sigma=1/4$ | $\sigma=1/2$ | $\sigma=3/4$ |
+|---:|---:|---:|---:|
+| 2 | 0.013269 | 0 | −0.013269 |
+| 3 | 0.008324 | 0 | −0.008324 |
+| 6 | −0.009047 | 0 | 0.009047 |
+| 100 | −0.019790 | 0 | 0.019790 |
+| $10^{12}$ | −0.019894 | 0 | 0.019894 |
+
+The sign changes because the displaced spatial sample crosses a sign boundary of $K$. Near the midpoint the two real factors have the same sign. The central column rounds to zero. The probes illustrate geometry only.
+
+**Remaining question.** For a surviving isolated mode, the proposed limit is equivalent to the critical-line condition. The calculations above give no independent reason why every actual zero should satisfy it. An argument based on a full spectral sum would need to justify separation of individual modes because opposite offsets can cancel in pairs.
+
+## 7. Where the normalization enters
+
+The reference here is *A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis*, printed pages 18, 21, 22, 25 and 34. Separate the spatial product $K_a^{\rm sp}$ from the spectral quotient $Q$ because the paper uses $K_a$ in both roles.
+
+| Paper | Role in the calculation |
+|---|---|
+| Definition 1 and (5.2) | $K_a^{\rm sp}(x)=N_a(x)D_a(x)$. The product has midpoint value $-1/2$. In general this does not specify $N_a(1/2)$ alone. |
+| (5.1) and (5.3) | $A_a$ is given by a contour integral. Each spectral term in (5.3) is a coefficient times $e^{i\rho x}$. There is no additional spatial multiplier on that term. |
+| (5.5) and (5.6) | The numerator is the Fourier transform of $A_a$. The denominator is $L=\xi'/\xi$. |
+| Paragraph preceding Lemma 19 and the lemma | The text describes the transform of the calibrated kernel and then calls $A_a$ the calibration kernel. This supports using the calibrated product as input. |
+| (7.1) | The text describes reproducing the calibrated kernel on the lattice. A lattice identity alone does not identify functions everywhere in the Fourier integral. |
+
+**Interpretation used in Lean.** For the calibrated-input calculation assume $A_a(x)=N_a(x)D_a(x)$ for $0<x<1$ with the compact window of Lemma 19. This identification is explicit in `amplitude_calibrated`. The proof ignores endpoint values, so it does not divide by a vanishing sine. The contour definition (5.1) and the spatial definition (5.2) use different symbols. Agreement of the contour output with this spatial input throughout the window is a separate analytical question. For the project's particular signed profile, `six_amplitude_normalized_once` proves the product formula directly from `six_normalized`.
+
+For multiplicity $m>0$ the first-order coefficient defined in this project is
+
+$$
+b=Q'(\rho)=\frac{1}{m}\int_0^1 N_a(u)D_a(u)e^{-i\rho u}\,du.
+$$
+
+The spatial normalization is inside the integral. It cannot generally be replaced by its midpoint value. The symbol $b$ denotes our first-order observation, distinct from the ordinary value $Q(\rho)$ in Lemma 19. With a regular numerator that ordinary value is zero, as shown in §1. The calculation does not validate the claimed nonzero ordinary interpolation or identify the derivative with a residue in (5.3).
+
+By uniqueness of the punctured limit, `observed_mode_unique` fixes the measured mode as $M(x)=b e^{i\rho x}$. The conjugate product gives $b\bar b=|b|^2$ automatically. For $a=\pi/2$, `six_first_order_observation` and `six_input_phase_limit` give
+
+$$
+\boxed{\lim_{n\to\infty}nT(1/(\pi n))=\frac{|b|^2}{\pi}(\Re\rho-1/2).}
+$$
+
+Multiplying both recovered samples by the spatial profile again replaces $M(0)=b$ by $-b/2$. Lean proves in `second_taper_changes_mode` that this changes the recovered mode whenever $b\ne0$. Its phase limit acquires the additional factor $1/4$ in §6. Removing this factor preserves the zero criterion and corrects the magnitude.
+
+The [numerical comparison](check_independent.py) uses the same $b$ computed by Fourier quadrature in both columns, with trial multiplicity one and $10^{12}$ subdivisions. Values are divided by $|b|^2$ so that the effect of the extra weighting is visible.
+
+| Algebraic probe | Calibrated input only | Extra spatial weighting |
+|---|---:|---:|
+| $1/4+i$ | −0.07957747155 | −0.01989436789 |
+| $1/2+i$ | 0 | 0 |
+| $3/4+i$ | 0.07957747155 | 0.01989436789 |
+
+The middle row rounds to zero. The probes are test parameters, with no claim that they are zeros of zeta.
+
+## 8. Translated lattice and simultaneous offsets
+
+**Result.** For a nonzero isolated mode the locally normalized measurement is exactly the same at all starting points, even at finite refinement. Consequently simultaneous agreement alone places no restriction on $\Re\rho$. Zero average over the offsets would suffice, but it requires a separate proof.
+
+### What is held fixed
+
+Fix $a>0$, a complex parameter $\rho=\sigma+it$ and a single nonzero amplitude $b$ for that mode and scale. Use the calibrated amplitude from §7 when its hypotheses apply. For $n\in\mathbb Z$, $0\le r<1$, and $m\ge1$ put
+
+$$
+x=x_{n,r}=\frac{n+r}{2a},\qquad h_m=\frac1{2am},\qquad M(x)=b e^{i\rho x}.
+$$
+
+The new node is $x_{n,r+1/m}$. If $r+1/m\ge1$, subtract one from the shift and add one to the integer cell. Lean allows all real shifts, so the formula applies through cell boundaries. The spatial window restricts the integration variable in the coefficient. The exponential mode itself is defined on the whole real line. If measurements must remain in a physical window, use the identity only for available sample pairs.
+
+### What translation changes
+
+Define the forward measurement and its local normalization by
+
+$$
+T_x(h)=\Im\left(e^{-ih/2}M(x+h)\overline{M(x)}\right),\qquad
+L_m(x)=\frac{mT_x(h_m)}{|M(x)|^2}.
+$$
+
+From $M(x+h)=M(x)e^{i\rho h}$ and $|M(x)|^2=|b|^2e^{-2tx}$, Lean proves the unnormalized limit at fixed $x$,
+
+$$
+\lim_{m\to\infty}mT_x(h_m)
+=|b|^2e^{-2tx}\frac{\sigma-1/2}{2a}.
+$$
+
+The local division accounts for the strength of the mode at the starting point. It adds no new spatial taper. In fact the entire centered complex ratio is independent of the starting point,
+
+$$
+e^{-ih/2}\frac{M(x+h)}{M(x)}=e^{i(\rho-1/2)h}.
+$$
+
+It follows that
+
+$$
+L_m(x)=m e^{-th_m}\sin((\sigma-1/2)h_m),\qquad
+\boxed{\lim_{m\to\infty}L_m(x)=\frac{\sigma-1/2}{2a}.}
+$$
+
+Height still affects the finite-step result. It drops out of the limit. The equality across offsets at each step also proves the normalized limit for arbitrary sequences $n_m,r_m$ without interchanging a limit and an integral. Only the normalized assertion extends to moving bases in this form.
+
+### Which compatibility condition is sufficient?
+
+In [Lean](ZetaLean.lean), `offsetsAgree` requires equality between any two cells and shifts at every positive subdivision. The following distinctions hold for a single mode.
+
+| Condition | Consequence |
+|---|---|
+| All offsets give the same normalized value | Automatic for every $\rho$ |
+| Successive subdivision and reciprocal phase products hold | Automatic for every $\rho$ |
+| Average over $0\le r<1$ at a fixed subdivision | Exactly the value at any one offset |
+| Average tends to zero, or every offset tends to zero | Equivalent to $\sigma=1/2$ |
+| Sum at $x$ and $1-x$ using the same positive step | Tends to $(\sigma-1/2)/a$ |
+
+The distinction between direction and starting point matters. The mirror base $1-x$ has cell and shift $(-n,2a-r)$ before folding into the standard offset range. Keeping a positive step gives two equal measurements. Reflecting the entire interval reverses its orientation. In that case the first-order terms for steps $h$ and $-h$ cancel for any $\rho$, as follows by expanding the sine formula. This cancellation cannot establish zero slope of a single forward measurement.
+
+### Explicit test of the implication
+
+`all_offsets_probe` takes $w=1/4+i$ and any $b\ne0$. Simultaneous agreement, the reciprocal laws and the two-stage composition all hold. The common normalized limit is $-1/(8a)\ne0$. This is a test of the stated phase identities, with no claim that $w$ is a zeta zero. It leaves open whether additional arithmetic information from the full explicit formula forces a zero average for each individual mode.
+
+`observed_offset_limit` applies the identity to the punctured observation at an actual xi zero under (5.6), a continuous window input and a nonzero Fourier value. It does not assume RH. It does not extract an individual mode from a sum. The latter operation is important because the local power of a sum includes cross terms.
+
+The [numerical check](check_independent.py) evaluates translated complex samples directly at three scales, negative and positive cells, shifts near the cell boundary, reflected bases and a moving cell. At $a=\pi/2$, the two algebraic probes $1/4+i$ and $3/4+i$ give limits $-1/(4\pi)$ and $1/(4\pi)$. The supplied first numerical critical-line zero gives zero to numerical precision.
+
+The main verified statements are `translated_phase_limit`, `translated_transfer`, `local_phase_exact`, `local_phase_moving_limit`, `local_phase_limit`, `offset_average_lock`, `mirrored_phase_limit` and `every_offset_lock`.
