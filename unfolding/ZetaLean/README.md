@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 318 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 371 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -303,4 +303,16 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Completion factor and the correction term
 
-[The logarithmic derivative calculation](CompletionCorrection.md) isolates the polynomial factor in $\xi=P\Lambda$. The scaled difference of the two logarithmic derivatives extends to $(s-1/2)/2$ everywhere. The scaled xi term alone leaves an explicit residual. The note distinguishes the paper's Fourier frequency from the centered transform and gives the remaining test for (5.6). See the [numerical cross-check](check_completion_correction.py). The full file includes 318 axiom reports.
+[The logarithmic derivative calculation](CompletionCorrection.md) isolates the polynomial factor in $\xi=P\Lambda$. The scaled difference of the two logarithmic derivatives extends to $(s-1/2)/2$ everywhere. The scaled xi term alone leaves an explicit residual. The note distinguishes the paper's Fourier frequency from the centered transform and gives the remaining test for (5.6). See the [numerical cross-check](check_completion_correction.py). This stage brought the total to 318 axiom reports.
+
+## Residues of the remaining completion term
+
+[The residue alignment criterion](ResidueLock.md) treats nonreal zeros of any multiplicity for the signed level-six kernel. With the local equation (5.6) hypothesis, the two residues $\alpha,\beta$ satisfy $\operatorname{Im}(\alpha\overline\beta)=0$ exactly when the zero lies on the critical line. Reciprocal phase symmetry permits a nonzero value. The proof also covers the candidate numerator defined by the product itself. Proving alignment for the actual zeros remains open. See the [numerical check](check_residue_lock.py). This stage brought the total to 346 axiom reports.
+
+## Lemma 19 and the measured height
+
+[The independent transform calculation](IndependentNormalization.md) distinguishes the ordinary limit in (5.6) from the first-order limit at a pole of $\xi'/\xi$. For a continuous compact-window input, the quotient tends to zero. Its first-order coefficient retains $\widehat A_a(\rho)/m$ at multiplicity $m$. For a nonzero isolated mode, two limiting magnitudes recover $\Im\rho$ without knowing its amplitude. The [numerical check](check_independent.py) tests both approach directions. Common scaling cannot force alignment of two surviving residues. This stage brought the total to 363 axiom reports.
+
+## Phase measurement under successive refinements
+
+[The phase calculation](IndependentNormalization.md#5-measuring-the-real-part-under-successive-refinements) measures the real part using the same isolated nonzero mode. The centered imaginary product vanishes at a positive separation up to one exactly on the critical line. Its slope at zero is $|M_\rho(0)|^2(\Re\rho-1/2)$. Reciprocal phase composition alone permits nonzero slopes. The [numerical check](check_independent.py) compares successive subdivisions with the combined refinement. This stage brings the total to 371 axiom reports.

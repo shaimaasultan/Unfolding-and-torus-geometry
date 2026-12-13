@@ -4561,4 +4561,705 @@ theorem six_formula_ratio_iff (s Ahat : ℂ) (hs : xiSlope s ≠ 0) :
 #print axioms analysis_frequency_iff
 #print axioms same_variable_obstruction
 #print axioms six_formula_ratio_iff
+
+/-! Residue test for the remaining Λ term. At a zero use the removable value. -/
+def extendedCorrection (s : ℂ) := (s-1/2)/2
+
+theorem correction_lock_iff (w : ℂ) :
+    (extendedCorrection w).re = 0 ↔ w.re = 1/2 := by
+  simp [extendedCorrection, Complex.div_ofNat_re]
+  constructor <;> intro h <;> linarith
+
+theorem correction_pair (w : ℂ) :
+    extendedCorrection w + extendedCorrection (1-w) = 0 := by
+  unfold extendedCorrection
+  ring
+
+theorem xi_order_residue {w : ℂ} (hw : entireXi w = 0) :
+    ∃ m : ℕ, 0 < m ∧ ResidueLimit xiSlope w m := by
+  have hn : ¬∀ᶠ z in 𝓝 w, entireXi z = 0 := by
+    intro h
+    obtain ⟨z,hz,he⟩ := ((xi_punctured_nonzero w).and (h.filter_mono nhdsWithin_le_nhds)).exists
+    exact hz he
+  obtain ⟨m,g,hg,hne,hf⟩ :=
+    (entireXi_diff.analyticAt w).exists_eventuallyEq_pow_smul_nonzero_iff.mpr hn
+  have he : entireXi =ᶠ[𝓝 w] fun z => (z-w)^m * g z := hf
+  have hm : 0 < m := by
+    by_contra! h
+    have e := he.eq_of_nhds
+    rw [hw, show m = 0 by omega, pow_zero, one_mul] at e
+    exact hne e.symm
+  refine ⟨m, hm, ?_⟩
+  let f := fun z : ℂ => (m:ℂ) + (z-w)*(deriv g z / g z)
+  have hc : ContinuousAt f w := continuousAt_const.add
+    ((continuousAt_id.sub continuousAt_const).mul (hg.deriv.continuousAt.div hg.continuousAt hne))
+  have ht : Tendsto f (𝓝[≠] w) (𝓝 (m:ℂ)) := by
+    simpa [f] using (hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto
+  apply ht.congr'
+  have hu : ∀ᶠ z in 𝓝 w, g z ≠ 0 := hg.continuousAt.eventually_ne hne
+  filter_upwards [he.filter_mono nhdsWithin_le_nhds, he.deriv.filter_mono nhdsWithin_le_nhds,
+    hg.eventually_analyticAt.filter_mono nhdsWithin_le_nhds,
+    hu.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with z hz hd ha hu' hz'
+  have hzw : z-w ≠ 0 := sub_ne_zero.mpr hz'
+  have hD := ((((hasDerivAt_id' z).sub_const w).pow m).mul ha.differentiableAt.hasDerivAt).deriv
+  change deriv entireXi z = deriv (fun y => (y-w)^m * g y) z at hd
+  rw [xiSlope, hz, hd]
+  erw [hD]
+  simp only [Pi.pow_apply]
+  unfold f
+  have e : (z-w)^m = (z-w)^(m-1)*(z-w) := by rw [← pow_succ, Nat.sub_add_cancel hm]
+  rw [e]
+  field_simp
+
+
+theorem lambda_same_residue {w r : ℂ} (h0 : w ≠ 0) (h1 : w ≠ 1)
+    (h : ResidueLimit xiSlope w r) : ResidueLimit lambdaSlope w r := by
+  let f := fun z : ℂ => (z-w)*(1/z+1/(z-1))
+  have hc : ContinuousAt f w := (continuousAt_id.sub continuousAt_const).mul
+    ((continuousAt_const.div continuousAt_id h0).add
+      (continuousAt_const.div (continuousAt_id.sub continuousAt_const) (sub_ne_zero.mpr h1)))
+  have ht : Tendsto f (𝓝[≠] w) (𝓝 0) := by
+    simpa [f] using (hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto
+  unfold ResidueLimit at *
+  have he := h.sub ht
+  rw [sub_zero] at he
+  apply he.congr'
+  filter_upwards [eventually_ne_nhdsWithin h0, eventually_ne_nhdsWithin h1,
+    xi_punctured_nonzero w] with z hz hz' hx
+  unfold f
+  rw [← completion_pole_pair hz hz' hx]
+  ring
+
+def sixMoment (s : ℂ) := phaseWeight (π/2) sixJ s
+def lambdaRemainder (s : ℂ) := poleFactor s / 2 * lambdaSlope s * sixMoment s
+
+theorem six_moment_cont : Continuous sixMoment := by
+  have hc : Continuous sixJ := by rw [funext six_primitive]; fun_prop
+  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (f := fun s u => (sixJ u : ℂ)*phaseWave s u)
+    (by unfold Function.uncurry phaseWave; fun_prop) _ _
+
+def ratio56Near (A : ℂ → ℂ) (w : ℂ) : Prop :=
+  ∀ᶠ z in 𝓝[≠] w, xiSlope z ≠ 0 ∧
+    phaseWeight (π/2) (deriv sixK) z = A z / xiSlope z
+
+theorem pair_residues {w : ℂ} (hw : entireXi w = 0)
+    {A : ℂ → ℂ} (ha : ratio56Near A w) :
+    ∃ m : ℕ, 0 < m ∧
+      ResidueLimit A w (-(w-1/2)^2/2 * (m*sixMoment w)) ∧
+      ResidueLimit lambdaRemainder w (poleFactor w/2 * (m*sixMoment w)) := by
+  obtain ⟨m,hm,hx⟩ := xi_order_residue hw
+  have hn : ¬(w = 0 ∨ w = 1) := by
+    intro he
+    rw [(xi_endpoint_regular he).1] at hw
+    norm_num at hw
+  obtain ⟨h0,h1⟩ := not_or.mp hn
+  have hl := lambda_same_residue h0 h1 hx
+  have hc := six_moment_cont
+  refine ⟨m,hm,?_,?_⟩
+  · have hu : Continuous (fun z : ℂ => -(z-1/2)^2/2*sixMoment z) := by fun_prop
+    have h := hx.times (hu.continuousAt (x := w))
+    unfold ResidueLimit at *
+    rw [show -(w-1/2)^2/2*((m:ℂ)*sixMoment w) = m*(-(w-1/2)^2/2*sixMoment w) by ring]
+    apply h.congr'
+    filter_upwards [ha] with z hz
+    rw [(six_formula_ratio_iff z (A z) hz.1).mp hz.2, sixMoment]
+    ring
+  · have hu : Continuous (fun z : ℂ => poleFactor z/2*sixMoment z) := by
+      unfold poleFactor
+      fun_prop
+    have h := hl.times (hu.continuousAt (x := w))
+    unfold ResidueLimit at *
+    rw [show poleFactor w/2*((m:ℂ)*sixMoment w) = m*(poleFactor w/2*sixMoment w) by ring]
+    apply h.congr
+    intro z
+    unfold lambdaRemainder
+    ring
+
+def boundaryJump (s : ℂ) := phaseWave s (π/2) - phaseWave s (-(π/2))
+def sinMoment (r : ℝ) (s : ℂ) := phaseWeight (π/2) (fun u => Real.sin (r*u)) s
+
+theorem sin_moment_relation (r : ℝ) (s : ℂ) (hr : Real.sin (r*(π/2)) = 0) :
+    ((s-1/2)^2+(r:ℂ)^2)*sinMoment r s =
+    -(r:ℂ)*Real.cos (r*(π/2))*boundaryJump s := by
+  let f := fun u : ℝ => Real.sin (r*u)
+  let g := fun u : ℝ => Real.cos (r*u)
+  have df : deriv f = fun u => g u*r := by
+    funext u
+    simpa [f,g] using ((hasDerivAt_id' u).const_mul r).sin.deriv
+  have dg : deriv g = fun u => -f u*r := by
+    funext u
+    simpa [f,g] using ((hasDerivAt_id' u).const_mul r).cos.deriv
+  have hf := phase_weight_parts (F := f) (π/2) (by unfold f; fun_prop)
+    (by rw [df]; unfold g; fun_prop) s
+  have hg := phase_weight_parts (F := g) (π/2) (by unfold g; fun_prop)
+    (by rw [dg]; unfold f; fun_prop) s
+  have hmul (h : ℝ → ℝ) (d : ℝ) : phaseWeight (π/2) (fun u => h u*d) s =
+      (d:ℂ)*phaseWeight (π/2) h s := by
+    unfold phaseWeight
+    rw [← intervalIntegral.integral_const_mul]
+    apply intervalIntegral.integral_congr
+    intro u _
+    push_cast
+    ring
+  rw [df, hmul, show f (π/2) = 0 from hr,
+    show f (-(π/2)) = 0 by simp [f,mul_neg,hr]] at hf
+  rw [dg, show (fun u => -f u*r) = fun u => f u*(-r) by funext u;ring, hmul,
+    show g (-(π/2)) = g (π/2) by simp [g,mul_neg]] at hg
+  push_cast at hf hg
+  change ((s-1/2)^2+(r:ℂ)^2)*phaseWeight (π/2) f s =
+    -(r:ℂ)*g (π/2)*boundaryJump s
+  unfold boundaryJump
+  linear_combination -(s-1/2)*hf - (r:ℂ)*hg
+
+theorem moment_expansion (s : ℂ) :
+    sixMoment s = sinMoment 4 s / 24 + sinMoment 6 s / 12 + sinMoment 8 s / 24 := by
+  let f := fun (r u : ℝ) => (Real.sin (r*u) : ℂ)*phaseWave s u
+  have he (u : ℝ) : (sixJ u : ℂ)*phaseWave s u =
+      f 4 u/24 + f 6 u/12 + f 8 u/24 := by
+    rw [six_primitive]
+    unfold f
+    push_cast
+    ring
+  unfold sixMoment phaseWeight
+  simp_rw [he]
+  rw [intervalIntegral.integral_add, intervalIntegral.integral_add,
+      intervalIntegral.integral_div, intervalIntegral.integral_div, intervalIntegral.integral_div]
+  · rfl
+  all_goals apply Continuous.intervalIntegrable; unfold f phaseWave; fun_prop
+
+theorem moment_polynomial (s : ℂ) :
+    let y := (s-1/2)^2
+    (y+16)*(y+36)*(y+64)*sixMoment s = 2*(3*y-32)*boundaryJump s := by
+  dsimp only
+  have h4 := sin_moment_relation 4 s (by rw [show 4*(π/2) = 2*π by ring, Real.sin_two_pi])
+  have h6 := sin_moment_relation 6 s (by rw [show 6*(π/2) = π+2*π by ring,
+    Real.sin_add_two_pi, Real.sin_pi])
+  have h8 := sin_moment_relation 8 s (by rw [show 8*(π/2) = 2*π+2*π by ring,
+    Real.sin_add_two_pi, Real.sin_two_pi])
+  rw [show 4*(π/2) = 2*π by ring, Real.cos_two_pi] at h4
+  rw [show 6*(π/2) = π+2*π by ring, Real.cos_add_two_pi, Real.cos_pi] at h6
+  rw [show 8*(π/2) = 2*π+2*π by ring, Real.cos_add_two_pi, Real.cos_two_pi] at h8
+  push_cast at h4 h6 h8
+  rw [moment_expansion]
+  generalize (s-1/2)^2 = y at *
+  linear_combination (y+36)*(y+64)/24*h4 + (y+16)*(y+64)/12*h6 + (y+16)*(y+36)/24*h8
+
+
+theorem center_sq_im (w : ℂ) :
+    ((w-1/2)^2).im = 2*(w.re-1/2)*w.im := by
+  simp [pow_two, Complex.mul_im]
+  ring
+
+theorem jump_ne_offline {w : ℂ} (hw : w.re ≠ 1/2) : boundaryJump w ≠ 0 := by
+  intro h
+  have he := congrArg (fun z : ℂ => ‖z‖) (sub_eq_zero.mp h)
+  simp only [phaseWave, Complex.norm_exp, Real.exp_eq_exp, Complex.mul_re,
+    Complex.ofReal_re, Complex.ofReal_im, Complex.sub_re, Complex.div_ofNat_re,
+    Complex.one_re] at he
+  apply hw
+  apply mul_right_cancel₀ Real.pi_ne_zero
+  linarith
+
+theorem moment_ne_offline {w : ℂ} (hi : w.im ≠ 0) (hw : w.re ≠ 1/2) :
+    sixMoment w ≠ 0 := by
+  intro h
+  have he := moment_polynomial w
+  dsimp only at he
+  rw [h, mul_zero] at he
+  have hz := (mul_eq_zero.mp he.symm).resolve_right (jump_ne_offline hw)
+  have hu := (mul_eq_zero.mp hz).resolve_left (by norm_num)
+  have hv := congrArg Complex.im hu
+  simp only [Complex.sub_im, Complex.mul_im, center_sq_im] at hv
+  norm_num at hv
+  exact (sub_ne_zero.mpr hw) (hv.resolve_right hi)
+
+open scoped ComplexConjugate
+
+def residueSkew (A R : ℂ) := (A * conj R).im
+
+theorem residue_skew_identity (w U : ℂ) :
+    residueSkew (-(w-1/2)^2/2 * U) (poleFactor w/2 * U) =
+      (extendedCorrection w).re * w.im * Complex.normSq U / 8 := by
+  let y := (w-1/2)^2
+  have hp : poleFactor w / 2 = (y-1/4)/4 := by unfold poleFactor y; ring
+  have he : (-y/2*U) * conj ((y-1/4)/4*U) =
+      (y/32 - y*conj y/8) * (U*conj U) := by
+    simp only [map_mul, map_div₀, map_sub, map_one, map_ofNat]
+    ring
+  rw [residueSkew, hp, he, Complex.mul_conj, Complex.mul_conj]
+  simp only [Complex.mul_im, Complex.ofReal_im, Complex.ofReal_re, Complex.sub_im,
+    Complex.div_ofNat_im, y, center_sq_im, extendedCorrection, Complex.div_ofNat_re,
+    Complex.sub_re, Complex.one_re]
+  ring
+
+theorem residue_skew_lock {w : ℂ} (hi : w.im ≠ 0) (m : ℕ) (hm : 0 < m) :
+    residueSkew (-(w-1/2)^2/2*(m*sixMoment w))
+      (poleFactor w/2*(m*sixMoment w)) = 0 ↔ (extendedCorrection w).re = 0 := by
+  rw [residue_skew_identity]
+  constructor
+  · intro h
+    by_contra hn
+    have ho := mt (correction_lock_iff w).mpr hn
+    have hu : (m:ℂ)*sixMoment w ≠ 0 := mul_ne_zero
+      (Nat.cast_ne_zero.mpr hm.ne') (moment_ne_offline hi ho)
+    exact (div_ne_zero (mul_ne_zero (mul_ne_zero hn hi)
+      (Complex.normSq_pos.mpr hu).ne') (by norm_num : (8:ℝ) ≠ 0)) h
+  · intro h
+    rw [h]
+    ring
+
+theorem residue_formula56_iff {w : ℂ} (hw : entireXi w = 0) (hi : w.im ≠ 0)
+    {A : ℂ → ℂ} (ha : ratio56Near A w) {α β : ℂ}
+    (hA : ResidueLimit A w α) (hR : ResidueLimit lambdaRemainder w β) :
+    residueSkew α β = 0 ↔ w.re = 1/2 := by
+  obtain ⟨m,hm,h₁,h₂⟩ := pair_residues hw ha
+  rw [tendsto_nhds_unique hA h₁, tendsto_nhds_unique hR h₂, residue_skew_lock hi m hm,
+      correction_lock_iff]
+
+theorem moment_reflection (s : ℂ) : sixMoment (1-s) = -sixMoment s := by
+  have h := intervalIntegral.integral_comp_neg (a := -(π/2)) (b := π/2)
+    (fun u : ℝ => (sixJ u : ℂ) * phaseWave s u)
+  rw [neg_neg] at h
+  unfold sixMoment phaseWeight
+  rw [← h, ← intervalIntegral.integral_neg]
+  apply intervalIntegral.integral_congr
+  intro u _
+  have ho : sixJ (-u) = -sixJ u := by
+    simp [sixJ, cellPrimitive, cellB, mul_neg, Real.sin_neg]
+    ring
+  dsimp only
+  rw [ho, Complex.ofReal_neg, neg_mul, neg_neg]
+  unfold phaseWave
+  rw [Complex.ofReal_neg, show (1/2-(1-s))*(u:ℂ) = (1/2-s)* -(u:ℂ) by ring]
+
+theorem reflected_skew (w U : ℂ) :
+    residueSkew (-(1-w-1/2)^2/2*(-U)) (poleFactor (1-w)/2*(-U)) =
+    residueSkew (-(w-1/2)^2/2*U) (poleFactor w/2*U) := by
+  rw [show -(1-w-1/2)^2/2*(-U) = -(-(w-1/2)^2/2*U) by ring,
+    show poleFactor (1-w)/2*(-U) = -(poleFactor w/2*U) by unfold poleFactor;ring]
+  simp [residueSkew]
+
+theorem conjugate_skew (α β : ℂ) :
+    residueSkew (conj α) (conj β) = -residueSkew α β := by
+  simp [residueSkew, Complex.mul_im]
+  ring
+
+def candidate56 (s : ℂ) := xiSlope s * phaseWeight (π/2) (deriv sixK) s
+
+theorem candidate56_reflection (s : ℂ) : candidate56 (1-s) = candidate56 s := by
+  rw [candidate56, candidate56, xiSlope_reflect, six_derivative_transform,
+    six_derivative_transform, ← show sixMoment (1-s) = phaseWeight (π/2) sixJ (1-s) from rfl,
+    moment_reflection, sixMoment]
+  ring
+
+theorem remainder_reflection (s : ℂ) (h0 : s ≠ 0) (h1 : s ≠ 1) :
+    lambdaRemainder (1-s) = lambdaRemainder s := by
+  have he : lambdaSlope (1-s) = -lambdaSlope s := by
+    have hu : (fun z : ℂ => completedRiemannZeta (1-z)) = completedRiemannZeta :=
+      funext completedRiemannZeta_one_sub
+    have hd := (differentiableAt_completedZeta (s := 1-s) (sub_ne_zero.mpr h1.symm)
+      (by simpa using h0)).hasDerivAt.comp s ((hasDerivAt_id' s).const_sub 1)
+    change HasDerivAt (fun z => completedRiemannZeta (1-z)) _ s at hd
+    rw [hu] at hd
+    have e := hd.deriv
+    rw [lambdaSlope, lambdaSlope, completedRiemannZeta_one_sub, e]
+    ring
+  rw [lambdaRemainder, lambdaRemainder, he, moment_reflection,
+    show poleFactor (1-s) = poleFactor s by unfold poleFactor; ring]
+  ring
+
+theorem candidate56_ratio {w : ℂ} (hw : entireXi w = 0) : ratio56Near candidate56 w := by
+  obtain ⟨m,hm,h⟩ := xi_order_residue hw
+  have hn : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  unfold ResidueLimit at h
+  filter_upwards [h.eventually (eventually_ne_nhds hn)] with z hz
+  have he : xiSlope z ≠ 0 := right_ne_zero_of_mul hz
+  exact ⟨he, by rw [candidate56, mul_div_cancel_left₀ _ he]⟩
+
+theorem strip_zero_xi {w : ℂ} (hp : 0 < w.re) (hz : riemannZeta w = 0) (h1 : w ≠ 1) :
+    entireXi w = 0 := by
+  have h0 : w ≠ 0 := by intro h; simp [h] at hp
+  rw [riemannZeta_def_of_ne_zero h0, div_eq_zero_iff] at hz
+  rw [entireXi_agrees h0 h1, hz.resolve_right (Complex.Gammaℝ_ne_zero_of_re_pos hp), mul_zero]
+
+theorem nonreal_zero_test {w : ℂ} (hp : 0 < w.re) (hi : w.im ≠ 0)
+    (hz : riemannZeta w = 0) :
+    ∃ α β : ℂ, ResidueLimit candidate56 w α ∧ ResidueLimit lambdaRemainder w β ∧
+      (residueSkew α β = 0 ↔ (extendedCorrection w).re = 0) := by
+  have hw := strip_zero_xi hp hz (by intro h; simp [h] at hi)
+  have ha := candidate56_ratio hw
+  obtain ⟨m,hm,hA,hR⟩ := pair_residues hw ha
+  exact ⟨_,_,hA,hR,residue_skew_lock hi m hm⟩
+
+theorem continuous_numerator_lock {w : ℂ} (hw : entireXi w = 0) (hi : w.im ≠ 0)
+    {A : ℂ → ℂ} (ha : ratio56Near A w) (hc : ContinuousAt A w) : w.re = 1/2 := by
+  obtain ⟨_,_,_,hR⟩ := pair_residues hw ha
+  have hA : ResidueLimit A w 0 := by
+    have h : ContinuousAt (fun z => (z-w)*A z) w :=
+      (continuousAt_id.sub continuousAt_const).mul hc
+    simpa [ResidueLimit] using (h.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto
+  exact (residue_formula56_iff hw hi ha hA hR).mp (by simp [residueSkew])
+
+theorem continuous_numerator_silent {w : ℂ} (hw : entireXi w = 0)
+    {A : ℂ → ℂ} (ha : ratio56Near A w) (hc : ContinuousAt A w) :
+    phaseWeight (π/2) (deriv sixK) w = 0 := by
+  obtain ⟨m,hm,hA,_⟩ := pair_residues hw ha
+  have hZ : ResidueLimit A w 0 := by
+    have h : ContinuousAt (fun z => (z-w)*A z) w :=
+      (continuousAt_id.sub continuousAt_const).mul hc
+    simpa [ResidueLimit] using (h.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto
+  have he := tendsto_nhds_unique hA hZ
+  rw [six_derivative_transform]
+  apply mul_left_cancel₀ (Nat.cast_ne_zero.mpr hm.ne' : (m:ℂ) ≠ 0)
+  unfold sixMoment at he
+  linear_combination he
+
+theorem lambda_residue_lock {w : ℂ} (hw : entireXi w = 0) (hi : w.im ≠ 0)
+    (hR : ResidueLimit lambdaRemainder w 0) : (extendedCorrection w).re = 0 := by
+  obtain ⟨_,_,hA,_⟩ := pair_residues hw (candidate56_ratio hw)
+  rw [correction_lock_iff]
+  exact (residue_formula56_iff hw hi (candidate56_ratio hw) hA hR).mp (by simp [residueSkew])
+
+theorem correction_pair_refinement (m : ℕ) (hm : 0 < m) (w : ℂ) (u : ℝ) :
+    insidePhase m w u * insidePhase m (1-w) u = 1 := by
+  rw [inside_phase_eq m hm, inside_phase_eq m hm, phaseWave, phaseWave, ← Complex.exp_add,
+      show (1/2-w)*(u:ℂ)+(1/2-(1-w))*u = 0 by ring, Complex.exp_zero]
+
+theorem reflected_pair_not_lock :
+    ∃ w : ℂ, 0 < w.re ∧ w.re < 1 ∧ w.im ≠ 0 ∧
+      extendedCorrection w + extendedCorrection (1-w) = 0 ∧
+      (∀ m : ℕ, 0 < m → ∀ u : ℝ, insidePhase m w u * insidePhase m (1-w) u = 1) ∧
+      (extendedCorrection w).re ≠ 0 := by
+  refine ⟨1/4+Complex.I, by norm_num, by norm_num, by norm_num, correction_pair _,
+    fun m hm u => correction_pair_refinement m hm _ u, ?_⟩
+  rw [ne_eq, correction_lock_iff]
+  norm_num
+
+#print axioms correction_lock_iff
+#print axioms correction_pair
+#print axioms xi_order_residue
+#print axioms lambda_same_residue
+#print axioms six_moment_cont
+#print axioms pair_residues
+#print axioms sin_moment_relation
+#print axioms moment_expansion
+#print axioms moment_polynomial
+#print axioms center_sq_im
+#print axioms jump_ne_offline
+#print axioms moment_ne_offline
+#print axioms residue_skew_identity
+#print axioms residue_skew_lock
+#print axioms residue_formula56_iff
+#print axioms moment_reflection
+#print axioms reflected_skew
+#print axioms conjugate_skew
+#print axioms candidate56_reflection
+#print axioms remainder_reflection
+#print axioms candidate56_ratio
+#print axioms strip_zero_xi
+#print axioms nonreal_zero_test
+#print axioms continuous_numerator_lock
+#print axioms continuous_numerator_silent
+#print axioms lambda_residue_lock
+#print axioms correction_pair_refinement
+#print axioms reflected_pair_not_lock
+
+/-! Independent transform on the paper's compact window, versus the meromorphic
+numerator. Equation (5.6) is interpreted on a punctured neighborhood. -/
+def windowFourier (A : ℝ → ℂ) (s : ℂ) :=
+  ∫ x in (0:ℝ)..1, A x * Complex.exp (-Complex.I*s*x)
+
+theorem window_fourier_cont {A : ℝ → ℂ} (hA : Continuous A) :
+    Continuous (windowFourier A) := by
+  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (f := fun s x => A x * Complex.exp (-Complex.I*s*x))
+    (by unfold Function.uncurry; fun_prop) _ _
+
+theorem regular_residue_zero {B : ℂ → ℂ} {w : ℂ} (hc : ContinuousAt B w) :
+    ResidueLimit B w 0 := by
+  have h : ContinuousAt (fun z => (z-w)*B z) w :=
+    (continuousAt_id.sub continuousAt_const).mul hc
+  simpa [ResidueLimit] using (h.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto
+
+theorem ratio56_local_limit {B : ℂ → ℂ} {w α m : ℂ}
+    (hb : ResidueLimit B w α) (hl : ResidueLimit xiSlope w m) (hm : m ≠ 0) :
+    Tendsto (fun s => B s / xiSlope s) (𝓝[≠] w) (𝓝 (α/m)) := by
+  unfold ResidueLimit at *
+  apply (hb.div hl hm).congr'
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  exact mul_div_mul_left _ _ (sub_ne_zero.mpr (show s ≠ w from hs))
+
+theorem regular_ratio_derivative {B K : ℂ → ℂ} {w m : ℂ}
+    (hc : ContinuousAt B w) (hl : ResidueLimit xiSlope w m) (hm : m ≠ 0)
+    (hk : ∀ᶠ z in 𝓝[≠] w, K z = B z / xiSlope z) (h0 : K w = 0) :
+    HasDerivAt K (B w / m) w := by
+  rw [hasDerivAt_iff_tendsto_slope, slope_fun_def_field, h0]
+  unfold ResidueLimit at hl
+  apply ((hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto.div hl hm).congr'
+  filter_upwards [hk] with z hz
+  simp only [Pi.div_apply, hz, sub_zero, div_div, mul_comm (z-w)]
+
+theorem window_ratio_at_zero {A : ℝ → ℂ} (hA : Continuous A)
+    {K : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0)
+    (hk : ∀ᶠ z in 𝓝[≠] w, K z = windowFourier A z / xiSlope z)
+    (hc : ContinuousAt K w) :
+    ∃ m : ℕ, 0 < m ∧ K w = 0 ∧ HasDerivAt K (windowFourier A w / m) w := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  have hn : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have ht : ContinuousAt (windowFourier A) w := (window_fourier_cont hA).continuousAt
+  have h := ratio56_local_limit (regular_residue_zero ht) hl hn
+  rw [zero_div] at h
+  have h0 : K w = 0 := tendsto_nhds_unique hc.continuousWithinAt.tendsto (h.congr' (hk.mono fun _ hz => hz.symm))
+  exact ⟨m,hm,h0,regular_ratio_derivative ht hl hn hk h0⟩
+
+theorem window_mode_residue {A : ℝ → ℂ} (hA : Continuous A)
+    {K : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0)
+    (hk : ∀ᶠ z in 𝓝[≠] w, K z = windowFourier A z / xiSlope z)
+    (hc : ContinuousAt K w) (x : ℂ) :
+    ResidueLimit (fun z => xiSlope z * K z * Complex.exp (Complex.I*z*x)) w 0 := by
+  obtain ⟨_,_,h0,_⟩ := window_ratio_at_zero hA hw hk hc
+  obtain ⟨m,_,hl⟩ := xi_order_residue hw
+  have he : ContinuousAt (fun z => Complex.exp (Complex.I*z*x)) w := by fun_prop
+  simpa only [h0, mul_zero, zero_mul] using (hl.times hc).times he
+
+theorem window_both_silent {A : ℝ → ℂ} (hA : Continuous A)
+    {w : ℂ} (hw : entireXi w = 0) (hi : w.im ≠ 0)
+    (ha : ratio56Near (windowFourier A) w) :
+    ResidueLimit (windowFourier A) w 0 ∧ ResidueLimit lambdaRemainder w 0 := by
+  have hc : ContinuousAt (windowFourier A) w := (window_fourier_cont hA).continuousAt
+  obtain ⟨m,_,hα,hβ⟩ := pair_residues hw ha
+  have hz := regular_residue_zero hc
+  have he := tendsto_nhds_unique hα hz
+  have hn : w - 1/2 ≠ 0 := by
+    intro h
+    rw [sub_eq_zero.mp h] at hi
+    simp at hi
+  have hu := (mul_eq_zero.mp he).resolve_left
+    (div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hn)) (by norm_num))
+  rw [hu, mul_zero] at hβ
+  exact ⟨hz, hβ⟩
+
+theorem meromorphic_restore {B K : ℂ → ℂ} {w α m : ℂ}
+    (hb : ResidueLimit B w α) (hl : ResidueLimit xiSlope w m) (hm : m ≠ 0)
+    (hk : ∀ᶠ z in 𝓝[≠] w, K z = B z / xiSlope z) (hc : ContinuousAt K w) :
+    α = m*K w := by
+  have he : K w = α/m := tendsto_nhds_unique hc.continuousWithinAt.tendsto
+    ((ratio56_local_limit hb hl hm).congr' (hk.mono fun _ hz => hz.symm))
+  rw [he, mul_div_cancel₀ _ hm]
+
+/-- Remove a common oscillating amplitude without choosing a phase for either mode. -/
+def normalizedResidue (α β : ℂ) := α / (α + 2*β)
+
+theorem residue_weighted_sum (w U : ℂ) :
+    -(w-1/2)^2/2*U + 2*(poleFactor w/2*U) = -U/8 := by
+  unfold poleFactor
+  ring
+
+theorem normalized_residue_pair (w U : ℂ) (hu : U ≠ 0) :
+    normalizedResidue (-(w-1/2)^2/2*U) (poleFactor w/2*U) = 4*(w-1/2)^2 := by
+  rw [normalizedResidue, residue_weighted_sum]
+  field_simp
+  ring
+
+theorem normalized_residue_56 {w : ℂ} (hw : entireXi w = 0)
+    {A : ℂ → ℂ} (ha : ratio56Near A w) {α β : ℂ}
+    (hα : ResidueLimit A w α) (hβ : ResidueLimit lambdaRemainder w β) (hn : α ≠ 0) :
+    α + 2*β ≠ 0 ∧ (normalizedResidue α β).im = 8*(w.re-1/2)*w.im := by
+  obtain ⟨m,_,h₁,h₂⟩ := pair_residues hw ha
+  rw [tendsto_nhds_unique hα h₁] at hn ⊢
+  rw [tendsto_nhds_unique hβ h₂]
+  have hu := right_ne_zero_of_mul hn
+  constructor
+  · rw [residue_weighted_sum]
+    exact div_ne_zero (neg_ne_zero.mpr hu) (by norm_num)
+  · rw [normalized_residue_pair _ _ hu]
+    rw [Complex.mul_im, center_sq_im]
+    norm_num
+    ring
+
+theorem normalized_residue_common (α β c : ℂ) (hc : c ≠ 0) :
+    normalizedResidue (c*α) (c*β) = normalizedResidue α β := by
+  unfold normalizedResidue
+  rw [show c*α + 2*(c*β) = c*(α+2*β) by ring, mul_div_mul_left _ _ hc]
+
+theorem residue_skew_common (α β c : ℂ) :
+    residueSkew (c*α) (c*β) = Complex.normSq c * residueSkew α β := by
+  unfold residueSkew
+  rw [map_mul, show c*α*(conj c*conj β) = (c*conj c)*(α*conj β) by ring,
+    Complex.mul_conj]
+  simp [Complex.mul_im]
+
+theorem skew_decay_suppresses_both {α β : ℂ} (hn : residueSkew α β ≠ 0)
+    (c : ℕ → ℂ)
+    (hd : Tendsto (fun j => residueSkew (c j*α) (c j*β)) atTop (𝓝 0)) :
+    Tendsto (fun j => Complex.normSq (c j*α)) atTop (𝓝 0) ∧
+    Tendsto (fun j => Complex.normSq (c j*β)) atTop (𝓝 0) := by
+  simp only [residue_skew_common] at hd
+  have h : Tendsto (fun j => Complex.normSq (c j)) atTop (𝓝 0) := by
+    simpa [hn] using hd.div_const (residueSkew α β)
+  constructor
+  · simpa [map_mul] using h.mul_const (Complex.normSq α)
+  · simpa [map_mul] using h.mul_const (Complex.normSq β)
+
+#print axioms window_fourier_cont
+#print axioms regular_residue_zero
+#print axioms ratio56_local_limit
+#print axioms regular_ratio_derivative
+#print axioms window_ratio_at_zero
+#print axioms window_mode_residue
+#print axioms window_both_silent
+#print axioms meromorphic_restore
+#print axioms residue_weighted_sum
+#print axioms normalized_residue_pair
+#print axioms normalized_residue_56
+#print axioms normalized_residue_common
+#print axioms residue_skew_common
+#print axioms skew_decay_suppresses_both
+
+/-- First-order observation on a punctured neighborhood. No choice of Q w is needed. -/
+theorem pole_observation {B Q : ℂ → ℂ} {w m : ℂ}
+    (hc : ContinuousAt B w) (hl : ResidueLimit xiSlope w m) (hm : m ≠ 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = B s / xiSlope s) (x : ℝ) :
+    Tendsto (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x))
+      (𝓝[≠] w) (𝓝 (B w / m * Complex.exp (Complex.I*w*x))) := by
+  have he : ContinuousAt (fun s : ℂ => Complex.exp (Complex.I*s*x)) w := by fun_prop
+  apply Tendsto.mul _ he.continuousWithinAt.tendsto
+  unfold ResidueLimit at hl
+  apply ((hc.continuousWithinAt (s := ({w}ᶜ : Set ℂ))).tendsto.div hl hm).congr'
+  filter_upwards [hq] with s hs
+  simp only [Pi.div_apply, hs, div_div, mul_comm (s-w)]
+
+theorem mode_height (w b : ℂ) (hb : b ≠ 0) :
+    Real.log (‖b * Complex.exp (Complex.I*w*(0:ℝ))‖ /
+      ‖b * Complex.exp (Complex.I*w*(1:ℝ))‖) = w.im := by
+  simp only [Complex.ofReal_zero, Complex.ofReal_one, mul_zero, mul_one, Complex.exp_zero,
+    norm_mul, Complex.norm_exp, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul,
+    one_mul, zero_sub, Real.exp_neg]
+  rw [div_mul_eq_div_div, div_self (norm_ne_zero_iff.mpr hb), div_inv_eq_mul, one_mul,
+    Real.log_exp]
+
+/-- For a single isolated mode, the two limiting magnitudes determine the height. -/
+theorem window_height_from_limits {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0) (hn : windowFourier A w ≠ 0)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s) :
+    ∃ M : ℝ → ℂ, (∀ x : ℝ, Tendsto
+      (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) ∧
+      (∀ x, M x ≠ 0) ∧ Real.log (‖M 0‖ / ‖M 1‖) = w.im := by
+  obtain ⟨m,hm,hl⟩ := xi_order_residue hw
+  have h : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  exact ⟨fun x => windowFourier A w / m * Complex.exp (Complex.I*w*x),
+    pole_observation (window_fourier_cont hA).continuousAt hl h hq,
+    fun _ => mul_ne_zero (div_ne_zero hn h) (Complex.exp_ne_zero _),
+    mode_height w _ (div_ne_zero hn h)⟩
+
+#print axioms pole_observation
+#print axioms mode_height
+#print axioms window_height_from_limits
+
+/-! Centered phase of one recovered mode. The Fourier variable x is real. -/
+def modeTransfer (w : ℂ) (x : ℝ) := Complex.exp (Complex.I*(w-1/2)*x)
+
+def phaseTest (M : ℝ → ℂ) (x : ℝ) :=
+  (Complex.exp (-Complex.I*x/2) * M x * conj (M 0)).im
+
+theorem phase_test_formula (w b : ℂ) (x : ℝ) :
+    phaseTest (fun t : ℝ => b * Complex.exp (Complex.I*w*t)) x =
+      Complex.normSq b * (Real.exp (-w.im*x) * Real.sin ((w.re-1/2)*x)) := by
+  unfold phaseTest
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, mul_one]
+  rw [show Complex.exp (-Complex.I*x/2) * (b * Complex.exp (Complex.I*w*x)) * conj b =
+      (b * conj b) * modeTransfer w x by
+        unfold modeTransfer
+        rw [show Complex.I*(w-1/2)*x = -Complex.I*x/2 + Complex.I*w*x by ring,
+          Complex.exp_add]
+        ring, Complex.mul_conj, Complex.mul_im, Complex.ofReal_im, zero_mul, add_zero,
+      Complex.ofReal_re, modeTransfer, Complex.exp_im]
+  norm_num [Complex.mul_re, Complex.mul_im]
+
+theorem phase_test_lock {w b : ℂ} (hl : 0 < w.re) (hr : w.re < 1) (hb : b ≠ 0)
+    {x : ℝ} (hx : 0 < x) (hx1 : x ≤ 1) :
+    phaseTest (fun t : ℝ => b * Complex.exp (Complex.I*w*t)) x = 0 ↔ w.re = 1/2 := by
+  rw [phase_test_formula, mul_eq_zero, or_iff_right (Complex.normSq_pos.mpr hb).ne',
+      mul_eq_zero, or_iff_right (Real.exp_pos _).ne']
+  constructor
+  · intro hs
+    rcases lt_trichotomy w.re (1/2) with h|h|h
+    · have hp := Real.sin_pos_of_pos_of_lt_pi
+        (neg_pos.mpr (mul_neg_of_neg_of_pos (sub_neg.mpr h) hx))
+        (by nlinarith [Real.two_le_pi, mul_pos hl hx])
+      rw [Real.sin_neg, hs] at hp
+      linarith
+    · exact h
+    · exact False.elim ((Real.sin_pos_of_pos_of_lt_pi (mul_pos (sub_pos.mpr h) hx)
+        (by nlinarith [Real.two_le_pi, mul_lt_mul_of_pos_right hr hx])).ne' hs)
+  · intro h
+    simp [h]
+
+theorem phase_refine (w : ℂ) (x : ℝ) (m : ℕ) (hm : 0 < m) :
+    modeTransfer w (x/m) ^ m = modeTransfer w x := by
+  have h : (m : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  unfold modeTransfer
+  rw [← Complex.exp_nat_mul, Complex.ofReal_div, Complex.ofReal_natCast]
+  congr 1
+  field_simp
+
+theorem phase_refine_twice (w : ℂ) (x : ℝ) (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+    (modeTransfer w (x/(m*n : ℕ)) ^ n) ^ m = modeTransfer w x := by
+  rw [← pow_mul, Nat.mul_comm n m, phase_refine _ _ _ (Nat.mul_pos hm hn)]
+
+theorem phase_reciprocal (w : ℂ) (x : ℝ) :
+    modeTransfer w x * modeTransfer (1-w) x = 1 := by
+  unfold modeTransfer
+  rw [← Complex.exp_add, show Complex.I*(w-1/2)*x + Complex.I*(1-w-1/2)*x = 0 by ring,
+    Complex.exp_zero]
+
+theorem phase_refinement_counterexample :
+    ∃ w : ℂ, 0 < w.re ∧ w.re < 1 ∧ w.im ≠ 0 ∧
+      (∀ m : ℕ, 0 < m → ∀ u : ℝ, insidePhase m w u * insidePhase m (1-w) u = 1) ∧
+      (∀ x : ℝ, modeTransfer w x * modeTransfer (1-w) x = 1) ∧
+      ∀ m : ℕ, 0 < m → ∀ b : ℂ, b ≠ 0 →
+        phaseTest (fun t : ℝ => b * Complex.exp (Complex.I*w*t)) (1/m) ≠ 0 := by
+  obtain ⟨w,hl,hr,hi,_,hp,hne⟩ := reflected_pair_not_lock
+  refine ⟨w,hl,hr,hi,hp,phase_reciprocal w,?_⟩
+  intro m hm b hb
+  have h : (1:ℝ) ≤ m := by exact_mod_cast hm
+  rw [ne_eq, phase_test_lock hl hr hb (by positivity) (one_div_le_one_div_of_le
+    (by norm_num : (0:ℝ) < 1) h |>.trans (by norm_num))]
+  exact mt (correction_lock_iff w).mpr hne
+
+theorem window_phase_from_limits {A : ℝ → ℂ} (hA : Continuous A)
+    {Q : ℂ → ℂ} {w : ℂ} (hw : entireXi w = 0) (hn : windowFourier A w ≠ 0)
+    (hl : 0 < w.re) (hr : w.re < 1)
+    (hq : ∀ᶠ s in 𝓝[≠] w, Q s = windowFourier A s / xiSlope s) :
+    ∃ M : ℝ → ℂ, (∀ x : ℝ, Tendsto
+      (fun s => Q s / (s-w) * Complex.exp (Complex.I*s*x)) (𝓝[≠] w) (𝓝 (M x))) ∧
+      (∀ x, M x ≠ 0) ∧ Real.log (‖M 0‖ / ‖M 1‖) = w.im ∧
+      ∀ x : ℝ, 0 < x → x ≤ 1 → (phaseTest M x = 0 ↔ w.re = 1/2) := by
+  obtain ⟨m,hm,hres⟩ := xi_order_residue hw
+  have h : (m:ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hm.ne'
+  have hb := div_ne_zero hn h
+  exact ⟨fun x => windowFourier A w / m * Complex.exp (Complex.I*w*x),
+    pole_observation (window_fourier_cont hA).continuousAt hres h hq,
+    fun _ => mul_ne_zero hb (Complex.exp_ne_zero _),
+    mode_height w _ hb, fun _ hx hx1 => phase_test_lock hl hr hb hx hx1⟩
+
+/-- A shrinking step makes the raw test vanish even off the line.
+    Its derivative retains the displacement. -/
+theorem phase_test_slope (w b : ℂ) :
+    HasDerivAt (phaseTest (fun t : ℝ => b * Complex.exp (Complex.I*w*t)))
+      (Complex.normSq b * (w.re-1/2)) 0 := by
+  have h := (((hasDerivAt_id' (0:ℝ)).const_mul (-w.im)).exp.mul
+    ((hasDerivAt_id' (0:ℝ)).const_mul (w.re-1/2)).sin).const_mul (Complex.normSq b)
+  simp only [funext (phase_test_formula w b)]
+  simpa using h
+
+#print axioms phase_test_formula
+#print axioms phase_test_lock
+#print axioms phase_refine
+#print axioms phase_refine_twice
+#print axioms phase_reciprocal
+#print axioms phase_refinement_counterexample
+#print axioms window_phase_from_limits
+#print axioms phase_test_slope
 end Theorem11
