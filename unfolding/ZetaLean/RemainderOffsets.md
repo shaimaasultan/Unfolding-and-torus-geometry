@@ -51,7 +51,7 @@ $$
 =\frac1{2a}\Im\left(\frac{A'}A-\frac{Z'}Z\right).
 $$
 
-This last differential interpretation follows by taking differences at a fixed point. Integrating this limit requires additional control, for example continuous derivatives and nonvanishing on a neighborhood of the cell. The Lean results use the finite-step identity directly.
+Section 7 proves the integrated derivative formula in Lean for continuously differentiable signals with nonvanishing reference values on the cell.
 
 ## 3. A zero total test can hide a nonzero component
 
@@ -111,3 +111,90 @@ The limit is $-1/(2\pi)$. The test uses the continued signed profile on the real
 Run `python -B ZetaLean/check_remainder_offsets.py` with mpmath. The script also tests the three contributions separately using illustrative harmonic coefficients and a smooth tail. They are test functions, not fitted zeta data. See [ZetaLean.lean](ZetaLean.lean) for `remainder_offset_identity`, `remainder_three_parts`, `constant_remainder_example` and the limit results above.
 
 To use the full explicit formula, first establish the correct spectral kernel and residue terms for the chosen completion. Then estimate the mixed terms with the actual coefficients, including the other zero modes when testing one zero. The offset identities alone do not establish RH.
+
+## 7. Theorem 5 and the sign of the combined correction
+
+**The parity conditions alone do not give the proposed constant.** The limit changes sign between reflected cells. A cell centered at $1/2$ therefore has zero limiting correction when the local ratios are regular there. For two real continuous nonvanishing signals the correction tends to zero on every cell, even without parity.
+
+### Which assumptions enter?
+
+On pp. 27–28 the paper's Theorem 5 includes the critical-line assertion among its claimed equivalences. To test the argument independently of RH we use only the following spatial conditions, with the midpoint projection written on p. 28:
+
+$$
+A=Z+E,\quad E=T_a+P_a+R_a,\quad
+A(1-x)=A(x),\qquad \frac{E(x)-E(1-x)}{2}=0.
+$$
+
+Subtracting shows that $Z(1-x)=Z(x)$. The Lean statements `oddPart5_zero_iff` and `parity_sum5` verify this. These assumptions are on the full signal and the sum of the three remainder terms. They do not impose this parity on every summand. The companion under $x\mapsto -x-1$ on p. 30 concerns a different reflection. Applying the argument to that companion would require an additional relation.
+
+### A height-independent reflection law
+
+Take $a>0$ and allow a real cell start $u$, with $x_u(r)=(u+r)/(2a)$ and $0\le r\le1$. For integer $u=n$ this is precisely the earlier offset average. Define
+
+$$
+C_m(u)=\int_0^1\Delta_m(E;x_u(r))\,dr.
+$$
+
+Assume $A$ is continuous, $Z,E$ are continuously differentiable on the real line and $A,Z$ are nonzero throughout this closed cell. The theorem `shiftedMean5_limit` proves
+
+$$
+C(u)=\lim_{m\to\infty} C_m(u)
+=\int_0^1 g(x_u(r))\,dr,\quad
+g(x)=\frac1{2a}\Im\frac{E'(x)Z(x)-Z'(x)E(x)}{A(x)Z(x)}.
+$$
+
+Lean obtains a continuous extension of each difference quotient using $\int_0^1 F'(x+th)\,dt$. This justifies passing to the limit under the finite offset integral without assuming convergence of any differentiated series of zeros.
+
+Differentiating the midpoint identities gives $E'(1-x)=-E'(x)$ and $Z'(1-x)=-Z'(x)$. The numerator of $g$ changes sign and its denominator stays fixed. The mirrored cell starts at $v=2a-1-u$ because $x_v(1-r)=1-x_u(r)$. Thus
+
+$$
+\boxed{C(2a-1-u)=-C(u)},\qquad
+\boxed{C(a-1/2)=0}.
+$$
+
+See `correctionSlope5_odd`, `mirror_cells5`, `parity_pair_limit` and `parity_centered_limit` in [Lean](ZetaLean.lean). The two measurements use the same positive refinement step. The sign law holds in the limit. Finite-step values need not be opposite.
+
+Since $-1/(4a)\ne0$, `parity_excludes_common_target` rules out this value on both members of a reflected pair under these assumptions. For $2a=\pi$ the mirror of integer cell $n$ starts at $\pi-1-n$, generally a shifted cell. The reflection proof alone does not rule out a prescribed value on one particular unpaired integer cell. A separate example below tests that stronger inference.
+
+### Real signals and an explicit counterexample
+
+If $A,Z$ are real and continuous and both are nonzero on a closed cell, `real_correction_zero` gives
+
+$$
+C(n)=\lim_m\big(B_m[A]-B_m[Z]\big)
+=-1/(4a)-(-1/(4a))=0.
+$$
+
+This applies if $A$ and all three remainder terms are real and continuous with the required nonvanishing of $A$ and $Z=A-E$. Real-valuedness does not follow from evenness for complex functions.
+
+For an explicit test of the spatial assumptions, `parity_slots_probe` takes
+
+$$
+T_a(x)=\cos(2ax),\quad P_a(x)=1/2,\quad R_a(x)=-\cos(2ax),
+\qquad Z(x)=-1,\qquad A(x)=-1/2.
+$$
+
+The combined remainder is $1/2$, its odd projection vanishes, and the total is calibrated at every lattice node. All three slots are nonzero functions. The interaction determinant vanishes identically, for every cell and refinement and every $a>0$. This counterexample addresses only the parity, calibration and lattice inference. It does not realize a zeta zero sum or the contour-defined tail, or claim that these model coefficients come from the paper's kernel.
+
+If signals have zeros inside a cell, apply neither the local reflection result nor the local real-signal result there without further analysis. For the separate energy-normalized comparison in §5, `real_energy_difference5` gives zero limiting difference for continuous real signals with nonzero cell energies. This does not assign a value to a singular local ratio.
+
+### Numerical test at the half-angle calibration
+
+The [numerical script](check_remainder_offsets.py) tests a nonconstant real model and a complex model at $a=\pi/2$. Both take $A=-1/2$, $T=\cos(2ax)/6$, $P=1/8$, and $R=A-Z-T-P$. The real model has $Z=-1+\cos(2\pi x)/5$. For the complex model choose
+
+$$
+Z(x)=-\exp(i\lambda\cos(2\pi x)),\quad
+\lambda=\frac{-1/(4a)}{1-\cos(\pi/a)}.
+$$
+
+The coefficient is deliberately chosen to hit the target on cell zero. The integrated slope there equals $\lambda(1-\cos(\pi/a))$. This illustrates the freedom left by parity. It supplies no independent derivation of the target.
+
+| Model and subdivisions | First cell $u=0$ | Center $u=a-1/2$ | Mirror $u=2a-1$ |
+|---|---:|---:|---:|
+| Real, $10^{10}$ | $4.82\cdot10^{-12}$ | $-4.57\cdot10^{-22}$ | $-4.82\cdot10^{-12}$ |
+| Complex, $6$ | −0.17308038 | 0.03118469 | 0.13921846 |
+| Complex, $10^{10}$ | −0.15915494 | $1.89\cdot10^{-11}$ | 0.15915494 |
+
+### What the actual explicit formula would need
+
+On a regular cell, $C(u)$ is the continuous change of argument of $A/Z$ from the left endpoint to the right endpoint. This follows from $g=(2a)^{-1}\Im(A'/A-Z'/Z)$ and $dr=2a\,dx$. The phase must be followed continuously to account for winding. This interpretation is a written consequence of the integral formula. Parity relates the changes on two cells but does not fix the phase change on one of them. A proof for a specific cell would need independent arithmetic information fixing that phase change, together with justification of the decomposition and regularity there. Even then, the conclusion concerns the full sum $Z$, not each individual zero.

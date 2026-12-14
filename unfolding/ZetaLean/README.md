@@ -31,7 +31,7 @@ Install Lean through elan. From the ZetaLean directory, run
     lake exe cache get
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 426 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. All 442 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
 
 ## Companion files
 
@@ -331,4 +331,8 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Offset averages and the complete remainder
 
-[The complete remainder calculation](RemainderOffsets.md) separates the interactions of $T_a,P_a,R_a$ with the zero sum using a common denominator. For a real nonvanishing total signal and a nonvanishing zero sum, the correction must tend to $-1/(4a)$ for the zero sum's local average to vanish. A separate energy-weighted calculation handles zeros in the signed spatial example. The [numerical checks](check_remainder_offsets.py) use model signals. The actual zeta coefficients and individual cancellation remain open. This stage brings the total to 426 axiom reports.
+[The complete remainder calculation](RemainderOffsets.md) separates the interactions of $T_a,P_a,R_a$ with the zero sum using a common denominator. For a real nonvanishing total signal and a nonvanishing zero sum, the correction must tend to $-1/(4a)$ for the zero sum's local average to vanish. A separate energy-weighted calculation handles zeros in the signed spatial example. The [numerical checks](check_remainder_offsets.py) use model signals. The actual zeta coefficients and individual cancellation remain open. This stage brought the total to 426 axiom reports.
+
+## Theorem 5 parity and reflected cells
+
+[The parity calculation](RemainderOffsets.md#7-theorem-5-and-the-sign-of-the-combined-correction) proves that the combined correction has opposite limits on reflected regular cells and a zero limit on a centered regular cell. Parity and lattice calibration alone do not force $-1/(4a)$. The [model checks](check_remainder_offsets.py) distinguish this result from an assertion about actual zeta coefficients. This stage brings the total to 442 axiom reports.

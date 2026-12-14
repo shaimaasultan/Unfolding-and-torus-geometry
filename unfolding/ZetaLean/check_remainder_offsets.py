@@ -29,9 +29,49 @@ def compare(a, n, m, Z, parts):
     return totals
 
 
+def parity_checks(a):
+    """Test the midpoint reflection law on whole and shifted cells."""
+    half = mp.mpf("0.5")
+    target = -1/(4*a)
+    # Tune a smooth phase to hit the proposed target in the first cell only.
+    lam = target/(1-mp.cos(mp.pi/a))
+
+    def harmonic(x):
+        return mp.cos(2*a*x)/6
+
+    def pole(_):
+        return mp.mpf(1)/8
+
+    def real_sum(x):
+        return -1+mp.cos(2*mp.pi*x)/5
+
+    def complex_sum(x):
+        return -mp.exp(1j*lam*mp.cos(2*mp.pi*x))
+
+    for z in (real_sum, complex_sum):
+        def tail(x):
+            return -half-z(x)-harmonic(x)-pole(x)
+
+        parts = [harmonic, pole, tail]
+        for x in (mp.mpf("0.17"), half, mp.mpf("0.91")):
+            assert abs(z(x)-z(1-x)) < mp.mpf("1e-50")
+            assert abs(tail(x)-tail(-x)) < mp.mpf("1e-50")
+            assert abs(sum(p(x)-p(1-x) for p in parts)) < mp.mpf("1e-50")
+        for m in (6, 10**4, 10**10):
+            values = []
+            for u in (0, a-half, 2*a-1):
+                row = compare(a, u, m, z, parts)
+                values.append(mp.fsum(row[2:]))
+            print(z.__name__, m, *(mp.nstr(v, 12) for v in values))
+        expected = target if z is complex_sum else mp.mpf(0)
+        for value, limit in zip(values, (expected, 0, -expected)):
+            assert abs(value-limit) < mp.mpf("1e-9")
+
+
 def main():
     mp.mp.dps = 55
     a = mp.pi/2
+    parity_checks(a)
     w = mp.mpc("0.25", 1)
     def mode(x):
         return mp.exp(1j*w*x)

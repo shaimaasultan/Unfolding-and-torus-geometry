@@ -6026,4 +6026,294 @@ theorem complete_response_split (a : ℝ) (Z E : ℝ → ℂ) (n : ℤ) (m : ℕ
 #print axioms mode_energy_limit
 #print axioms six_cell_response
 #print axioms complete_response_split
+
+/-! Theorem 5 parity test. No implication involving RH is assumed. -/
+def midpointSym (F : ℝ → ℂ) : Prop := ∀ x, F (1-x) = F x
+
+def oddPart5 (F : ℝ → ℂ) (x : ℝ) := (F x - F (1-x))/2
+
+def correctionMean (a : ℝ) (A Z E : ℝ → ℂ) (n : ℤ) (m : ℕ) :=
+  ∫ r in (0:ℝ)..1, remainderChange a A Z E n r m
+
+theorem oddPart5_zero_iff (E : ℝ → ℂ) :
+    (∀ x, oddPart5 E x = 0) ↔ midpointSym E := by
+  constructor
+  · intro h x
+    have e := h x
+    unfold oddPart5 at e
+    exact (sub_eq_zero.mp ((div_eq_zero_iff.mp e).resolve_right (by norm_num))).symm
+  · intro h x
+    rw [oddPart5, h x, sub_self, zero_div]
+
+theorem parity_sum5 {A Z E : ℝ → ℂ} (he : ∀ x, A x = Z x + E x)
+    (ha : midpointSym A) (ho : ∀ x, oddPart5 E x = 0) : midpointSym Z := by
+  intro x
+  have h := ha x
+  rw [he, he, (oddPart5_zero_iff E).mp ho x] at h
+  exact add_right_cancel h
+
+/-- Reality alone makes both forward averages tend to the same value. -/
+theorem real_correction_zero {a : ℝ} (ha : 0 < a) {F G : ℝ → ℝ}
+    (hf : Continuous F) (hg : Continuous G) {T P R : ℝ → ℂ}
+    (he : ∀ x, (F x : ℂ) = (G x : ℂ) + (T+P+R) x) (n : ℤ)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, F (latticeBase a n r) ≠ 0 ∧ G (latticeBase a n r) ≠ 0) :
+    Tendsto (correctionMean a (fun x => (F x : ℂ)) (fun x => (G x : ℂ)) (T+P+R) n)
+      atTop (𝓝 0) := by
+  have h := (real_offset_limit ha hf n (fun r hr => (hn r hr).1)).sub
+    (real_offset_limit ha hg n (fun r hr => (hn r hr).2))
+  rw [sub_self] at h
+  apply h.congr
+  intro m
+  have hF : ∀ r ∈ Icc (0:ℝ) 1, (F (latticeBase a n r) : ℂ) ≠ 0 :=
+    fun r hr => Complex.ofReal_ne_zero.mpr (hn r hr).1
+  have hG : ∀ r ∈ Icc (0:ℝ) 1, (G (latticeBase a n r) : ℂ) ≠ 0 :=
+    fun r hr => Complex.ofReal_ne_zero.mpr (hn r hr).2
+  exact remainder_offset_identity a he n m (fun r hr => ⟨hF r hr,hG r hr⟩)
+    (local_phase_integrable a (by fun_prop) n m hF)
+    (local_phase_integrable a (by fun_prop) n m hG)
+
+/-- Continuous extension of the difference quotient, using the averaged derivative. -/
+def stepDeriv5 (D : ℝ → ℂ) (x h : ℝ) := ∫ t in (0:ℝ)..1, D (h*t+x)
+
+theorem stepDeriv5_cont {D : ℝ → ℂ} (hc : Continuous D) :
+    Continuous (fun p : ℝ × ℝ => stepDeriv5 D p.1 p.2) := by
+  exact intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (f := fun p : ℝ × ℝ => fun t => D (p.2*t+p.1))
+    (by unfold Function.uncurry; fun_prop) _ _
+
+theorem stepDeriv5_eq {F D : ℝ → ℂ} (hd : ∀ x, HasDerivAt F (D x) x)
+    (hc : Continuous D) (x h : ℝ) :
+    (h:ℂ) * stepDeriv5 D x h = F (x+h) - F x := by
+  have e := intervalIntegral.smul_integral_comp_mul_add (a := (0:ℝ)) (b := 1) D h x
+  rw [mul_zero, zero_add, mul_one, add_comm h x,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hd y)
+      (hc.intervalIntegrable _ _), Complex.real_smul] at e
+  exact e
+
+def correctionSlope5 (a : ℝ) (A Z E dZ dE : ℝ → ℂ) (x : ℝ) :=
+  ((dE x*Z x - dZ x*E x)/(A x*Z x)).im / (2*a)
+
+def stepCorrection5 (a : ℝ) (A Z E dZ dE : ℝ → ℂ) (x h : ℝ) :=
+  (Complex.exp (-Complex.I*h/2) *
+    (stepDeriv5 dE x h*Z x - stepDeriv5 dZ x h*E x)/(A x*Z x)).im / (2*a)
+
+theorem stepCorrection5_eq {a : ℝ} (ha : 0 < a) (A : ℝ → ℂ) {Z E dZ dE : ℝ → ℂ}
+    (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt E (dE x) x)
+    (cz : Continuous dZ) (ce : Continuous dE) (n : ℤ) (r : ℝ) {m : ℕ} (hm : 0 < m) :
+    stepCorrection5 a A Z E dZ dE (latticeBase a n r) (1/(2*a*m)) =
+      remainderChange a A Z E n r m := by
+  let x := latticeBase a n r
+  let h := 1/(2*a*m)
+  have h1 : (m:ℝ)*h = 1/(2*a) := by unfold h; field_simp
+  have key : E (x+h)*Z x-Z (x+h)*E x =
+      (h:ℂ)*(stepDeriv5 dE x h*Z x-stepDeriv5 dZ x h*E x) := by
+    rw [mul_sub, ← mul_assoc, ← mul_assoc, stepDeriv5_eq he ce, stepDeriv5_eq hz cz]
+    ring
+  unfold stepCorrection5 remainderChange
+  dsimp only
+  conv_rhs =>
+    rw [key, mul_left_comm (Complex.exp _), mul_div_assoc, Complex.mul_im, Complex.ofReal_im,
+      Complex.ofReal_re, zero_mul, add_zero, ← mul_assoc (m:ℝ), h1]
+  unfold x h
+  ring
+
+def shiftedMean5 (a : ℝ) (A Z E : ℝ → ℂ) (u : ℝ) (m : ℕ) :=
+  ∫ r in (0:ℝ)..1, remainderChange a A Z E 0 (u+r) m
+
+theorem shiftedMean5_integer (a : ℝ) (A Z E : ℝ → ℂ) (n : ℤ) :
+    shiftedMean5 a A Z E n = correctionMean a A Z E n := by
+  funext m
+  simp only [shiftedMean5, correctionMean, remainderChange, latticeBase, Int.cast_zero, zero_add]
+
+theorem shiftedMean5_limit {a : ℝ} (ha : 0 < a) {A Z E dZ dE : ℝ → ℂ}
+    (ca : Continuous A) (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt E (dE x) x)
+    (cz : Continuous dZ) (ce : Continuous dE) (n : ℝ)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a 0 (n+r)) ≠ 0 ∧ Z (latticeBase a 0 (n+r)) ≠ 0) :
+    Tendsto (shiftedMean5 a A Z E n) atTop
+      (𝓝 (∫ r in (0:ℝ)..1, correctionSlope5 a A Z E dZ dE (latticeBase a 0 (n+r)))) := by
+  let X := fun r : ℝ => latticeBase a 0 (n+max 0 (min 1 r))
+  have cx : Continuous X := by unfold X latticeBase; fun_prop
+  have hx (r : ℝ) : A (X r) * Z (X r) ≠ 0 := by
+    obtain ⟨h1,h2⟩ := hn (max 0 (min 1 r)) ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+    exact mul_ne_zero h1 h2
+  have cZ : Continuous Z := continuous_iff_continuousAt.mpr fun x => (hz x).continuousAt
+  have cE : Continuous E := continuous_iff_continuousAt.mpr fun x => (he x).continuousAt
+  let G := fun h : ℝ => ∫ r in (0:ℝ)..1, stepCorrection5 a A Z E dZ dE (X r) h
+  have cg : Continuous G := by
+    apply intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+      (f := fun h r => stepCorrection5 a A Z E dZ dE (X r) h)
+    have uz : Continuous (fun p : ℝ × ℝ => stepDeriv5 dZ (X p.2) p.1) :=
+      (stepDeriv5_cont cz).comp ((cx.comp continuous_snd).prodMk continuous_fst)
+    have ue : Continuous (fun p : ℝ × ℝ => stepDeriv5 dE (X p.2) p.1) :=
+      (stepDeriv5_cont ce).comp ((cx.comp continuous_snd).prodMk continuous_fst)
+    unfold Function.uncurry stepCorrection5
+    apply Continuous.div_const
+    apply Complex.continuous_im.comp
+    exact Continuous.div (by fun_prop) (by fun_prop) (fun p => hx p.2)
+  have h0 : G 0 = ∫ r in (0:ℝ)..1, correctionSlope5 a A Z E dZ dE (latticeBase a 0 (n+r)) := by
+    unfold G
+    apply intervalIntegral.integral_congr
+    rw [uIcc_of_le zero_le_one]
+    intro r hr
+    simp [stepCorrection5, stepDeriv5, X, min_eq_right hr.2, max_eq_right hr.1,
+      intervalIntegral.integral_const, correctionSlope5]
+  have hs : Tendsto (fun m : ℕ => 1/(2*a*m)) atTop (𝓝 (0:ℝ)) := by
+    simpa [div_eq_mul_inv, mul_comm] using
+      tendsto_one_div_atTop_nhds_zero_nat.const_mul (1/(2*a))
+  rw [← h0]
+  apply ((cg.tendsto 0).comp hs).congr'
+  filter_upwards [eventually_gt_atTop (0:ℕ)] with m hm
+  simp only [Function.comp_apply, G, shiftedMean5]
+  apply intervalIntegral.integral_congr
+  rw [uIcc_of_le zero_le_one]
+  intro r hr
+  simp only [X, min_eq_right hr.2, max_eq_right hr.1]
+  exact stepCorrection5_eq ha A hz he cz ce 0 (n+r) hm
+
+theorem reflected_derivative5 {F D : ℝ → ℂ} (hf : midpointSym F)
+    (hd : ∀ x, HasDerivAt F (D x) x) (x : ℝ) : D (1-x) = -D x := by
+  have h := (hd (1-x)).scomp x ((hasDerivAt_id' x).const_sub 1)
+  rw [show F ∘ (fun y : ℝ => 1-y) = F from funext hf, neg_one_smul] at h
+  simpa using congrArg Neg.neg (h.unique (hd x))
+
+theorem correctionSlope5_odd (a : ℝ) {A Z E dZ dE : ℝ → ℂ}
+    (hs : ∀ x, A x = Z x + E x) (ha : midpointSym A) (ho : ∀ x, oddPart5 E x = 0)
+    (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt E (dE x) x) (x : ℝ) :
+    correctionSlope5 a A Z E dZ dE (1-x) = -correctionSlope5 a A Z E dZ dE x := by
+  have pz := parity_sum5 hs ha ho
+  have pe := (oddPart5_zero_iff E).mp ho
+  rw [correctionSlope5, correctionSlope5, ha, pz, pe, reflected_derivative5 pz hz,
+    reflected_derivative5 pe he, neg_mul, neg_mul,
+    show -(dE x * Z x) - -(dZ x * E x) = -(dE x * Z x - dZ x * E x) by ring,
+    neg_div, Complex.neg_im, neg_div]
+
+
+theorem mirror_cells5 {a : ℝ} (ha : 0 < a) (n k : ℝ)
+    (hpair : n+k+1 = 2*a) (r : ℝ) :
+    latticeBase a 0 (k+(1-r)) = 1-latticeBase a 0 (n+r) := by
+  simp only [latticeBase, Int.cast_zero, zero_add]
+  field_simp
+  linarith
+
+theorem parity_pair_limit {a : ℝ} (ha : 0 < a) {A Z T P R dZ dE : ℝ → ℂ}
+    (hs : ∀ x, A x = Z x + (T+P+R) x) (pa : midpointSym A)
+    (po : ∀ x, oddPart5 (T+P+R) x = 0) (ca : Continuous A)
+    (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt (T+P+R) (dE x) x)
+    (cz : Continuous dZ) (ce : Continuous dE) (n k : ℝ) (hpair : n+k+1 = 2*a)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a 0 (n+r)) ≠ 0 ∧ Z (latticeBase a 0 (n+r)) ≠ 0) :
+    Tendsto (fun m => shiftedMean5 a A Z (T+P+R) n m + shiftedMean5 a A Z (T+P+R) k m)
+      atTop (𝓝 0) := by
+  have hk : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a 0 (k+r)) ≠ 0 ∧ Z (latticeBase a 0 (k+r)) ≠ 0 := by
+    intro r hr
+    have e := mirror_cells5 ha n k hpair (1-r)
+    rw [sub_sub_cancel] at e
+    rw [e, pa, parity_sum5 hs pa po]
+    exact hn _ ⟨sub_nonneg.mpr hr.2, sub_le_self _ hr.1⟩
+  have h := (shiftedMean5_limit ha ca hz he cz ce n hn).add
+    (shiftedMean5_limit ha ca hz he cz ce k hk)
+  let f := correctionSlope5 a A Z (T+P+R) dZ dE
+  have hneg : (∫ r in (0:ℝ)..1, f (latticeBase a 0 (k+r))) =
+      -(∫ r in (0:ℝ)..1, f (latticeBase a 0 (n+r))) := by
+    have e := intervalIntegral.integral_comp_sub_left (a := (0:ℝ)) (b := 1)
+      (fun r => f (latticeBase a 0 (k+r))) 1
+    rw [sub_self, sub_zero] at e
+    rw [← e, ← intervalIntegral.integral_neg]
+    apply intervalIntegral.integral_congr
+    intro r _
+    dsimp only
+    rw [mirror_cells5 ha n k hpair]
+    exact correctionSlope5_odd a hs pa po hz he _
+  unfold f at hneg
+  rw [hneg, add_neg_cancel] at h
+  exact h
+
+/-- Three nonzero slots. The oscillatory terms cancel, leaving a constant
+    even correction input. The total is calibrated and nonvanishing everywhere. -/
+theorem parity_slots_probe {a : ℝ} (ha : 0 < a) :
+    let T := fun x : ℝ => (Real.cos (2*a*x) : ℂ)
+    let P := fun _ : ℝ => (1/2:ℂ)
+    let R := fun x : ℝ => -(Real.cos (2*a*x) : ℂ)
+    let A := fun _ : ℝ => (-1/2:ℂ)
+    let Z := fun _ : ℝ => (-1:ℂ)
+    (∀ x, A x = Z x + (T+P+R) x) ∧ midpointSym A ∧
+    (∀ x, oddPart5 (T+P+R) x = 0) ∧
+    (∀ n r, A (latticeBase a n r) = -1/2 ∧ Z (latticeBase a n r) ≠ 0) ∧
+    (∀ n m, correctionMean a A Z (T+P+R) n m = 0) ∧
+    ∀ n, ¬ Tendsto (correctionMean a A Z (T+P+R) n) atTop (𝓝 (-1/(4*a))) := by
+  dsimp only
+  rw [show ((fun x : ℝ => (Real.cos (2*a*x) : ℂ)) + (fun _ => (1/2:ℂ)) +
+      (fun x => -(Real.cos (2*a*x) : ℂ))) = (fun _ => (1/2:ℂ)) by
+        funext x; simp only [Pi.add_apply]; ring]
+  have h0 (n : ℤ) (m : ℕ) : correctionMean a (fun _ => -1/2) (fun _ => -1)
+      (fun _ => 1/2) n m = 0 := by
+    simp [correctionMean, remainderChange]
+  refine ⟨fun _ => by norm_num, fun _ => rfl, fun _ => by simp [oddPart5],
+    fun _ _ => ⟨rfl, by norm_num⟩, h0, ?_⟩
+  intro n h
+  have ht : Tendsto (correctionMean a (fun _ => -1/2) (fun _ => -1)
+      (fun _ => 1/2) n) atTop (𝓝 0) := by
+    rw [funext (h0 n)]
+    exact tendsto_const_nhds
+  exact (div_ne_zero (by norm_num) (by positivity)) (tendsto_nhds_unique h ht)
+
+theorem parity_centered_limit {a : ℝ} (ha : 0 < a) {A Z T P R dZ dE : ℝ → ℂ}
+    (hs : ∀ x, A x = Z x + (T+P+R) x) (pa : midpointSym A)
+    (po : ∀ x, oddPart5 (T+P+R) x = 0) (ca : Continuous A)
+    (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt (T+P+R) (dE x) x)
+    (cz : Continuous dZ) (ce : Continuous dE)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a 0 (a-1/2+r)) ≠ 0 ∧
+      Z (latticeBase a 0 (a-1/2+r)) ≠ 0) :
+    Tendsto (shiftedMean5 a A Z (T+P+R) (a-1/2)) atTop (𝓝 0) := by
+  have h := parity_pair_limit ha hs pa po ca hz he cz ce (a-1/2) (a-1/2) (by ring) hn
+  have h2 := h.div_const 2
+  rw [zero_div] at h2
+  apply h2.congr
+  intro m
+  ring
+
+theorem parity_excludes_common_target {a : ℝ} (ha : 0 < a) {A Z T P R dZ dE : ℝ → ℂ}
+    (hs : ∀ x, A x = Z x + (T+P+R) x) (pa : midpointSym A)
+    (po : ∀ x, oddPart5 (T+P+R) x = 0) (ca : Continuous A)
+    (hz : ∀ x, HasDerivAt Z (dZ x) x) (he : ∀ x, HasDerivAt (T+P+R) (dE x) x)
+    (cz : Continuous dZ) (ce : Continuous dE) (u : ℝ)
+    (hn : ∀ r ∈ Icc (0:ℝ) 1, A (latticeBase a 0 (u+r)) ≠ 0 ∧
+      Z (latticeBase a 0 (u+r)) ≠ 0) :
+    ¬ (Tendsto (shiftedMean5 a A Z (T+P+R) u) atTop (𝓝 (-1/(4*a))) ∧
+       Tendsto (shiftedMean5 a A Z (T+P+R) (2*a-1-u)) atTop (𝓝 (-1/(4*a)))) := by
+  rintro ⟨h1,h2⟩
+  have h := parity_pair_limit ha hs pa po ca hz he cz ce u (2*a-1-u) (by ring) hn
+  have h0 := tendsto_nhds_unique (h1.add h2) h
+  have hnz : -1/(4*a) ≠ 0 := div_ne_zero (by norm_num) (by positivity)
+  exact hnz (by linarith)
+
+/-- The separate energy-normalized comparison remains available at isolated
+    spatial zeros of real signals if the two cell energies are nonzero. -/
+theorem real_energy_difference5 {a : ℝ} (ha : 0 < a) {F G : ℝ → ℝ}
+    (hf : Continuous F) (hg : Continuous G) (n : ℤ)
+    (nf : cellEnergy a (fun x => (F x : ℂ)) n ≠ 0)
+    (ng : cellEnergy a (fun x => (G x : ℂ)) n ≠ 0) :
+    Tendsto (fun m =>
+      cellResponse a (fun x => (F x : ℂ)) n m / cellEnergy a (fun x => (F x : ℂ)) n -
+      cellResponse a (fun x => (G x : ℂ)) n m / cellEnergy a (fun x => (G x : ℂ)) n)
+      atTop (𝓝 0) := by
+  have h := (real_energy_limit ha hf n nf).sub (real_energy_limit ha hg n ng)
+  rw [sub_self] at h
+  exact h
+
+#print axioms oddPart5_zero_iff
+#print axioms parity_sum5
+#print axioms real_correction_zero
+#print axioms stepDeriv5_cont
+#print axioms stepDeriv5_eq
+#print axioms stepCorrection5_eq
+#print axioms shiftedMean5_integer
+#print axioms shiftedMean5_limit
+#print axioms reflected_derivative5
+#print axioms correctionSlope5_odd
+#print axioms mirror_cells5
+#print axioms parity_pair_limit
+#print axioms parity_slots_probe
+#print axioms parity_centered_limit
+#print axioms parity_excludes_common_target
+#print axioms real_energy_difference5
 end Theorem11
