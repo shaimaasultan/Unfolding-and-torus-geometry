@@ -1,6 +1,12 @@
 # Theorem 11 and critical-line zeta zeros
 
-This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometry*, pages 21–26, and the companion Python program. The full source is in [ZetaLean.lean](ZetaLean.lean) under namespace Theorem11.
+This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometry*, pages 21–26, and the companion Python program. The original development is in [ZetaLean.lean](ZetaLean.lean) under namespace Theorem11.
+
+[NormalizedEnergy.lean](NormalizedEnergy.lean) proves the translated-cell energy criterion under explicit strip and summability hypotheses. The [complete remainder analysis](NormalizedEnergy.md) describes the unresolved arithmetic bound and finite checks.
+
+[ArithmeticGrowth.lean](ArithmeticGrowth.lean) defines the arithmetic prime-power sum, verifies the pole cancellation, and proves the exact growth rate and subexponential criterion under the stated contour inputs. See [ArithmeticEnergy.md](ArithmeticEnergy.md) for the remaining assumptions and the reduction to primes.
+
+[PrimeRefinement.lean](PrimeRefinement.lean) proves the exact successive refinement identities for primes and verifies the two-scale cancellation. The [analysis and numerical check](PrimeRefinement.md) describe the inverse recurrence and the remaining arithmetic estimate.
 
 For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
 
@@ -32,10 +38,12 @@ On this computer run the following from C:\unfolding in PowerShell.
 
 The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
 
-    lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr
+    lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr Mathlib.Analysis.Calculus.ParametricIntervalIntegral Mathlib.Analysis.Complex.LocallyUniformLimit
+    lake build ArithmeticGrowth
+    lake env lean PrimeRefinement.lean
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. The 473 printed axiom reports should each list only propext, Classical.choice and Quot.sound.
+Lean and mathlib are pinned to v4.24.0. The four files print 473 original, 7 energy, 8 arithmetic growth and 10 prime refinement axiom reports. Each should list only propext, Classical.choice and Quot.sound.
 
 ## Local sources
 

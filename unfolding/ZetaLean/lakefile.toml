@@ -1,6 +1,6 @@
 name = "ZetaLean"
 version = "0.1.0"
-defaultTargets = ["ZetaLean"]
+defaultTargets = ["ZetaLean", "NormalizedEnergy", "ArithmeticGrowth", "PrimeRefinement"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,12 @@ rev = "v4.24.0"
 
 [[lean_lib]]
 name = "ZetaLean"
+
+[[lean_lib]]
+name = "NormalizedEnergy"
+
+[[lean_lib]]
+name = "ArithmeticGrowth"
+
+[[lean_lib]]
+name = "PrimeRefinement"
