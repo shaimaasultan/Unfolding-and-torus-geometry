@@ -1,9 +1,9 @@
 # Can symmetric k-sum pairs supply the missing tail identity?
 
-Sources reviewed
+Sources reviewed in C:/MATH_e
 
-- *E and Catastrophic Cancellation*, especially pp. 7–8, 12, 27 and 52.
-- *Symmetry Locks, Oscillatory Residues, and Kernel–Lattice Cancellation in k‑Sum Structures - Copy*, the requested five-page outline, pp. 2–5. The longer version in the same directory was also consulted for context, especially pp. 51–55.
+- [E and Catastrophic Cancellation](C:/MATH_e/E%20and%20Catastrophic%20Cancellation.pdf), especially pp. 7–8, 12, 27 and 52.
+- [Symmetry Locks, Oscillatory Residues, and Kernel–Lattice Cancellation in k‑Sum Structures - Copy](C:/MATH_e/Symmetry%20Locks,%20Oscillatory%20Residues,%20and%20Kernel–Lattice%20Cancellation%20in%20k‑Sum%20Structures%20-%20Copy.pdf), the requested five-page outline, pp. 2–5. The longer version in the same directory was also consulted for context, especially pp. 51–55.
 
 ## The exact target
 

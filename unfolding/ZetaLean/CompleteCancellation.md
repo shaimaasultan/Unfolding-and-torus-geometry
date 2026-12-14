@@ -1,6 +1,6 @@
 # Can the other contributions cancel the odd endpoint term?
 
-This calculation uses the *JMR manuscript*, equations (4.7)–(4.9), Lemma 20, Theorems 5, 6, 13 and 14, and §14.5. It uses the calibrated frequency from [the integral calculation](IntegralLink.md). The [endpoint calculation](EndpointResidues.md) only concerns local residues. Its real normalization assumes a nonzero common weight and rescaling the exponential argument to $ax$. None of the results below establishes that the full contour admits this expansion.
+This calculation uses the [JMR manuscript](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf), equations (4.7)–(4.9), Lemma 20, Theorems 5, 6, 13 and 14, and §14.5. It uses the calibrated frequency from [the integral calculation](IntegralLink.md). The [endpoint calculation](EndpointResidues.md) only concerns local residues. Its real normalization assumes a nonzero common weight and rescaling the exponential argument to $ax$. None of the results below establishes that the full contour admits this expansion.
 
 ## 1. The exact quantity that must cancel
 

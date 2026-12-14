@@ -91,3 +91,65 @@ This rational number cannot be an integer either. Thus $\Gamma(n\pi/L)\ne 2L$ on
 ## Lean coverage
 
 The [source](ZetaLean.lean) proves the resonance formula, the $-10\pi i$ example, the fixed-angle height comparison, the angle readout and balance equivalence, the floor approximation and its limits, and the midpoint identity. The main declarations are `integer_pi_resonance`, `ten_pi_resonance`, `third_height_ne_frequency`, `cycle_angle_readout`, `cycle_gamma_test`, `sampled_bounds`, `sampled_height_limit`, `cycle_zero_limit_iff` and `cycle_mid_angle`. The numerical search and the general algebraic-integer argument above are separate. Deriving the balance conditions from geometry alone and controlling zeros off the critical line remain open.
+
+## Full-window cycles
+
+Take $a,L>0$ and count periods of $e^{-2iLu}$ across the whole interval $[-a,a]$. The full phase change is $-4La$, so exactly $n$ complete turns occur when
+
+$$
+L(2a)=n\pi,\qquad n=1,2,\dots.
+$$
+
+For even $n=2k$ this is the earlier condition $La=k\pi$. For odd $n$ both endpoints have carrier value $-1$, so the wave returns to the same endpoint value after an odd number of turns. In spatial coordinates $u=2ax-a$,
+
+$$
+e^{-2iLu}=(-1)^n e^{-2\pi inx},\qquad
+F_L(2ax-a)=-\frac{(-1)^n}{2}\cos(2\pi nx).
+$$
+
+In both cases $F_L(0)=-1/2$ at the spatial midpoint $x=1/2$. The end values of the profile are $-(-1)^n/2$. This distinction is checked in `window_cycle_even`, `window_cycle_profile` and `window_cycle_endpoints` in [Lean](ZetaLean.lean).
+
+### Resonance and the minus pi value
+
+The original exact integral applies without a new normalization. Since $4La=2n\pi$,
+
+$$
+W_L(a)=-i\,n\pi/2,\qquad
+-\frac{\Im W_L(a)}{L}=a,\qquad
+\frac{\Im W_L(a)}{2aL}\frac1{2a}=-\frac1{4a}.
+$$
+
+At $a=\pi/2$, $L=n$. The first full-window cycle has $W_1=-i\pi/2$. The second has $W_2=-i\pi$. Hence $2\Im W_1=\Im W_2=-\pi$, exactly the signed midpoint value discussed in [the reflection comparison](RemainderOffsets.md#8-gamma-calibration-integer-cycles-and-the-minus-pi-term). The factor two here is a comparison of cycle counts. The actual first weight stays $-i\pi/2$. The earlier consecutive-product rule $L=m(m+1)$ at $m=2$ gives $L=n=6$ and $W_6=-3i\pi$. See `full_window_resonance`, `full_window_scale` and `first_window_midpoint_match`.
+
+### Matching the height to the carrier frequency
+
+The cycle count alone determines a product. If we additionally require $\Gamma(a)=2L$, the two conditions reduce to
+
+$$
+a\Gamma(a)=n\pi.
+$$
+
+This is a test of a proposed frequency match. No identity of the zeta function has been assumed. On $0<a<\pi$ put $c(a)=\cot(a/2)$. Lean proves
+
+$$
+\frac{d}{da}(a c(a))=\frac{\sin a-a}{2\sin^2(a/2)}<0.
+$$
+
+Both $a c(a)$ and $1+c(a)$ are positive and strictly decreasing, so their product $a\Gamma(a)$ is strictly decreasing. Therefore each positive $n$ allows at most one matching pair $(a,L)$, even if $L$ is real. For $n=1$, the known value $\Gamma(\pi/2)=2$ gives the unique solution $a=\pi/2$, $L=1$. This is the added odd cycle. See `window_cot_deriv`, `window_height_decreasing`, `window_frequency_unique` and `first_window_frequency`.
+
+The [full-window check](check_full_window.py) first fixes $a=\pi/2$ and verifies the integrals at odd and even orders. It then varies $a$ and uses bisection on the height equation before evaluating zeta. The second calculation allows real $L$. An integer or consecutive-product restriction on $L$ would be an additional test.
+
+| $n$ | $a$ | $L$ | $\Gamma(a)=2L$ | $\lvert\zeta(1/2+i\Gamma(a))\rvert$ |
+|---:|---:|---:|---:|---:|
+| 1 | 1.570796 | 1.000000 | 2.000000 | 0.539633 |
+| 2 | 0.811948 | 3.869206 | 7.738413 | 1.242371 |
+| 3 | 0.512297 | 9.198558 | 18.397116 | 2.267522 |
+| 4 | 0.369194 | 17.018676 | 34.037351 | 1.736712 |
+| 5 | 0.287500 | 27.318166 | 54.636333 | 2.907519 |
+| 6 | 0.235083 | 40.091309 | 80.182618 | 2.503309 |
+
+Run `python -B ZetaLean/check_full_window.py` with mpmath. These zeta values are numerical diagnostics only.
+
+### Relative phase
+
+The updated count gives a direct spatial Fourier harmonic for each $n$. The independent relative phase of $A/Z$ is still free under the grid and parity constraints alone. In `all_window_cycles_any_phase`, $a=\pi/2$ permits all integer orders, includes the first frequency match, and the same smooth phase family still realizes every first-cell correction. This example uses the calibration and cycle equations as constraints on $a,L$. It does not identify the model signal with the arithmetic zero sum. Deriving such a relation would require additional information from the actual explicit formula.

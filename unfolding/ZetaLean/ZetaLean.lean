@@ -5,6 +5,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.GCongr
@@ -6316,4 +6317,352 @@ theorem real_energy_difference5 {a : ℝ} (ha : 0 < a) {F G : ℝ → ℝ}
 #print axioms parity_centered_limit
 #print axioms parity_excludes_common_target
 #print axioms real_energy_difference5
+
+/-! Cycle calibration and relative phase. The critical-line reduction uses
+    u = sech(πt), for which the reflected cotangent product is 1-u^2. -/
+theorem reflection_gap5 {u : ℝ} (hu : u < 1) :
+    0 < (π - (1-u^2)) - π*u := by
+  rw [show (π - (1-u^2)) - π*u = (1-u)*(π-1-u) by ring]
+  exact mul_pos (by linarith) (by linarith [Real.two_le_pi])
+
+theorem critical_gap5 {t : ℝ} (ht : t ≠ 0) :
+    π / Real.cosh (π*t) < π - (1-(1 / Real.cosh (π*t))^2) := by
+  have h : 1 < Real.cosh (π*t) := Real.one_lt_cosh.mpr (mul_ne_zero Real.pi_ne_zero ht)
+  have hu : 1 / Real.cosh (π*t) < 1 := (div_lt_one (by linarith)).mpr h
+  simpa only [mul_one_div] using sub_pos.mp (reflection_gap5 hu)
+
+/-- A smooth model with fixed total and variable relative phase. -/
+def phaseModel5 (q x : ℝ) : ℂ :=
+  Complex.exp (Complex.I * ↑(q * Real.cos (2*π*x)))
+
+def modelSlope5 (q x : ℝ) : ℂ :=
+  Complex.I * ↑(-q*(2*π)*Real.sin (2*π*x)) * phaseModel5 q x
+
+def modelTotal5 (_ : ℝ) : ℂ := -1/2
+def modelRest5 (q x : ℝ) := modelTotal5 x - phaseModel5 q x
+
+theorem phaseModel5_deriv (q x : ℝ) :
+    HasDerivAt (phaseModel5 q) (modelSlope5 q x) x := by
+  have h := (((((hasDerivAt_id' x).const_mul (2*π)).cos.const_mul q).ofReal_comp).const_mul
+    Complex.I).cexp
+  unfold modelSlope5 phaseModel5
+  convert h using 1
+  push_cast
+  ring
+
+theorem modelRest5_deriv (q x : ℝ) :
+    HasDerivAt (modelRest5 q) (-modelSlope5 q x) x := by
+  exact (phaseModel5_deriv q x).const_sub (-1/2)
+
+theorem phaseModel5_sym (q : ℝ) : midpointSym (phaseModel5 q) := by
+  intro x
+  rw [phaseModel5, phaseModel5, show 2*π*(1-x) = 2*π-2*π*x by ring, Real.cos_two_pi_sub]
+
+theorem modelRest5_parity (q : ℝ) : ∀ x, oddPart5 (modelRest5 q) x = 0 := by
+  rw [oddPart5_zero_iff]
+  intro x
+  rw [modelRest5, modelRest5, phaseModel5_sym q x]
+  rfl
+
+theorem modelSlope5_value (q x : ℝ) :
+    correctionSlope5 (π/2) modelTotal5 (phaseModel5 q) (modelRest5 q)
+      (modelSlope5 q) (fun y => -modelSlope5 q y) x = 2*q*Real.sin (2*π*x) := by
+  have hz : phaseModel5 q x ≠ 0 := Complex.exp_ne_zero _
+  have hn : modelTotal5 x ≠ 0 := by unfold modelTotal5; norm_num
+  have he : (-modelSlope5 q x * phaseModel5 q x - modelSlope5 q x * modelRest5 q x) /
+      (modelTotal5 x * phaseModel5 q x) = Complex.I * ↑(q*(2*π)*Real.sin (2*π*x)) := by
+    rw [div_eq_iff (mul_ne_zero hn hz), modelRest5, modelSlope5]
+    push_cast
+    ring
+  rw [correctionSlope5, he, Complex.mul_im]
+  simp only [Complex.I_re, Complex.I_im, Complex.ofReal_re, zero_mul, one_mul, zero_add]
+  field_simp
+
+theorem modelMean5_limit (q : ℝ) :
+    Tendsto (correctionMean (π/2) modelTotal5 (phaseModel5 q) (modelRest5 q) 0)
+      atTop (𝓝 (q*(1-Real.cos 2))) := by
+  have hc : Continuous (modelSlope5 q) := by unfold modelSlope5 phaseModel5; fun_prop
+  have h := shiftedMean5_limit (show 0 < π/2 by positivity) (A := modelTotal5)
+    continuous_const (phaseModel5_deriv q) (modelRest5_deriv q) hc hc.neg 0
+    (fun _ _ => ⟨by unfold modelTotal5; norm_num, Complex.exp_ne_zero _⟩)
+  rw [← shiftedMean5_integer]
+  push_cast
+  have hd (x : ℝ) : HasDerivAt (fun r => -q*Real.cos (2*r)) (2*q*Real.sin (2*x)) x := by
+    convert (((hasDerivAt_id' x).const_mul 2).cos.const_mul (-q)) using 1
+    ring
+  have hv (r : ℝ) : 2*π*latticeBase (π/2) 0 (0+r) = 2*r := by
+    simp only [latticeBase, Int.cast_zero, zero_add]
+    field_simp
+  simp only [modelSlope5_value, hv] at h
+  have hi : (∫ r in (0:ℝ)..1, 2*q*Real.sin (2*r)) = q*(1-Real.cos 2) := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hd y)
+      ((by fun_prop : Continuous (fun r => 2*q*Real.sin (2*r))).intervalIntegrable _ _)]
+    simp only [mul_one, mul_zero, Real.cos_zero]
+    ring
+  rw [hi] at h
+  exact h
+
+theorem modelMean5_any (v : ℝ) :
+    ∃ q : ℝ, midpointSym (phaseModel5 q) ∧ (∀ x, oddPart5 (modelRest5 q) x = 0) ∧
+      (∀ x, phaseModel5 q x ≠ 0) ∧
+      Tendsto (correctionMean (π/2) modelTotal5 (phaseModel5 q) (modelRest5 q) 0)
+        atTop (𝓝 v) := by
+  have hp := Real.sin_pos_of_pos_of_lt_pi (show (0:ℝ) < 1 by norm_num)
+    (by linarith [Real.two_le_pi])
+  have hn : 1-Real.cos 2 ≠ 0 := by
+    rw [show (2:ℝ) = 2*1 by norm_num, Real.cos_two_mul]
+    nlinarith [Real.sin_sq_add_cos_sq 1, sq_pos_of_pos hp]
+  let q := v/(1-Real.cos 2)
+  refine ⟨q, phaseModel5_sym q, modelRest5_parity q, fun _ => Complex.exp_ne_zero _, ?_⟩
+  have h := modelMean5_limit q
+  unfold q at *
+  rwa [div_mul_cancel₀ _ hn] at h
+
+theorem line_sine5 (t : ℝ) :
+    Complex.sin (π*line t) = ↑(Real.cosh (π*t)) := by
+  rw [line, show (π:ℂ)*(1/2+(t:ℂ)*Complex.I) = π/2+↑(π*t)*Complex.I by push_cast; ring,
+    Complex.sin_add, Complex.sin_pi_div_two, Complex.cos_pi_div_two, Complex.cos_mul_I,
+    Complex.ofReal_cosh, one_mul, zero_mul, add_zero]
+
+theorem screenshot_strict5 {t : ℝ} (ht : t ≠ 0) :
+    ‖Complex.Gamma (line t) * Complex.Gamma (1-line t)‖ <
+      ‖cotPair π (line t) - (π:ℂ)‖ := by
+  have hc : 0 < Real.cosh (π*t) := Real.cosh_pos _
+  have hs : Complex.sin (π*line t) ≠ 0 := by
+    rw [line_sine5]
+    exact Complex.ofReal_ne_zero.mpr hc.ne'
+  have hn := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  have e : ((π:ℂ) / ↑(Real.cosh (π*t))) / π = ↑(1/Real.cosh (π*t)) := by
+    rw [div_right_comm, div_self hn, Complex.ofReal_div, Complex.ofReal_one]
+  rw [gamma_cot_link _ hs, Complex.Gamma_mul_Gamma_one_sub, line_sine5, e,
+    ← Complex.ofReal_div, ← Complex.ofReal_pow, ← Complex.ofReal_one,
+    ← Complex.ofReal_sub, ← Complex.ofReal_sub, Complex.norm_real, Complex.norm_real,
+    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (div_pos Real.pi_pos hc)]
+  have h := critical_gap5 ht
+  rw [abs_of_neg (by linarith [div_pos Real.pi_pos hc])]
+  linarith
+
+/-- The common scale is the mean imaginary resonance per unit L, times one
+    lattice spacing. This is a statistic of W, not a phase identity for A/Z. -/
+theorem cycle_scale5 {a L : ℝ} (ha : 0 < a) (hL : 0 < L) {n : ℕ}
+    (hn : L*a = (n:ℝ)*π) {W : ℂ} (hw : W = -((n:ℂ)*π)*Complex.I) :
+    W.im / (2*a*L) = -1/2 ∧ W.im / (2*a*L) * (1/(2*a)) = -1/(4*a) := by
+  have hi : W.im = -(L*a) := by rw [hw, hn]; simp
+  rw [hi]
+  constructor <;> field_simp
+  ring
+
+theorem same_gamma_any_phase5 (v : ℝ) :
+    height (π/2) = 2 ∧ (∀ n : ℕ, (2*(n:ℝ))*(π/2) = n*π) ∧
+    ∃ q : ℝ, midpointSym (phaseModel5 q) ∧ (∀ x, oddPart5 (modelRest5 q) x = 0) ∧
+      (∀ x, phaseModel5 q x ≠ 0) ∧
+      Tendsto (correctionMean (π/2) modelTotal5 (phaseModel5 q) (modelRest5 q) 0)
+        atTop (𝓝 v) := by
+  exact ⟨six_half.2, fun n => by ring, modelMean5_any v⟩
+
+
+theorem screenshot_midpoint5 :
+    cotPair π (line 0) - (π:ℂ) = -(π:ℂ) ∧
+    ‖Complex.Gamma (line 0) * Complex.Gamma (1-line 0)‖ = π := by
+  have hs : Complex.sin (π*line 0) = 1 := by rw [line_sine5]; simp
+  have hp := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+  rw [gamma_cot_link _ (by rw [hs]; norm_num), Complex.Gamma_mul_Gamma_one_sub, hs,
+    div_one, div_self hp, one_pow, sub_self, zero_sub, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos Real.pi_pos]
+  exact ⟨rfl,rfl⟩
+
+theorem phaseModel5_decomposition (q : ℝ) :
+    (∀ x, modelTotal5 x = phaseModel5 q x + modelRest5 q x) ∧
+    midpointSym modelTotal5 ∧ modelTotal5 (1/2) = -1/2 ∧
+    ∀ x, phaseModel5 q (x+1) = phaseModel5 q x := by
+  refine ⟨fun x => by unfold modelRest5; ring, fun _ => rfl, rfl, ?_⟩
+  intro x
+  rw [phaseModel5, phaseModel5, show 2*π*(x+1) = 2*π*x+2*π by ring, Real.cos_add_two_pi]
+
+theorem calibrated_resonance_scale5 {a L : ℝ} (ha : 0 < a) (hL : 0 < L) (n : ℕ)
+    (hn : L*a = (n:ℝ)*π) :
+    (resonanceWeight a L).im / (2*a*L) = -1/2 ∧
+    (resonanceWeight a L).im / (2*a*L) * (1/(2*a)) = -1/(4*a) :=
+  cycle_scale5 ha hL hn (integer_pi_resonance hL n hn)
+
+theorem midpoint_resonance_match5 :
+    (↑(resonanceWeight (π/2) 2).im : ℂ) = cotPair π (line 0) - (π:ℂ) := by
+  have h : (2:ℝ)*(π/2) = ((1:ℕ):ℝ)*π := by rw [Nat.cast_one]; ring
+  rw [integer_pi_resonance (by norm_num : (0:ℝ) < 2) 1 h, screenshot_midpoint5.1]
+  simp
+
+#print axioms reflection_gap5
+#print axioms critical_gap5
+#print axioms phaseModel5_deriv
+#print axioms modelRest5_deriv
+#print axioms phaseModel5_sym
+#print axioms modelRest5_parity
+#print axioms modelSlope5_value
+#print axioms modelMean5_limit
+#print axioms modelMean5_any
+#print axioms line_sine5
+#print axioms screenshot_strict5
+#print axioms cycle_scale5
+#print axioms same_gamma_any_phase5
+#print axioms screenshot_midpoint5
+#print axioms phaseModel5_decomposition
+#print axioms calibrated_resonance_scale5
+#print axioms midpoint_resonance_match5
+
+/-! Full-window resonance: L(2a) = nπ counts the periods of the carrier
+    exp(-2iLu) on [-a,a]. The former La = kπ grid is the even subsequence. -/
+theorem window_cycle_even (a L : ℝ) (k : ℕ) :
+    L*(2*a) = ((2*k : ℕ):ℝ)*π ↔ L*a = (k:ℝ)*π := by
+  push_cast
+  constructor <;> intro h <;> linarith
+
+theorem window_cycle_profile {a L : ℝ} {n : ℕ} (hn : L*(2*a) = (n:ℝ)*π) (x : ℝ) :
+    lockTotal L (phase2 a x) = -((-1:ℝ)^n * Real.cos (2*n*π*x) / 2) := by
+  rw [lockTotal, (lock_components L _).1, phase2]
+  have he : 2*L*(2*a*x-a) = -((n:ℝ)*π - 2*n*π*x) := by
+    linear_combination (2*x-1)*hn
+  rw [he, Real.cos_neg, Real.cos_nat_mul_pi_sub]
+
+theorem window_cycle_endpoints {a L : ℝ} {n : ℕ} (hn : L*(2*a) = (n:ℝ)*π) :
+    lockTotal L (-a) = -((-1:ℝ)^n/2) ∧ lockTotal L a = -((-1:ℝ)^n/2) ∧
+    lockTotal L 0 = -1/2 := by
+  have h : 2*L*a = (n:ℝ)*π := by linarith
+  have hc := Real.cos_nat_mul_pi_sub 0 n
+  rw [sub_zero, Real.cos_zero, mul_one] at hc
+  simp only [lockTotal, (lock_components L _).1, mul_neg, Real.cos_neg, h, hc, mul_zero,
+    Real.cos_zero]
+  norm_num
+
+theorem window_weight_formula {a L : ℝ} {n : ℕ} (hn : L*(2*a) = (n:ℝ)*π)
+    {W : ℂ} (hr : W.re = 0) (hi : W.im = -L*a + Real.sin (4*L*a)/4) :
+    W = -((n:ℂ)*π/2)*Complex.I := by
+  have hs : Real.sin (4*L*a) = 0 := by
+    rw [show 4*L*a = ((2*n : ℕ):ℝ)*π by push_cast; linarith, Real.sin_nat_mul_pi]
+  apply Complex.ext
+  · simp [hr]
+  · simp [hi, hs]
+    linarith
+
+theorem window_weight_scale {a L : ℝ} (ha : 0 < a) (hL : 0 < L)
+    {n : ℕ} (hn : L*(2*a) = (n:ℝ)*π) {W : ℂ} (hw : W = -((n:ℂ)*π/2)*Complex.I) :
+    -(W.im)/L = a ∧ W.im/(2*a*L) = -1/2 ∧ W.im/(2*a*L)*(1/(2*a)) = -1/(4*a) := by
+  have hi : W.im = -(L*a) := by rw [hw]; simp; linarith
+  rw [hi, neg_neg, mul_div_cancel_left₀ _ hL.ne']
+  refine ⟨rfl, ?_, ?_⟩
+  · field_simp
+  · field_simp
+    ring
+
+theorem window_cot_deriv {x : ℝ} (hx : x ∈ Ioo (0:ℝ) π) :
+    HasDerivAt (fun y => y*c y) ((Real.sin x-x)/(2*Real.sin (x/2)^2)) x := by
+  have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < x/2 by linarith [hx.1])
+    (by linarith [hx.2, Real.pi_pos])
+  have h := (hasDerivAt_id' x).div_const 2
+  have hd := (hasDerivAt_id' x).mul (h.cos.div h.sin hs.ne')
+  have hc : c = fun y => Real.cos (y/2) / Real.sin (y/2) := by
+    funext y
+    rw [c, Real.tan_eq_sin_div_cos, inv_div]
+  rw [hc]
+  convert hd using 1
+  rw [show Real.sin x = 2*Real.sin (x/2)*Real.cos (x/2) by
+    simpa only [show 2*(x/2) = x by ring] using Real.sin_two_mul (x/2)]
+  simp only [Pi.div_apply]
+  field_simp
+  linear_combination x * (Real.sin_sq_add_cos_sq (x/2))
+
+theorem window_height_decreasing :
+    StrictAntiOn (fun x => x * height x) (Ioo (0:ℝ) π) := by
+  have hd : StrictAntiOn (fun x => x*c x) (Ioo (0:ℝ) π) := by
+    apply strictAntiOn_of_deriv_neg (convex_Ioo _ _)
+    · exact fun x hx => (window_cot_deriv hx).continuousAt.continuousWithinAt
+    · intro x h
+      have hx := interior_subset h
+      rw [(window_cot_deriv hx).deriv]
+      have hs := Real.sin_pos_of_pos_of_lt_pi (show 0 < x/2 by linarith [hx.1])
+        (by linarith [hx.2, Real.pi_pos])
+      exact div_neg_of_neg_of_pos (sub_neg.mpr (Real.sin_lt hx.1)) (by positivity)
+  intro x hx y hy hxy
+  have h1 := hd hx hy hxy
+  have h2 : c y < c x := by
+    apply inv_strictAnti₀
+      (Real.tan_pos_of_pos_of_lt_pi_div_two (by linarith [hx.1] : 0 < x/2) (by linarith [hx.2]))
+    exact Real.strictMonoOn_tan
+      ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2]⟩
+      ⟨by linarith [hy.1, Real.pi_pos], by linarith [hy.2]⟩ (by linarith)
+  simp only [height]
+  rw [← mul_assoc, ← mul_assoc]
+  exact mul_lt_mul h1 (add_le_add h2.le (le_refl 1)) (by linarith [c_pos hy])
+    (mul_pos hx.1 (c_pos hx)).le
+
+theorem first_window_frequency {a L : ℝ} (ha : a ∈ Ioo (0:ℝ) π) (hc : L*(2*a) = π) :
+    height a = 2*L ↔ a = π/2 ∧ L = 1 := by
+  constructor
+  · intro h
+    have he : a = π/2 := by
+      apply window_height_decreasing.injOn ha
+        (show π/2 ∈ Ioo (0:ℝ) π from ⟨by positivity, by linarith [Real.pi_pos]⟩)
+      change a * height a = π/2 * height (π/2)
+      rw [h, six_half.2]
+      linarith
+    rw [he, six_half.2] at h
+    exact ⟨he, by linarith⟩
+  · rintro ⟨rfl,rfl⟩
+    rw [six_half.2, mul_one]
+
+theorem all_window_cycles_any_phase (v : ℝ) :
+    height (π/2) = 2*(1:ℝ) ∧ (∀ n : ℕ, (n:ℝ)*(2*(π/2)) = n*π) ∧
+    ∃ q : ℝ, midpointSym (phaseModel5 q) ∧ (∀ x, oddPart5 (modelRest5 q) x = 0) ∧
+      (∀ x, phaseModel5 q x ≠ 0) ∧
+      Tendsto (correctionMean (π/2) modelTotal5 (phaseModel5 q) (modelRest5 q) 0)
+        atTop (𝓝 v) := by
+  exact ⟨by rw [six_half.2, mul_one], fun n => by ring, modelMean5_any v⟩
+
+theorem window_frequency_unique {a b L M : ℝ} {n : ℕ}
+    (ha : a ∈ Ioo (0:ℝ) π) (hb : b ∈ Ioo (0:ℝ) π)
+    (h1 : L*(2*a) = n*π) (h2 : M*(2*b) = n*π)
+    (h3 : height a = 2*L) (h4 : height b = 2*M) : a = b ∧ L = M := by
+  have h : a = b := by
+    apply window_height_decreasing.injOn ha hb
+    change a * height a = b * height b
+    rw [h3, h4]
+    linarith
+  rw [h] at h3
+  exact ⟨h, by linarith⟩
+
+theorem first_weight_match {W : ℂ} (hw : W = -(((1:ℕ):ℂ)*π/2)*Complex.I) :
+    (↑(2*W.im) : ℂ) = cotPair π (line 0) - (π:ℂ) := by
+  rw [hw, screenshot_midpoint5.1]
+  simp
+  ring
+
+theorem full_window_resonance {a L : ℝ} (hL : 0 < L) {n : ℕ}
+    (hn : L*(2*a) = (n:ℝ)*π) :
+    resonanceWeight a L = -((n:ℂ)*π/2)*Complex.I :=
+  window_weight_formula hn (resonance_real_zero a hL) (resonance_imag a hL)
+
+theorem full_window_scale {a L : ℝ} (ha : 0 < a) (hL : 0 < L) {n : ℕ}
+    (hn : L*(2*a) = (n:ℝ)*π) :
+    -(resonanceWeight a L).im/L = a ∧ (resonanceWeight a L).im/(2*a*L) = -1/2 ∧
+      (resonanceWeight a L).im/(2*a*L)*(1/(2*a)) = -1/(4*a) :=
+  window_weight_scale ha hL hn (full_window_resonance hL hn)
+
+theorem first_window_midpoint_match :
+    (↑(2*(resonanceWeight (π/2) 1).im) : ℂ) = cotPair π (line 0) - (π:ℂ) := by
+  have h : (1:ℝ)*(2*(π/2)) = ((1:ℕ):ℝ)*π := by rw [Nat.cast_one]; ring
+  exact first_weight_match (full_window_resonance (by norm_num : (0:ℝ) < 1) h)
+
+#print axioms window_cycle_even
+#print axioms window_cycle_profile
+#print axioms window_cycle_endpoints
+#print axioms window_weight_formula
+#print axioms window_weight_scale
+#print axioms window_cot_deriv
+#print axioms window_height_decreasing
+#print axioms first_window_frequency
+#print axioms all_window_cycles_any_phase
+#print axioms window_frequency_unique
+#print axioms first_weight_match
+#print axioms full_window_resonance
+#print axioms full_window_scale
+#print axioms first_window_midpoint_match
 end Theorem11

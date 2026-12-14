@@ -1,6 +1,6 @@
 # Can the zeta remainder force the balanced coefficient pair?
 
-This note compares *Theorem 5 and equations (4.5)–(4.9), pp. 26–27* with the [half-angle calculation](HalfAngle.md). The symbols $p=c_1$ and $q=c_2$ denote real coefficients. The explicit-formula remainder $\eta_a$ differs from the Dirichlet eta product used to test zeta zeros.
+This note compares [Theorem 5 and equations (4.5)–(4.9), pp. 26–27](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf) with the [half-angle calculation](HalfAngle.md). The symbols $p=c_1$ and $q=c_2$ denote real coefficients. The explicit-formula remainder $\eta_a$ differs from the Dirichlet eta product used to test zeta zeros.
 
 ## What uniquely determines the pair
 

@@ -198,3 +198,66 @@ The coefficient is deliberately chosen to hit the target on cell zero. The integ
 ### What the actual explicit formula would need
 
 On a regular cell, $C(u)$ is the continuous change of argument of $A/Z$ from the left endpoint to the right endpoint. This follows from $g=(2a)^{-1}\Im(A'/A-Z'/Z)$ and $dr=2a\,dx$. The phase must be followed continuously to account for winding. This interpretation is a written consequence of the integral formula. Parity relates the changes on two cells but does not fix the phase change on one of them. A proof for a specific cell would need independent arithmetic information fixing that phase change, together with justification of the decomposition and regularity there. Even then, the conclusion concerns the full sum $Z$, not each individual zero.
+
+## 8. Gamma calibration, integer cycles and the minus pi term
+
+**Result.** The signed midpoint value in the screenshot equals the imaginary part of the first full resonance at $a=\pi/2$. The normalized cycle statistic gives exactly $-1/(4a)$. Fixing the height calibration, the cycle equations and midpoint parity still leaves the relative phase of $A/Z$ undetermined.
+
+### The signed midpoint value and the critical line
+
+Use $\Gamma_E$ for Euler's Gamma function and $\Gamma(a)=\cot^2(a/2)+\cot(a/2)$ for the lattice height. Write $K_\pi(s)=\cot(\pi s)\cot(\pi(1-s))$. The [reflection calculation](EndpointResidues.md) gives the exact relation
+
+$$
+K_\pi(s)=1-\left(\frac{\Gamma_E(s)\Gamma_E(1-s)}{\pi}\right)^2.
+$$
+
+At $s=1/2$, $K_\pi=0$, so $K_\pi-\pi=-\pi$ **before** taking the magnitude. The magnitude is $\pi$. The screenshot's equality at the midpoint does not extend up the critical line. Set $s=1/2+it$ and $u=1/\cosh(\pi t)$. Then
+
+$$
+|\Gamma_E(s)\Gamma_E(1-s)|=\pi u,\qquad
+|K_\pi(s)-\pi|=\pi-1+u^2.
+$$
+
+The second magnitude exceeds the first by $(1-u)(\pi-1-u)>0$ whenever $t\ne0$. See `screenshot_midpoint5` and `screenshot_strict5` in [Lean](ZetaLean.lean). For example, $\Gamma(\pi/2)=2$, but at $s=1/2+2i$ the magnitudes are about $0.01173345$ and $2.14160660$. The equality at the real midpoint alone cannot identify nontrivial zero heights.
+
+### An exact cycle normalization
+
+The [integer cycle calculation](IntegerPiCycles.md) uses the derivative transform at frequency $2L$. When $L>0$, $a>0$ and $La=n\pi$,
+
+$$
+W_L(a)=-in\pi=-iLa,\qquad
+\frac{\Im W_L(a)}{2aL}=-\frac12,\qquad
+\boxed{\frac{\Im W_L(a)}{2aL}\frac1{2a}=-\frac1{4a}.}
+$$
+
+Here the first normalization divides by the window length $2a$ and the amplitude parameter $L$. The last factor is the spacing of adjacent lattice points. This is the mean of the negative squared sine over a complete cycle multiplied by the spacing. It is a statistic of the resonance, independent of the zero heights. See `calibrated_resonance_scale5`.
+
+At $a=\pi/2$, taking $L=2$ gives the exact signed match proved by `midpoint_resonance_match5`,
+
+$$
+\Im W_2(\pi/2)=-\pi=K_\pi(1/2)-\pi.
+$$
+
+The resonance weight itself is $-i\pi$. The first consecutive-product order $L=m(m+1)$ with $m=2$ instead gives $L=6$ and $-3i\pi$. Both yield $-1/(2\pi)$ after the two scalings. The phase of a complex number, its imaginary part and its magnitude are different measurements. In particular, multiplying an entire signal by a constant phase does not change its phase increment.
+
+### What the cycle does and does not fix
+
+By §4 the same $-1/(4a)$ is already the forward average limit for a real nonvanishing total $A$. The desired correction is the **difference** between this limit and the forward average of $Z$. The resonance calculation alone supplies no identity that sets the latter average to zero.
+
+To test uniqueness, fix $a=\pi/2$ so the lattice height is 2 and every $L=2n$ gives $La=n\pi$. Keep $A=-1/2$ and for any real $q$ put
+
+$$
+Z_q(x)=\exp(iq\cos(2\pi x)),\qquad E_q=A-Z_q.
+$$
+
+These smooth nonvanishing $Z_q$ have unit magnitude and period one. The total, $Z_q$ and $E_q$ are symmetric under $x\mapsto1-x$. The same three slots as in §7 can be used by setting $T=\cos(2ax)/6$, $P=1/8$ and $R=E_q-T-P$. Changing $q$ leaves the lattice, height and resonance data unchanged. The phase of $A/Z_q$ has continuous representative $\pi-q\cos(2\pi x)$. The first cell runs from 0 to $1/\pi$, giving
+
+$$
+C_q(0)=q(1-\cos 2).
+$$
+
+Lean proves the limit from the integrated correction formula in `modelMean5_limit`. Because $1-\cos 2>0$, `same_gamma_any_phase5` proves that every real correction is possible under these independent constraints. The mirror has the opposite sign by §7. The model is a test of the stated calibration and symmetry constraints. It does not realize the arithmetic zeta sum or its contour tail.
+
+The [numerical check](check_remainder_offsets.py) tests $q=0,1,-1$ and a coefficient chosen to attain the proposed target. Their corrections are $0$, $1.41614684$, $-1.41614684$ and $-0.15915494$. The last value requires $q=-1/[2\pi(1-\cos 2)]$ within this family. Imposing it would encode the desired answer.
+
+For the actual spectrum the missing result is an independent identity between the continuous phase increment of $A/Z$ and the normalized cycle statistic. A modulus identity cannot by itself measure that signed increment or its winding. The local ratio also requires nonvanishing on the cell, as discussed in §5.

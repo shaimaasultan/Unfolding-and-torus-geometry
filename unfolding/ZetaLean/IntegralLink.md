@@ -1,6 +1,6 @@
 # From the half-coordinate integral to the midpoint and height
 
-This note compares Shaimaa Said Soltan’s *A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis* with [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf), §17.14, pp. 35–36. Page numbers below refer to the supplied 62-page JMR PDF. The construction below is a choice of harmonic model. The printed theorems are discussed individually, without treating their RH claims as axioms.
+This note compares Shaimaa Said Soltan’s [A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf) with [Unfolding and torus geometry](C:/unfolding/output/pdf/Unfolding_and_Torus_Geometry.pdf), §17.14, pp. 35–36. Page numbers below refer to the supplied 62-page JMR PDF. The construction below is a choice of harmonic model. The printed theorems are discussed individually, without treating their RH claims as axioms.
 
 ## 1. Fixing the scale in the screenshot
 

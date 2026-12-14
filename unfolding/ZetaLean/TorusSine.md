@@ -1,6 +1,6 @@
 # Recovering a harmonic from the torus by dividing by sine
 
-Use the vertical coordinate of equation (17.1), page 16 of [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf). This is the positive-sign convention. Equation (17.2) uses the opposite sign. Set $B=\Gamma(a)$ as in §17.5 and choose $u=2at$ with $t=x-1/2$, following the [integral calculation](IntegralLink.md). The choice calibrates the meridian to the cotangent phase. The separate fold display in §17.11 uses $u=\pi t$ and would produce frequency $\pi$.
+Use the vertical coordinate of equation (17.1), page 16 of [Unfolding and torus geometry](C:/unfolding/output/pdf/Unfolding_and_Torus_Geometry.pdf). This is the positive-sign convention. Equation (17.2) uses the opposite sign. Set $B=\Gamma(a)$ as in §17.5 and choose $u=2at$ with $t=x-1/2$, following the [integral calculation](IntegralLink.md). The choice calibrates the meridian to the cotangent phase. The separate fold display in §17.11 uses $u=\pi t$ and would produce frequency $\pi$.
 
 ## What the division removes
 
@@ -43,7 +43,7 @@ For $0<a<\pi$ and $0<x<1$, $\Gamma(a)>0$ and $|2a(x-1/2)|<\pi$. Therefore $L_a(x
 
 ## A compatibility test for the journal remainder
 
-The *JMR paper*, §14.3, p. 53, writes the remainder as one plus its odd projection. If this is the same remainder and the same centered coordinate as Theorem 14 H3 on p. 43, then $E(t)=1$. Substituting $s=2t$ into H3 forces
+The [JMR paper](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf), §14.3, p. 53, writes the remainder as one plus its odd projection. If this is the same remainder and the same centered coordinate as Theorem 14 H3 on p. 43, then $E(t)=1$. Substituting $s=2t$ into H3 forces
 
 $$
 O(t)=\int_0^t 1\,dv=t\qquad(0\le t\le1/2).

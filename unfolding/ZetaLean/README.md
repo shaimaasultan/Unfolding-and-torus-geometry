@@ -26,17 +26,21 @@ This coverage statement remains unproved. For a hypothetical off-line zero σ + 
 
 ## Verification
 
-Install Lean through elan. From the ZetaLean directory, run
+On this computer run the following from C:\unfolding in PowerShell.
 
-    lake exe cache get
+    .\ZetaLean\check.cmd
+
+The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
+
+    lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. All 442 axiom reports listed only propext, Classical.choice and Quot.sound. The [functional equation calculation](FunctionalKernel.md) uses no RH assumption. The [complete remainder cancellation](XiCancellation.md) remains conditional.
+Lean and mathlib are pinned to v4.24.0. The 473 printed axiom reports should each list only propext, Classical.choice and Quot.sound.
 
-## Companion files
+## Local sources
 
-- [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf)
-- [Theorem 11 Python script](../scripts/theorem11_lattice_map.py)
+- ../output/pdf/Unfolding_and_Torus_Geometry.pdf
+- ../scripts/theorem11_lattice_map.py
 
 The Python command below, run from the parent folder, reproduced the first detected bracket [14.125, 14.25] with t ≈ 14.134725141735 and a ≈ 0.589696164586. This is a numerical illustration.
 
@@ -181,10 +185,10 @@ Those observations explain why the remaining implication requires an independent
 
 ### Updated files
 
-- [Lean proof with Section 17 extension](ZetaLean.lean)
-- [Updated mathematical explanation](README.md)
-- [Complete Lean project ZIP](../ZetaLean-source.zip)
-- [Unfolding and torus geometry](../pdf/Unfolding_and_Torus_Geometry.pdf)
+- [Lean proof with Section 17 extension](C:/unfolding/ZetaLean/ZetaLean.lean)
+- [Updated mathematical explanation](C:/unfolding/ZetaLean/README.md)
+- [Complete Lean project ZIP](C:/unfolding/ZetaLean-source.zip)
+- [Your original PDF](C:/unfolding/output/pdf/Unfolding_and_Torus_Geometry.pdf)
 
 All four principal Lean theorem checks passed without `sorry` placeholders.
 
@@ -196,7 +200,7 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Section 17.14 and the JMR paper
 
-[Integral, midpoint, height and review of Theorems 1–17](IntegralLink.md). The half-coordinate integral with frequency 2a gives sin(ax). Its reflection gives a unique midpoint, while the cosine-to-integral ratio recovers the height. The model also separates cancellation from vanishing on the lattice. Include Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus in a fresh cache download.
+[Integral, midpoint, height and review of Theorems 1–17](IntegralLink.md). The half-coordinate integral with frequency 2a gives sin(ax). Its reflection gives a unique midpoint, while the cosine-to-integral ratio recovers the height. The model also separates cancellation from vanishing on the lattice. The latest source prints 13 axiom reports. Include Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus in a fresh cache download.
 
 ## Dividing the torus coordinate by sine
 
@@ -224,22 +228,22 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Endpoint residues and Euler reflection
 
-[Calculation, corrected image identity and projection](EndpointResidues.md) and [numerical check](check_residues.py). The bare kernel residues are opposite. Multiplication by the completed logarithmic derivative gives equal weights before the exponential. The unique normalized pair follows after rescaling the argument and projecting the real mode onto its midpoint-even part. The raw residue sum does not force that projection. Include Mathlib.Analysis.SpecialFunctions.Gamma.Beta in a fresh cache download.
+[Calculation, corrected image identity and projection](EndpointResidues.md) and [numerical check](check_residues.py). The bare kernel residues are opposite. Multiplication by the completed logarithmic derivative gives equal weights before the exponential. The unique normalized pair follows after rescaling the argument and projecting the real mode onto its midpoint-even part. The raw residue sum does not force that projection. The latest source prints 62 axiom reports. Include Mathlib.Analysis.SpecialFunctions.Gamma.Beta in a fresh cache download.
 
 ## Odd cancellation in the complete remainder
 
-[Conditional proof, required tail samples and counterexample](CompleteCancellation.md). Lean checks the exact cancellation criterion, the limitation of scaled sampling, and the consequence of imposing the same global harmonic model, H3 and origin symmetry together. See joint_rigidity and zero_sum_test. These assumptions have not been proved for the actual contour.
+[Conditional proof, required tail samples and counterexample](CompleteCancellation.md). Lean checks the exact cancellation criterion, the limitation of scaled sampling, and the consequence of imposing the same global harmonic model, H3 and origin symmetry together. See joint_rigidity and zero_sum_test. These assumptions have not been proved for the actual contour. The current source prints 71 axiom reports.
 
 ## Five-step roadmap and dense lattice proof
 
-[Refined grids, integral projection and H3](RefinedLattice.md). For a fixed continuous odd projection, cancellation on all positive integer refinements is equivalent to vanishing everywhere. Integer cycles alone do not imply refinement cancellation. With H3 applied to the same continuous remainder, all refinements force its midpoint value to vanish. The normalized harmonic component and the total remainder must be distinguished.
+[Refined grids, integral projection and H3](RefinedLattice.md). For a fixed continuous odd projection, cancellation on all positive integer refinements is equivalent to vanishing everywhere. Integer cycles alone do not imply refinement cancellation. With H3 applied to the same continuous remainder, all refinements force its midpoint value to vanish. The normalized harmonic component and the total remainder must be distinguished. The latest source prints 83 axiom reports.
 
 ## First refinement in every harmonic cycle
 
-[Quarter-turns and the original height](QuarterCycles.md). For fixed a the first m = 2 point of each cycle has a cotangent offset π/4 modulo π. One factor determines the height. The full product is −1 away from its exceptional parameter.
+[Quarter-turns and the original height](QuarterCycles.md). For fixed a the first m = 2 point of each cycle has a cotangent offset π/4 modulo π. One factor determines the height. The full product is −1 away from its exceptional parameter. The latest source prints 89 axiom reports.
 ## Complete remainder at the first refinement
 
-[Quarter-turn cancellation and the surviving harmonics](QuarterCancellation.md) derives the exact tail identity at m = 2. Under a single odd frequency, equality of the reflected zero sums at one quarter-turn suffices for global odd cancellation if the local kernel decomposition holds. Two counterexamples show what the grid and kernel alone leave undetermined. The analytic identity for the zeta remainder remains open.
+[Quarter-turn cancellation and the surviving harmonics](QuarterCancellation.md) derives the exact tail identity at m = 2. Under a single odd frequency, equality of the reflected zero sums at one quarter-turn suffices for global odd cancellation if the local kernel decomposition holds. Two counterexamples show what the grid and kernel alone leave undetermined. The analytic identity for the zeta remainder remains open. The current Lean check prints 97 axiom reports.
 
 ## Figure 1 and the functional equation
 
@@ -335,4 +339,12 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 
 ## Theorem 5 parity and reflected cells
 
-[The parity calculation](RemainderOffsets.md#7-theorem-5-and-the-sign-of-the-combined-correction) proves that the combined correction has opposite limits on reflected regular cells and a zero limit on a centered regular cell. Parity and lattice calibration alone do not force $-1/(4a)$. The [model checks](check_remainder_offsets.py) distinguish this result from an assertion about actual zeta coefficients. This stage brings the total to 442 axiom reports.
+[The parity calculation](RemainderOffsets.md#7-theorem-5-and-the-sign-of-the-combined-correction) proves that the combined correction has opposite limits on reflected regular cells and a zero limit on a centered regular cell. Parity and lattice calibration alone do not force $-1/(4a)$. The [model checks](check_remainder_offsets.py) distinguish this result from an assertion about actual zeta coefficients. This stage brought the total to 442 axiom reports.
+
+## Gamma calibration and the minus pi term
+
+[The cycle and phase comparison](RemainderOffsets.md#8-gamma-calibration-integer-cycles-and-the-minus-pi-term) proves the signed midpoint match at $a=\pi/2$, $L=2$ and the normalized cycle value $-1/(4a)$. The proposed equality of magnitudes fails at every nonreal point on the critical line. A smooth family with fixed calibration and parity realizes arbitrary first-cell corrections. The [numerical checks](check_remainder_offsets.py) compare these quantities. This stage brought the total to 459 axiom reports.
+
+## Full-window integer cycles
+
+[Counting periods over the full window](IntegerPiCycles.md#full-window-cycles) gives $L(2a)=n\pi$ and $W_L=-in\pi/2$. The earlier grid is the even subsequence. With the extra frequency condition $\Gamma(a)=2L$, the first cycle uniquely selects $a=\pi/2,L=1$ on $0<a<\pi$. The [numerical checks](check_full_window.py) compare candidate heights with zeta. The relative phase and zero selection remain open. This stage brings the total to 473 axiom reports.

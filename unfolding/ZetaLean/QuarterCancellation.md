@@ -46,3 +46,4 @@ $$
 * For $0<a<\pi/2$, $M(x)=\cos(4ax)$ gives $P_M(u)=-\sin(2a)\sin(4au)$. Every node $u=n\pi/(4a)$ passes, yet $P_M(1/4)=-\sin(2a)\sin a\ne0$. See **quarter_grid_insufficient**. This example lies outside the single-frequency hypothesis at a.
 
 These tests concern the model. For the actual zeta remainder one still needs a justified contour decomposition, independent verification of the boxed identity or the reflected zero-sum equality, and control of higher frequencies for the global conclusion. See the [Lean source](ZetaLean.lean) and [all-refinements alternative](RefinedLattice.md).
+

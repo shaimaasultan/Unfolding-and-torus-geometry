@@ -1,6 +1,6 @@
 # Endpoint residues of the reflected cotangent kernel
 
-The starting point is the bare kernel in *A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis*, §§5.8 and 14.1, with normalization $N_a=1$. The calculation uses the entire Riemann xi and the positive exponential $e^{isx}$ of the paper. It is local and requires no deformation of the contour. The angle $a$ is real with $0<a<\pi$ unless indicated otherwise.
+The starting point is the bare kernel in [A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf), §§5.8 and 14.1, with normalization $N_a=1$. The calculation uses the entire Riemann xi and the positive exponential $e^{isx}$ of the paper. It is local and requires no deformation of the contour. The angle $a$ is real with $0<a<\pi$ unless indicated otherwise.
 
 ## 1. What the image gives
 

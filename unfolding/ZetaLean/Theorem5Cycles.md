@@ -1,6 +1,6 @@
 # Theorem 5 on the scaled cycle lattice
 
-Source: Shaimaa Said Soltan, *A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis*, supplied PDF pp. 23–28 and 52. The symbol $\eta_a$ below denotes the explicit-formula remainder, distinct from the Dirichlet eta product in the Python scan.
+Source: Shaimaa Said Soltan, [A Kernel-Lattice Criterion Equivalent to the Riemann Hypothesis](C:/Zeta_Functional_Theta/FinalVersion-JMR-V18N2.pdf), supplied PDF pp. 23–28 and 52. The symbol $\eta_a$ below denotes the explicit-formula remainder, distinct from the Dirichlet eta product in the Python scan.
 
 ## What Lean establishes
 

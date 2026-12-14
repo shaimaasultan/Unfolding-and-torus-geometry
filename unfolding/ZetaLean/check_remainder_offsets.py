@@ -68,9 +68,43 @@ def parity_checks(a):
             assert abs(value-limit) < mp.mpf("1e-9")
 
 
+def cycle_phase_checks():
+    """Compare the screenshot, resonance scale and actual model phase changes."""
+    a = mp.pi/2
+    height = mp.cot(a/2)**2+mp.cot(a/2)
+    assert abs(height-2) < mp.mpf("1e-50")
+    for t in [0, height, mp.mpf("14.13472514173469379")]:
+        s = mp.mpc("0.5", t)
+        pair = mp.cot(mp.pi*s)*mp.cot(mp.pi*(1-s))
+        reflection = abs(mp.gamma(s)*mp.gamma(1-s))
+        shifted = abs(pair-mp.pi)
+        u = 1/mp.cosh(mp.pi*t)
+        assert abs(shifted-reflection-(1-u)*(mp.pi-1-u)) < mp.mpf("1e-50")
+        if t:
+            assert shifted > reflection
+        else:
+            assert abs(pair) < mp.mpf("1e-50")
+        print("height, Gamma product magnitude, shifted magnitude",
+              *(mp.nstr(v, 14) for v in (t, reflection, shifted)))
+    for L in (2, 6, 12, 30):
+        weight = mp.quad(lambda u: L*mp.sin(2*L*u)*mp.exp(-2j*L*u), [-a, 0, a])
+        assert abs(weight+1j*L*a) < mp.mpf("1e-48")
+        scale = weight.imag/(2*a*L)/(2*a)
+        assert abs(scale+1/(4*a)) < mp.mpf("1e-48")
+        print("L, Im W, scale", L, mp.nstr(weight.imag, 12), mp.nstr(scale, 12))
+    # The same cycles are compatible with distinct phase changes.
+    for q in [0, 1, -1, scale/(1-mp.cos(2))]:
+        def z(x):
+            return mp.exp(1j*q*mp.cos(2*mp.pi*x))
+        row = compare(a, 0, 10**11, z, [lambda x: -mp.mpf("0.5")-z(x)])
+        assert abs(row[2]-q*(1-mp.cos(2))) < mp.mpf("1e-9")
+        print("q, relative phase change", mp.nstr(q, 12), mp.nstr(row[2], 12))
+
+
 def main():
     mp.mp.dps = 55
     a = mp.pi/2
+    cycle_phase_checks()
     parity_checks(a)
     w = mp.mpc("0.25", 1)
     def mode(x):
