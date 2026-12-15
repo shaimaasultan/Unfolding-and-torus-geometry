@@ -21,5 +21,9 @@ lake env lean -o .lake/build/lib/lean/PrimeScale.olean PrimeScale.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean PrimeLoss.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
-lake env lean ZetaLean.lean
+lake env lean -o .lake/build/lib/lean/PrimeShift.olean PrimeShift.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/ZetaLean.olean ZetaLean.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean GammaCells.lean
 exit /b %ERRORLEVEL%

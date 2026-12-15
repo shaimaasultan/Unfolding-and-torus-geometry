@@ -20,6 +20,8 @@ This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometr
 
 [PrimeLoss.lean](PrimeLoss.lean) sums the weighted squared differences for arbitrary refinement depth. The [analysis and numerical checks](PrimeLoss.md) show why a loss fraction tending to one can coexist with a remainder above the target.
 
+[PrimeShift.lean](PrimeShift.lean) separates the shared and newly entering energies in successive cells. [GammaCells.lean](GammaCells.lean) uses the original half-angle inverse to determine the shared coefficient. The [analysis and numerical checks](GammaCells.md) give one-step and weighted sufficient conditions for eventual dominance.
+
 For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
 
     Γ(a) = t,     C(Γ(a)) = 0,     D(Γ(a)) = 0.
@@ -51,11 +53,11 @@ On this computer run the following from C:\unfolding in PowerShell.
 The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
 
     lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr Mathlib.Analysis.Calculus.ParametricIntervalIntegral Mathlib.Analysis.Complex.LocallyUniformLimit
-    lake build PrimeScale
+    lake build PrimeScale PrimeShift ZetaLean
     lake env lean PrimeLoss.lean
-    lake env lean ZetaLean.lean
+    lake env lean GammaCells.lean
 
-Lean and mathlib are pinned to v4.24.0. The ten files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term, 8 joint, 13 correlation, 13 single-function, 14 scale and 13 loss axiom reports. Each should list only propext, Classical.choice and Quot.sound.
+Lean and mathlib are pinned to v4.24.0. The twelve files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term, 8 joint, 13 correlation, 13 single-function, 14 scale, 13 loss, 12 shift and 9 calibration axiom reports. Each should list only propext, Classical.choice and Quot.sound.
 
 ## Local sources
 

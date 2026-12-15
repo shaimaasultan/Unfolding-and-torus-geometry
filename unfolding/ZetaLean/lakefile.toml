@@ -1,6 +1,6 @@
 name = "ZetaLean"
 version = "0.1.0"
-defaultTargets = ["ZetaLean", "NormalizedEnergy", "ArithmeticGrowth", "PrimeRefinement", "PrimeCrossTerms", "PrimeJoint", "PrimeCorrelation", "PrimeSingle", "PrimeScale", "PrimeLoss"]
+defaultTargets = ["ZetaLean", "NormalizedEnergy", "ArithmeticGrowth", "PrimeRefinement", "PrimeCrossTerms", "PrimeJoint", "PrimeCorrelation", "PrimeSingle", "PrimeScale", "PrimeLoss", "PrimeShift", "GammaCells"]
 
 [[require]]
 name = "mathlib"
@@ -36,3 +36,9 @@ name = "PrimeScale"
 
 [[lean_lib]]
 name = "PrimeLoss"
+
+[[lean_lib]]
+name = "PrimeShift"
+
+[[lean_lib]]
+name = "GammaCells"
