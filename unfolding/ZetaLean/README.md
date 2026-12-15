@@ -12,6 +12,14 @@ This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometr
 
 [PrimeJoint.lean](PrimeJoint.lean) bounds the three translated sums using four overlapping fine-cell energies. The [analysis and numerical check](PrimeJoint.md) distinguish the unconditional bound from the conditional equivalence with RH.
 
+[PrimeCorrelation.lean](PrimeCorrelation.lean) factors the residual into two differences that each cancel the pole. The [correlation analysis](PrimeCorrelation.md) gives the exact threshold for dominance and shows which terms telescope under reversal.
+
+[PrimeSingle.lean](PrimeSingle.lean) proves the single-function test implies subexponential energy and verifies its conditional relationship to RH. [The analysis](PrimeSingle.md) explains the surviving spectral coefficients, the separate assumptions for each implication and the limits of reciprocal symmetry.
+
+[PrimeScale.lean](PrimeScale.lean) proves the exact three-scale composition, a weighted mean-square comparison under coarsening and a full-prime counterexample to universal same-window decrease under refinement. See the [derivation and numerical checks](PrimeScale.md).
+
+[PrimeLoss.lean](PrimeLoss.lean) sums the weighted squared differences for arbitrary refinement depth. The [analysis and numerical checks](PrimeLoss.md) show why a loss fraction tending to one can coexist with a remainder above the target.
+
 For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
 
     Γ(a) = t,     C(Γ(a)) = 0,     D(Γ(a)) = 0.
@@ -43,11 +51,11 @@ On this computer run the following from C:\unfolding in PowerShell.
 The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
 
     lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr Mathlib.Analysis.Calculus.ParametricIntervalIntegral Mathlib.Analysis.Complex.LocallyUniformLimit
-    lake build PrimeCrossTerms
-    lake env lean PrimeJoint.lean
+    lake build PrimeScale
+    lake env lean PrimeLoss.lean
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. The six files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term and 8 joint axiom reports. Each should list only propext, Classical.choice and Quot.sound.
+Lean and mathlib are pinned to v4.24.0. The ten files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term, 8 joint, 13 correlation, 13 single-function, 14 scale and 13 loss axiom reports. Each should list only propext, Classical.choice and Quot.sound.
 
 ## Local sources
 

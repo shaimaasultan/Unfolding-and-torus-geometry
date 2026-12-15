@@ -11,7 +11,15 @@ lake env lean -o .lake/build/lib/lean/PrimeRefinement.olean PrimeRefinement.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean -o .lake/build/lib/lean/PrimeCrossTerms.olean PrimeCrossTerms.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
-lake env lean PrimeJoint.lean
+lake env lean -o .lake/build/lib/lean/PrimeJoint.olean PrimeJoint.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PrimeCorrelation.olean PrimeCorrelation.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PrimeSingle.olean PrimeSingle.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PrimeScale.olean PrimeScale.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean PrimeLoss.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean ZetaLean.lean
 exit /b %ERRORLEVEL%
