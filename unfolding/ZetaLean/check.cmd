@@ -7,7 +7,11 @@ lake env lean -o .lake/build/lib/lean/NormalizedEnergy.olean NormalizedEnergy.le
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean -o .lake/build/lib/lean/ArithmeticGrowth.olean ArithmeticGrowth.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
-lake env lean PrimeRefinement.lean
+lake env lean -o .lake/build/lib/lean/PrimeRefinement.olean PrimeRefinement.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PrimeCrossTerms.olean PrimeCrossTerms.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean PrimeJoint.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean ZetaLean.lean
 exit /b %ERRORLEVEL%

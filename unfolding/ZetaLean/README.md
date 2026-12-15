@@ -8,6 +8,10 @@ This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometr
 
 [PrimeRefinement.lean](PrimeRefinement.lean) proves the exact successive refinement identities for primes and verifies the two-scale cancellation. The [analysis and numerical check](PrimeRefinement.md) describe the inverse recurrence and the remaining arithmetic estimate.
 
+[PrimeCrossTerms.lean](PrimeCrossTerms.lean) separates the diagonal and both signs of distinct prime pairs. It reduces dominance to a three-point mean-square bound for the fine prime sum and gives a counterexample to dominance from the averaging laws alone. The [analysis and numerical check](PrimeCrossTerms.md) explain why proving this sign for the full prime sequence remains open.
+
+[PrimeJoint.lean](PrimeJoint.lean) bounds the three translated sums using four overlapping fine-cell energies. The [analysis and numerical check](PrimeJoint.md) distinguish the unconditional bound from the conditional equivalence with RH.
+
 For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
 
     Γ(a) = t,     C(Γ(a)) = 0,     D(Γ(a)) = 0.
@@ -39,11 +43,11 @@ On this computer run the following from C:\unfolding in PowerShell.
 The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
 
     lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr Mathlib.Analysis.Calculus.ParametricIntervalIntegral Mathlib.Analysis.Complex.LocallyUniformLimit
-    lake build ArithmeticGrowth
-    lake env lean PrimeRefinement.lean
+    lake build PrimeCrossTerms
+    lake env lean PrimeJoint.lean
     lake env lean ZetaLean.lean
 
-Lean and mathlib are pinned to v4.24.0. The four files print 473 original, 7 energy, 8 arithmetic growth and 10 prime refinement axiom reports. Each should list only propext, Classical.choice and Quot.sound.
+Lean and mathlib are pinned to v4.24.0. The six files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term and 8 joint axiom reports. Each should list only propext, Classical.choice and Quot.sound.
 
 ## Local sources
 
