@@ -26,6 +26,8 @@ This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometr
 
 [PrimeFold.lean](PrimeFold.lean) proves the principal complex fold and the exact low-frequency identity for the two prime cells. See the [fold analysis](PrimeFold.md) for the folded sign criterion, simultaneous refinement, an exact calibrated counterexample at cell zero, midpoint sign changes and relative alignment of incoming and retained prime coefficients. The written proof uses the unconditional prime number theorem. Lean checks the split and the implication from scaled limits. The rate required for eventual contraction remains open.
 
+[PrimeError.lean](PrimeError.lean) factors the signed prime error over three dyadic scales and proves the weighted endpoint identity. The [three-scale analysis](PrimeError.md) gives the endpoint energy equivalence, the analytical prime-square obstruction and the projected contraction test.
+
 For every real t > 0, **zeta_lattice_iff** proves that ζ(1/2 + it) = 0 exactly when there is a unique a in (0, π) satisfying all three equations
 
     Γ(a) = t,     C(Γ(a)) = 0,     D(Γ(a)) = 0.
@@ -42,6 +44,10 @@ The map reaches every positive height. The two balance equations select the zero
 
 The development uses the product in the Python code directly. It does not establish convergence of the alternating series in (17.15), certify numerical Hardy Z evaluations, or prove completeness of the scan. Lean uses a total reciprocal for cotangent. The principal interval avoids poles, and the positive-height results exclude them.
 
+## Lean proof checklist
+
+[Proof checklist](LEAN_CHECKLIST.md) tracks completed results, conditional theorems, open analytic assumptions and the next contraction estimate. Its declaration index links to the Lean sources.
+
 ## What would prove the Riemann Hypothesis?
 
 **rh_iff_coverage** proves an equivalence with mathlib’s RiemannHypothesis. Every nontrivial zero in that definition would have to equal the point 1/2 at height zero or a point 1/2 ± iΓ(a) with 0 < a < π. Both signs are included. The zero-height case keeps the equivalence independent of any separate evaluation at 1/2.
@@ -57,12 +63,12 @@ On this computer run the following from C:\unfolding in PowerShell.
 The script uses the workspace toolchain in tmp\leancheck when present. With a fresh copy, install Lean through elan and run these commands in the project directory with network access for the dependencies.
 
     lake exe cache get Mathlib.NumberTheory.LSeries.RiemannZeta Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.Tactic.FieldSimp Mathlib.Tactic.Linarith Mathlib.Tactic.GCongr Mathlib.Analysis.Calculus.ParametricIntervalIntegral Mathlib.Analysis.Complex.LocallyUniformLimit
-    lake exe cache get Mathlib.Analysis.Fourier.AddCircle
-    lake build PrimeScale PrimeCycles
+    lake exe cache get Mathlib.Analysis.Fourier.AddCircle Mathlib.Analysis.InnerProductSpace.PiL2
+    lake build PrimeScale PowerPairs GammaCells
     lake env lean PrimeLoss.lean
-    lake env lean PrimeFold.lean
+    lake env lean GammaMismatch.lean
 
-Lean and mathlib are pinned to v4.24.0. The fourteen files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term, 8 joint, 13 correlation, 13 single-function, 14 scale, 13 loss, 12 shift, 9 calibration, 24 cycle and 76 fold axiom reports. Each should list only propext, Classical.choice and Quot.sound.
+Lean and mathlib are pinned to v4.24.0. The eighteen files print 473 original, 7 energy, 8 arithmetic growth, 10 prime refinement, 15 cross-term, 8 joint, 13 correlation, 13 single-function, 14 scale, 13 loss, 12 shift, 9 calibration, 24 cycle, 76 fold, 42 signed-error, 24 full prime-power, 14 signed pair and 12 joint mismatch axiom reports. Each should list only propext, Classical.choice and Quot.sound.
 
 ## Local sources
 
@@ -375,3 +381,27 @@ All four principal Lean theorem checks passed without `sorry` placeholders.
 ## Full-window integer cycles
 
 [Counting periods over the full window](IntegerPiCycles.md#full-window-cycles) gives $L(2a)=n\pi$ and $W_L=-in\pi/2$. The earlier grid is the even subsequence. With the extra frequency condition $\Gamma(a)=2L$, the first cycle uniquely selects $a=\pi/2,L=1$ on $0<a<\pi$. The [numerical checks](check_full_window.py) compare candidate heights with zeta. The relative phase and zero selection remain open. This stage brings the total to 473 axiom reports.
+
+## Three-scale signed prime-error cancellation
+
+[Detailed mathematical analysis](PrimeError.md#exact-composition-before-integration) shows how the two refinement steps from $d$ to $4d$ combine four consecutive residuals. The [Lean proof](PrimeError.lean) establishes exact interior cancellation for the reciprocal weights and identifies the correction that remains in the original average. The [numerical check](check_prime_error.py) compares both scales across ten parent cells.
+
+## Reciprocal endpoint obstruction and projected contraction
+
+[Detailed mathematical analysis](PrimeError.md#reciprocal-endpoints-and-the-obstruction-from-prime-squares) explains why the prime-square contribution prevents the raw endpoint gap from vanishing. The [Lean proof](PrimeError.lean) gives a sufficient condition for contraction after projection onto modes $0,\pm1$. All ten cells passed the [numerical check](check_prime_endpoint.py). Whether the condition holds for every sufficiently large cell remains open.
+
+## Complete prime powers and projected contraction
+
+[Detailed mathematical analysis](FullPowers.md) tracks the restored von Mangoldt weights through both refinement steps. The [Lean proof](FullPowers.lean) gives the projected criterion and the [numerical check](check_full_powers.py) compares the folded coefficients with direct integration. Eventual contraction remains open.
+
+## Signed correlations between prime powers
+
+[Detailed mathematical analysis](PowerPairs.md) separates the diagonal, powers of one prime and pairs with different prime bases. The [Lean proof](PowerPairs.lean) identifies the exact lower bound for P1-F. The [numerical check](check_power_pairs.py) tests ten cells. The eventual bound remains open.
+
+## Reciprocal folding and distinct-prime correlations
+
+[Detailed mathematical analysis](OuterFold.md) derives relative alignment of the inner and outer parent contributions and shows why the fold alone leaves the sign open. The [numerical check](check_outer_fold.py) measures sensitivity at the reference width.
+
+## Gamma calibration and joint mismatch
+
+[Detailed mathematical analysis](GammaMismatch.md) explains why a common phase preserves both costs and derives a sufficient Gram determinant bound. The [Lean proof](GammaMismatch.lean) connects the joint test to P1-F. The [numerical check](check_gamma_mismatch.py) covers four calibrations. The eventual arithmetic bound remains open.

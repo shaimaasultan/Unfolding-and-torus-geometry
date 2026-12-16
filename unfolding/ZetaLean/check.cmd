@@ -29,5 +29,13 @@ lake env lean -o .lake/build/lib/lean/GammaCells.olean GammaCells.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
 lake env lean -o .lake/build/lib/lean/PrimeCycles.olean PrimeCycles.lean
 if errorlevel 1 exit /b %ERRORLEVEL%
-lake env lean PrimeFold.lean
+lake env lean -o .lake/build/lib/lean/PrimeFold.olean PrimeFold.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PrimeError.olean PrimeError.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/FullPowers.olean FullPowers.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean -o .lake/build/lib/lean/PowerPairs.olean PowerPairs.lean
+if errorlevel 1 exit /b %ERRORLEVEL%
+lake env lean GammaMismatch.lean
 exit /b %ERRORLEVEL%
