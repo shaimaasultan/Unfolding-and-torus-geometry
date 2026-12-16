@@ -1,5 +1,7 @@
 # Theorem 11 and critical-line zeta zeros
 
+> **ZetaLean has moved.** The Lean project now lives in its own repository, [shaimaasultan/ZetaLean](https://github.com/shaimaasultan/ZetaLean), with its full history. This folder is a frozen snapshot from 16 December 2026 and no longer receives updates.
+
 This Lean 4 project follows Shaimaa Said Soltan’s *Unfolding and torus geometry*, pages 21–26, and the companion Python program. The original development is in [ZetaLean.lean](ZetaLean.lean) under namespace Theorem11.
 
 [NormalizedEnergy.lean](NormalizedEnergy.lean) proves the translated-cell energy criterion under explicit strip and summability hypotheses. The [complete remainder analysis](NormalizedEnergy.md) describes the unresolved arithmetic bound and finite checks.
