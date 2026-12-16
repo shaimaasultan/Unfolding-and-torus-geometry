@@ -21,7 +21,7 @@ def integrate_square(x, y):
     return np.sum(np.diff(x) * (a*a + a*b + b*b)) / 3
 
 
-def cell_cross(logs, n, h, d, direct=False):
+def cell_cross(logs, n, h, d, direct=False, *, observe=None):
     # Work relative to the left endpoint for numerical stability.
     left = n*h
     u = logs[(logs > left-2*d) & (logs < left+h+2*d)]
@@ -58,6 +58,8 @@ def cell_cross(logs, n, h, d, direct=False):
     residual = fine(grid+d) + fine(grid-d) - (4*c-2)*fine(grid)
     assert np.isclose(integrate_square(grid, residual)/h, 16*energy,
                       atol=2e-8, rtol=1e-8)
+    if observe is not None:
+        observe(grid/h, residual)
     like = (integrate_square(grid, pos)+integrate_square(grid, neg))/h - diag
     opposite = (integrate_square(grid, pos-neg)-integrate_square(grid, pos+neg))/(2*h)
     assert np.isclose(diag+like+opposite, energy, atol=2e-8, rtol=1e-9)
